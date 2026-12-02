@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Child extends Model
 {
     protected $fillable = [
-        'parent_id', 'name', 'birth_date', 'gender', 'notes',
+     'parent_id', 'name', 'birth_date', 'gender', 'notes', 'photo',
     ];
 
     protected function casts(): array

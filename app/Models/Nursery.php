@@ -63,4 +63,9 @@ class Nursery extends Model
     {
         return $this->hasMany(Ticket::class);
     }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(NurseryImage::class);
+    }
 }

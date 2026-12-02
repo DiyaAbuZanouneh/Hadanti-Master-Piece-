@@ -8,9 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
 use Laravel\Sanctum\HasApiTokens;
-
 
 class User extends Authenticatable
 {
@@ -19,9 +17,9 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'phone', 'password_hash', 'role', 'status',
-        'must_change_password', 'work_region', 'work_address',
-        'work_lat', 'work_lng',
+    'name', 'email', 'phone', 'password_hash', 'role', 'status',
+    'must_change_password', 'work_region', 'work_address',
+    'work_lat', 'work_lng', 'photo',
     ];
 
     protected $hidden = [
