@@ -11,7 +11,13 @@
 <body>
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
-        <div class="sidebar__brand">Hadanti</div>
+        <div class="sidebar__brand">
+            <img src="{{ asset('images/logo.jpg') }}" alt="" class="sidebar__logo">
+            <div>
+                <div class="sidebar__name" data-i18n="login.brand"></div>
+                <div class="sidebar__sub" data-i18n="nav.panel"></div>
+            </div>
+        </div>
         <nav class="sidebar__nav">
             <a href="/admin" class="sidebar__link {{ request()->is('admin') ? 'is-active' : '' }}"
                 data-i18n="nav.home">الرئيسية</a>
