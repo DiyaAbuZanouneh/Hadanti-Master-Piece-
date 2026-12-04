@@ -12,7 +12,7 @@ use App\Http\Controllers\Api\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Api\Admin\CancellationPolicyController as AdminCancellationPolicyController;
-
+use App\Http\Controllers\Api\Admin\CancellationRequestController as AdminCancellationRequestController;
 
 
 Route::post('/register', [AuthController::class,'register']);
@@ -50,5 +50,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::patch('/reviews/{review}/visibility', [AdminReviewController::class, 'updateVisibility']);
     Route::get('/cancellation-policy', [AdminCancellationPolicyController::class, 'show']);
     Route::put('/cancellation-policy', [AdminCancellationPolicyController::class, 'update']);
+    Route::get('/cancellation-requests', [AdminCancellationRequestController::class, 'index']);
+    Route::post('/cancellation-requests/{ticket}/approve', [AdminCancellationRequestController::class, 'approve']);
+    Route::post('/cancellation-requests/{ticket}/reject', [AdminCancellationRequestController::class, 'reject']);
+
 
 });

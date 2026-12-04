@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\CancellationPolicy;
+use App\Models\Ticket;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class CancellationRequestController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate([
+            'status' => ['nullable', 'in:open,in_progress,closed'],
+        ]);
+
+        $policy = CancellationPolicy::current();
+
+        $tickets = Ticket::with(
+            'user:id,name,email',
+            'booking:id,child_id,nursery_id,start_date,price,status',
+            'booking.child:id,name',
+            'booking.nursery:id,name',
+            'booking.payments:id,booking_id,amount,type,status'
+        )
+            ->where('category', 'cancellation')
+            ->whereNotNull('booking_id')
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+            ->latest()
+            ->paginate(10)
+            ->through(function (Ticket $ticket) use ($policy) {
+                $ticket->setAttribute(
+                    'refund_preview',
+                    $ticket->status === 'closed' ? null : $this->calculateRefund($ticket, $policy)
+                );
+
+                return $ticket;
+            });
+
+        return response()->json($tickets);
+    }
+
+    public function approve(Request $request, Ticket $ticket): JsonResponse
+    {
+        $data = $request->validate([
+            'admin_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $refund = DB::transaction(function () use ($request, $ticket, $data) {
+            $ticket = $this->lockOpenRequest($ticket);
+            $booking = $ticket->booking()->lockForUpdate()->first();
+
+            abort_unless(
+                in_array($booking->status, ['pending', 'accepted', 'paid'], true),
+                409,
+                'This booking cannot be cancelled'
+            );
+
+            $ticket->setRelation('booking', $booking);
+            $refund = $this->calculateRefund($ticket, CancellationPolicy::current());
+
+            if ($refund['amount'] > 0) {
+                $booking->payments()->create([
+                    'amount'     => $refund['amount'],
+                    'type'       => 'refund',
+                    'status'     => 'refunded',
+                    'created_by' => $request->user()->id,
+                ]);
+            }
+
+            $booking->update(['status' => 'cancelled']);
+            $this->closeTicket($ticket, $request, $data['admin_note'] ?? null);
+
+            return $refund;
+        });
+
+        return response()->json([
+            'message' => 'Cancellation approved',
+            'refund'  => $refund,
+        ]);
+    }
+
+    public function reject(Request $request, Ticket $ticket): JsonResponse
+    {
+        $data = $request->validate([
+            'admin_note' => ['required', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($request, $ticket, $data) {
+            $this->closeTicket($this->lockOpenRequest($ticket), $request, $data['admin_note']);
+        });
+
+        return response()->json([
+            'message' => 'Cancellation rejected',
+        ]);
+    }
+
+    private function lockOpenRequest(Ticket $ticket): Ticket
+    {
+        $ticket = Ticket::lockForUpdate()->findOrFail($ticket->id);
+
+        abort_unless($ticket->category === 'cancellation' && $ticket->booking_id, 404);
+        abort_if($ticket->status === 'closed', 409, 'This request was already processed');
+
+        return $ticket;
+    }
+
+    private function closeTicket(Ticket $ticket, Request $request, ?string $note): void
+    {
+        $ticket->update([
+            'status'     => 'closed',
+            'admin_note' => $note,
+            'closed_by'  => $request->user()->id,
+            'closed_at'  => now(),
+        ]);
+    }
+
+    private function calculateRefund(Ticket $ticket, CancellationPolicy $policy): array
+    {
+        $booking = $ticket->booking;
+        $payments = $booking->payments;
+
+        $paid = (float) $payments->where('type', 'payment')->where('status', 'paid')->sum('amount');
+        $refunded = (float) $payments->where('type', 'refund')->where('status', 'refunded')->sum('amount');
+        $percent = $policy->refundPercentFor($booking->start_date, $ticket->created_at);
+        $amount = min($paid * $percent / 100, $paid - $refunded);
+
+        return [
+            'paid'    => round($paid, 3),
+            'percent' => $percent,
+            'amount'  => round(max($amount, 0), 3),
+        ];
+    }
+}

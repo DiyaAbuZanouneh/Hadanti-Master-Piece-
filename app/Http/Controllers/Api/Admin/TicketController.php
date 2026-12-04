@@ -35,6 +35,14 @@ class TicketController extends Controller
 
     public function update(UpdateTicketRequest $request, Ticket $ticket): JsonResponse
     {
+
+        abort_if(
+            $ticket->category === 'cancellation',
+            409,
+            'Cancellation requests are processed from the cancellation requests page'
+        );
+
+
         $data = $request->validated();
 
         if ($data['status'] === 'closed') {

@@ -42,6 +42,9 @@
             <a href="/admin/cancellation-policy"
                 class="sidebar__link {{ request()->is('admin/cancellation-policy*') ? 'is-active' : '' }}"
                 data-i18n="nav.cancellation">سياسة الإلغاء</a>
+            <a href="/admin/cancellation-requests"
+                class="sidebar__link {{ request()->is('admin/cancellation-requests*') ? 'is-active' : '' }}"
+                data-i18n="nav.cancelRequests">طلبات الإلغاء</a>
         </nav>
     </aside>
 

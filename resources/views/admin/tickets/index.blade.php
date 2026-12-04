@@ -261,7 +261,8 @@ async function save() {
     saveBtn.disabled = true;
 
     const {
-        ok
+        ok,
+        status
     } = await apiFetch('/admin/tickets/' + selected.id, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -273,7 +274,7 @@ async function save() {
     saveBtn.disabled = false;
 
     if (!ok) {
-        showModalError('common.error');
+        showModalError(status === 409 ? 'tickets.useCancellation' : 'common.error');
         return;
     }
 
