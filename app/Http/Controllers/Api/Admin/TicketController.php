@@ -7,6 +7,9 @@ use App\Http\Requests\Admin\UpdateTicketRequest;
 use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Mail\TicketReplied;
+use Illuminate\Support\Facades\Mail;
+
 
 class TicketController extends Controller
 {
@@ -59,6 +62,14 @@ class TicketController extends Controller
             'closed_by'  => $closedBy,
             'closed_at'  => $closedAt,
         ]);
+
+
+        $replied = $ticket->wasChanged('admin_note') && filled($ticket->admin_note);
+        $closed = $ticket->wasChanged('status') && $ticket->status === 'closed';
+
+        if ($replied || $closed) {
+            rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket)));
+        }
 
         return response()->json([
             'message' => 'Ticket updated',

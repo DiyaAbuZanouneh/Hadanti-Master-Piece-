@@ -8,6 +8,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Mail\NurseryStatusChanged;
+use Illuminate\Support\Facades\Mail;
+
 
 class NurseryController extends Controller
 {
@@ -47,7 +50,7 @@ class NurseryController extends Controller
         return $disk->response($path);
     }
 
-    public function approve(Request $request, Nursery $nursery): JsonResponse
+        public function approve(Request $request, Nursery $nursery): JsonResponse
     {
         if ($nursery->status !== 'pending') {
             return response()->json([
@@ -61,6 +64,8 @@ class NurseryController extends Controller
             'reviewed_by'   => $request->user()->id,
             'reviewed_at'   => now(),
         ]);
+
+        $this->notifyOwner($nursery, 'approved');
 
         return response()->json([
             'message' => 'Nursery approved',
@@ -87,12 +92,13 @@ class NurseryController extends Controller
             'reviewed_at'   => now(),
         ]);
 
+        $this->notifyOwner($nursery, 'rejected');
+
         return response()->json([
             'message' => 'Nursery rejected',
             'nursery' => $nursery,
         ]);
     }
-
 
     public function suspend(Nursery $nursery): JsonResponse
     {
@@ -103,6 +109,8 @@ class NurseryController extends Controller
         }
 
         $nursery->update(['status' => 'suspended']);
+
+        $this->notifyOwner($nursery, 'suspended');
 
         return response()->json([
             'message' => 'Nursery suspended',
@@ -120,9 +128,16 @@ class NurseryController extends Controller
 
         $nursery->update(['status' => 'approved']);
 
+        $this->notifyOwner($nursery, 'activated');
+
         return response()->json([
             'message' => 'Nursery activated',
             'nursery' => $nursery,
         ]);
+    }
+
+    private function notifyOwner(Nursery $nursery, string $event): void
+    {
+        rescue(fn () => Mail::to($nursery->owner->email)->send(new NurseryStatusChanged($nursery, $event)));
     }
 }

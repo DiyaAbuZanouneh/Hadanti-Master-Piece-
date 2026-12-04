@@ -8,6 +8,9 @@ use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Mail\TicketReplied;
+use Illuminate\Support\Facades\Mail;
+
 
 class CancellationRequestController extends Controller
 {
@@ -77,6 +80,8 @@ class CancellationRequestController extends Controller
             return $refund;
         });
 
+        $this->sendDecision($ticket, 'approved', $refund['amount']);
+
         return response()->json([
             'message' => 'Cancellation approved',
             'refund'  => $refund,
@@ -93,9 +98,18 @@ class CancellationRequestController extends Controller
             $this->closeTicket($this->lockOpenRequest($ticket), $request, $data['admin_note']);
         });
 
+        $this->sendDecision($ticket, 'rejected');
+
         return response()->json([
             'message' => 'Cancellation rejected',
         ]);
+    }
+
+    private function sendDecision(Ticket $ticket, string $decision, float $refund = 0): void
+    {
+        $ticket->refresh();
+
+        rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket, $decision, $refund)));
     }
 
     private function lockOpenRequest(Ticket $ticket): Ticket
