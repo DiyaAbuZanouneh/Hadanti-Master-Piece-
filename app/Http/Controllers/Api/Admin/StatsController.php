@@ -23,7 +23,7 @@ class StatsController extends Controller
                 'pending_nurseries' => Nursery::where('status', 'pending')->count(),
                 'open_tickets'      => Ticket::where('status', 'open')->count(),
                 'bookings'          => Booking::count(),
-                'revenue'           => (float) Payment::where('type', 'payment')->where('status', 'paid')->sum('amount'),
+                'revenue'           => round((float) Payment::settled()->sum(DB::raw(Payment::NET_SQL)), 3),
                 'commission'        => (float) Payment::settled()->join('bookings', 'bookings.id', '=', 'payments.booking_id')->sum(DB::raw(Payment::COMMISSION_SQL)),
                 'reviews'           => Review::count(),
                 'average_rating'    => round((float) Review::where('is_hidden', false)->avg('stars'), 1),
@@ -83,17 +83,16 @@ class StatsController extends Controller
         })->all();
     }
 
-    private function revenuePerMonth(): array
+        private function revenuePerMonth(): array
     {
         return collect(range(5, 0))->map(function ($i) {
             $start = now()->startOfMonth()->subMonths($i);
 
             return [
                 'month' => $start->format('Y-m'),
-                'total' => (float) Payment::where('type', 'payment')
-                    ->where('status', 'paid')
-                    ->whereBetween('created_at', [$start, $start->copy()->endOfMonth()])
-                    ->sum('amount'),
+                'total' => round((float) Payment::settled()
+                    ->whereBetween('payments.created_at', [$start, $start->copy()->endOfMonth()])
+                    ->sum(DB::raw(Payment::NET_SQL)), 3),
             ];
         })->all();
     }

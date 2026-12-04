@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class Payment extends Model
 {
-    public const COMMISSION_SQL = "(CASE WHEN payments.type = 'payment' THEN payments.amount ELSE -payments.amount END) * bookings.commission_rate / 100";
-
+    public const NET_SQL = "(CASE WHEN payments.type = 'payment' THEN payments.amount ELSE -payments.amount END)";
+    public const COMMISSION_SQL = self::NET_SQL . " * bookings.commission_rate / 100";
     protected $fillable = [
         'booking_id', 'amount', 'type', 'gateway_ref',
         'status', 'gateway_data', 'created_by',

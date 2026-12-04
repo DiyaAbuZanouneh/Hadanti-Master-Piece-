@@ -182,7 +182,7 @@ function formatMoney(value) {
 }
 
 function renderColumns(container, items, key = 'count', format = (v) => v) {
-    const max = Math.max(...items.map((item) => item[key]), 0);
+    const max = Math.max(...items.map((item) => Math.abs(item[key])), 0);
 
     if (max === 0) {
         noData(container);
@@ -198,7 +198,8 @@ function renderColumns(container, items, key = 'count', format = (v) => v) {
             });
 
         const bar = el('div', 'column__bar');
-        bar.style.height = (item[key] / max) * 100 + '%';
+        bar.style.height = (Math.abs(item[key]) / max) * 100 + '%';
+        if (item[key] < 0) bar.style.background = '#dc2626';
 
         const area = el('div', 'column__area');
         area.appendChild(bar);
