@@ -86,6 +86,10 @@
             </form>
 
             <p class="auth__back">
+                <a href="/admin/forgot-password" data-i18n="login.forgot"></a>
+            </p>
+
+            <p class="auth__back">
                 <span data-i18n="login.notAdmin"></span>
                 <a href="/" data-i18n="login.back"></a>
             </p>

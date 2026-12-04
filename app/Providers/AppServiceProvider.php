@@ -15,7 +15,6 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Observers\AdminNotificationObserver;
 
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -40,6 +39,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by('login:' . $email . '|' . $request->ip()),
             ];
         });
+
+
+        RateLimiter::for('otp-send', function (Request $request) {
+            $email = $request->input('email');
+            $email = is_string($email) ? Str::lower($email) : '';
+
+            return [
+                Limit::perMinute(10)->by('otp-ip:' . $request->ip()),
+                Limit::perMinutes(10, 3)->by('otp-email:' . $email),
+            ];
+        });
+
+        RateLimiter::for('otp-reset', fn (Request $request) => Limit::perMinute(10)->by('otp-reset:' . $request->ip()));
 
         foreach ([Nursery::class, User::class, Ticket::class, Booking::class, Payment::class, Review::class] as $model) {
             $model::observe(AdminNotificationObserver::class);

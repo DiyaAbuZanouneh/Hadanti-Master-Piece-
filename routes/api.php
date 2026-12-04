@@ -16,10 +16,12 @@ use App\Http\Controllers\Api\Admin\CancellationRequestController as AdminCancell
 use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
-
+use App\Http\Controllers\Api\AdminPasswordController;
 
 Route::post('/register', [AuthController::class,'register']);
 Route::post('/login', [AuthController::class,'login'])->middleware('throttle:login');
+Route::post('/admin/password/otp', [AdminPasswordController::class, 'send'])->middleware('throttle:otp-send');
+Route::post('/admin/password/reset', [AdminPasswordController::class, 'reset'])->middleware('throttle:otp-reset');
 
 
 Route::middleware('auth:sanctum')->group(function () {
