@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Api\Admin\CancellationPolicyController as AdminCancellationPolicyController;
 use App\Http\Controllers\Api\Admin\CancellationRequestController as AdminCancellationRequestController;
+use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 
 
 Route::post('/register', [AuthController::class,'register']);
@@ -53,6 +54,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/cancellation-requests', [AdminCancellationRequestController::class, 'index']);
     Route::post('/cancellation-requests/{ticket}/approve', [AdminCancellationRequestController::class, 'approve']);
     Route::post('/cancellation-requests/{ticket}/reject', [AdminCancellationRequestController::class, 'reject']);
-
-
+    Route::get('/profits', [AdminProfitController::class, 'index']);
+    
 });

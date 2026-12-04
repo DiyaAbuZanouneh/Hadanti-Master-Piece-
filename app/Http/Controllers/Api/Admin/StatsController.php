@@ -24,7 +24,7 @@ class StatsController extends Controller
                 'open_tickets'      => Ticket::where('status', 'open')->count(),
                 'bookings'          => Booking::count(),
                 'revenue'           => (float) Payment::where('type', 'payment')->where('status', 'paid')->sum('amount'),
-                'commission'        => (float) Booking::whereNotNull('paid_at')->sum(DB::raw('price * commission_rate / 100')),
+                'commission'        => (float) Payment::settled()->join('bookings', 'bookings.id', '=', 'payments.booking_id')->sum(DB::raw(Payment::COMMISSION_SQL)),
                 'reviews'           => Review::count(),
                 'average_rating'    => round((float) Review::where('is_hidden', false)->avg('stars'), 1),
             ],

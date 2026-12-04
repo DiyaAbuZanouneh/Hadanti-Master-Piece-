@@ -45,6 +45,8 @@
             <a href="/admin/cancellation-requests"
                 class="sidebar__link {{ request()->is('admin/cancellation-requests*') ? 'is-active' : '' }}"
                 data-i18n="nav.cancelRequests">طلبات الإلغاء</a>
+            <a href="/admin/profits" class="sidebar__link {{ request()->is('admin/profits*') ? 'is-active' : '' }}"
+                data-i18n="nav.profits">الأرباح</a>
         </nav>
     </aside>
 
