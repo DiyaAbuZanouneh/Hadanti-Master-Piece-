@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/nurseries', [AdminNurseryController::class, 'index']);
     Route::get('/nurseries/{nursery}', [AdminNurseryController::class, 'show']);
+    Route::get('/nurseries/{nursery}/files/{type}', [AdminNurseryController::class, 'file'])->whereIn('type', ['license', 'cr']);
     Route::post('/nurseries/{nursery}/approve', [AdminNurseryController::class, 'approve']);
     Route::post('/nurseries/{nursery}/reject', [AdminNurseryController::class, 'reject']);
     Route::post('/nurseries/{nursery}/suspend', [AdminNurseryController::class, 'suspend']);

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Nursery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class NurseryController extends Controller
 {
@@ -23,11 +25,26 @@ class NurseryController extends Controller
         return response()->json($nurseries);
     }
 
-    public function show(Nursery $nursery): JsonResponse
+        public function show(Nursery $nursery): JsonResponse
     {
-        $nursery->load('owner:id,name,email,phone', 'reviewer:id,name');
+        $nursery->load('owner:id,name,email,phone', 'reviewer:id,name', 'images:id,nursery_id,path');
 
         return response()->json($nursery);
+    }
+
+    public function file(Nursery $nursery, string $type): StreamedResponse
+    {
+        $path = $type === 'license' ? $nursery->license_file : $nursery->cr_file;
+        $disk = Storage::disk('local');
+
+        abort_unless($path && $disk->exists($path), 404, 'File not found');
+        abort_unless(
+            in_array($disk->mimeType($path), ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true),
+            415,
+            'Unsupported file type'
+        );
+
+        return $disk->response($path);
     }
 
     public function approve(Request $request, Nursery $nursery): JsonResponse

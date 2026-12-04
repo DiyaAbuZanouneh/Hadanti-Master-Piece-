@@ -626,6 +626,22 @@ body {
     white-space: pre-wrap;
 }
 
+
+.details .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    white-space: normal;
+}
+
+.thumbs img {
+    display: block;
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
 .modal__actions {
     display: flex;
     gap: 0.75rem;

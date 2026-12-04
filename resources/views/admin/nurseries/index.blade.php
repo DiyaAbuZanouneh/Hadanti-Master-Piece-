@@ -192,6 +192,70 @@ function addDetail(labelKey, value) {
     details.append(dt, dd);
 }
 
+
+function imageList(paths) {
+    if (!paths.length) return t('nurseries.noFile');
+
+    const box = document.createElement('div');
+    box.className = 'thumbs';
+
+    paths.forEach((path) => {
+        const link = document.createElement('a');
+        link.href = '/storage/' + encodeURI(path);
+        link.target = '_blank';
+        link.rel = 'noopener';
+
+        const img = document.createElement('img');
+        img.src = link.href;
+        img.alt = '';
+
+        link.appendChild(img);
+        box.appendChild(link);
+    });
+
+    return box;
+}
+
+function fileButton(type, path) {
+    if (!path) return t('nurseries.noFile');
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn--ghost';
+    button.textContent = t('nurseries.openFile');
+    button.addEventListener('click', () => openFile(type));
+
+    return button;
+}
+
+async function openFile(type) {
+    hideModalError();
+
+    const win = window.open('', '_blank');
+    if (!win) {
+        showModalError('nurseries.popupBlocked');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API}/admin/nurseries/${selected.id}/files/${type}`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + getToken(),
+            },
+        });
+
+        if (!res.ok) throw new Error(res.status);
+
+        const url = URL.createObjectURL(await res.blob());
+        win.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+        win.close();
+        showModalError('nurseries.fileError');
+    }
+}
+
 function renderDetails() {
     details.replaceChildren();
     const n = selected;
@@ -209,6 +273,10 @@ function renderDetails() {
     addDetail('nurseries.licenseNumber', n.license_number);
     addDetail('nurseries.licenseExpiry', n.license_expiry ? formatDate(n.license_expiry) : null);
     addDetail('nurseries.crNumber', n.cr_number);
+    addDetail('nurseries.licenseFile', fileButton('license', n.license_file));
+    addDetail('nurseries.crFile', fileButton('cr', n.cr_file));
+    addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : []));
+    addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path)));
 
     if (n.status === 'rejected') {
         addDetail('nurseries.rejectReason', n.reject_reason);
