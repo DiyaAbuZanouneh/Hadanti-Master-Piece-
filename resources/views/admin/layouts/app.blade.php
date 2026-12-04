@@ -9,7 +9,7 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body>
+<body class="admin">
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
         <div class="sidebar__brand">
@@ -54,11 +54,21 @@
     <div class="main">
         <header class="topbar">
             <button type="button" id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
-            <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
+            <div class="topbar__heading">
+                <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
+                <div class="crumbs">
+                    <a href="/admin" data-i18n="nav.home"></a>
+                    <span>/</span>
+                    <span data-i18n="@yield('title_key')"></span>
+                </div>
+            </div>
             <div class="topbar__user">
                 <a href="/admin/profile" class="topbar__profile">
                     <span class="avatar" id="adminAvatar">👤</span>
-                    <span id="adminName"></span>
+                    <span class="topbar__who">
+                        <span id="adminName"></span>
+                        <small data-i18n="role.admin"></small>
+                    </span>
                 </a>
                 <a href="/admin/notifications" class="btn btn--ghost notif" aria-label="Notifications">
                     🔔<span class="notif__count" id="notifCount" hidden></span>

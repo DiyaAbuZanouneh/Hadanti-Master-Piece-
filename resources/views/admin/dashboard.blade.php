@@ -5,44 +5,97 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
-<div class="stats-grid">
-    <a class="stat" href="/admin/users">
-        <div class="stat__value" id="statUsers">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.users"></div>
-    </a>
-    <a class="stat" href="/admin/nurseries">
+<div class="stats-grid stats-grid--main">
+    <a class="stat stat--blue" href="/admin/nurseries">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-building)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.nurseries"></span>
+        </div>
         <div class="stat__value" id="statNurseries">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.nurseries"></div>
+        <div class="stat__hint" data-i18n="dashboard.hints.nurseries"></div>
     </a>
-    <a class="stat" href="/admin/nurseries">
+    <a class="stat stat--amber" href="/admin/nurseries">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.pendingNurseries"></span>
+        </div>
         <div class="stat__value" id="statPending">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.pendingNurseries"></div>
+        <div class="stat__hint" data-i18n="dashboard.hints.pending"></div>
     </a>
-    <a class="stat" href="/admin/tickets">
-        <div class="stat__value" id="statTickets">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.openTickets"></div>
-    </a>
-
-    <a class="stat" href="/admin/bookings">
-        <div class="stat__value" id="statBookings">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.bookings"></div>
-    </a>
-    <a class="stat" href="/admin/payments">
-        <div class="stat__value" id="statRevenue">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.revenue"></div>
-    </a>
-    <a class="stat" href="/admin/bookings">
+    <a class="stat stat--green" href="/admin/profits">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-card)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.commission"></span>
+        </div>
         <div class="stat__value" id="statCommission">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.commission"></div>
+        <div class="stat__hint" data-i18n="dashboard.hints.commission"></div>
     </a>
-    <a class="stat" href="/admin/reviews">
+    <a class="stat stat--red" href="/admin/tickets">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.openTickets"></span>
+        </div>
+        <div class="stat__value" id="statTickets">-</div>
+        <div class="stat__hint" data-i18n="dashboard.hints.tickets"></div>
+    </a>
+</div>
+
+<div class="stats-grid stats-grid--mini">
+    <a class="stat stat--blue" href="/admin/users">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-users)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.users"></span>
+        </div>
+        <div class="stat__value" id="statUsers">-</div>
+    </a>
+    <a class="stat stat--amber" href="/admin/bookings">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-calendar)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.bookings"></span>
+        </div>
+        <div class="stat__value" id="statBookings">-</div>
+    </a>
+    <a class="stat stat--green" href="/admin/payments">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chart)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.revenue"></span>
+        </div>
+        <div class="stat__value" id="statRevenue">-</div>
+    </a>
+    <a class="stat stat--blue" href="/admin/reviews">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.reviews"></span>
+        </div>
         <div class="stat__value" id="statReviews">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.reviews"></div>
     </a>
-    <a class="stat" href="/admin/reviews">
+    <a class="stat stat--amber" href="/admin/reviews">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-star)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.rating"></span>
+        </div>
         <div class="stat__value" id="statRating">-</div>
-        <div class="stat__label" data-i18n="dashboard.cards.rating"></div>
     </a>
+</div>
+
+<div class="card card--section">
+    <h2 class="chart__title" data-i18n="dashboard.licenses.title"></h2>
+
+    <div class="table-wrap" id="licensesTable" hidden>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th data-i18n="bookings.col.nursery"></th>
+                    <th data-i18n="nurseries.col.status"></th>
+                    <th data-i18n="nurseries.licenseExpiry"></th>
+                    <th data-i18n="dashboard.licenses.remaining"></th>
+                </tr>
+            </thead>
+            <tbody id="licensesBody"></tbody>
+        </table>
+    </div>
+
+    <p class="muted" id="licensesEmpty" data-i18n="dashboard.licenses.empty" hidden></p>
 </div>
 
 <div class="charts-grid">
@@ -62,7 +115,6 @@
         <h2 class="chart__title" data-i18n="dashboard.charts.usersPerMonth"></h2>
         <div id="chartUsersMonthly"></div>
     </div>
-
     <div class="card">
         <h2 class="chart__title" data-i18n="dashboard.charts.bookingsByStatus"></h2>
         <div id="chartBookingsStatus"></div>
@@ -79,26 +131,6 @@
         <h2 class="chart__title" data-i18n="dashboard.charts.reviewsByStars"></h2>
         <div id="chartReviews"></div>
     </div>
-</div>
-
-<div class="card" style="margin-block-start: 1.25rem">
-    <h2 class="chart__title" data-i18n="dashboard.licenses.title"></h2>
-
-    <div class="table-wrap" id="licensesTable" hidden>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="bookings.col.nursery"></th>
-                    <th data-i18n="nurseries.col.status"></th>
-                    <th data-i18n="nurseries.licenseExpiry"></th>
-                    <th data-i18n="dashboard.licenses.remaining"></th>
-                </tr>
-            </thead>
-            <tbody id="licensesBody"></tbody>
-        </table>
-    </div>
-
-    <p class="muted" id="licensesEmpty" data-i18n="dashboard.licenses.empty" hidden></p>
 </div>
 @endsection
 

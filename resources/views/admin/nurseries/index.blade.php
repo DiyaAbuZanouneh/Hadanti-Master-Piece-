@@ -4,15 +4,15 @@
 
 @section('content')
 <div class="card">
-    <div class="toolbar">
-        <label for="statusFilter" data-i18n="nurseries.filter"></label>
-        <select id="statusFilter" class="input input--auto">
-            <option value="pending" data-i18n="status.pending"></option>
-            <option value="approved" data-i18n="status.approved"></option>
-            <option value="rejected" data-i18n="status.rejected"></option>
-            <option value="suspended" data-i18n="status.suspended"></option>
-            <option value="" data-i18n="status.all"></option>
-        </select>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="nurseries.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="pending" data-i18n="status.pending"></button>
+            <button type="button" class="tab" data-status="approved" data-i18n="status.approved"></button>
+            <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
+            <button type="button" class="tab" data-status="suspended" data-i18n="status.suspended"></button>
+            <button type="button" class="tab" data-status="" data-i18n="status.all"></button>
+        </div>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
@@ -24,9 +24,9 @@
                     <th data-i18n="nurseries.col.name"></th>
                     <th data-i18n="nurseries.col.owner"></th>
                     <th data-i18n="nurseries.col.region"></th>
-                    <th data-i18n="nurseries.col.phone"></th>
-                    <th data-i18n="nurseries.col.status"></th>
+                    <th data-i18n="nurseries.col.documents"></th>
                     <th data-i18n="nurseries.col.date"></th>
+                    <th data-i18n="nurseries.col.status"></th>
                     <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
@@ -44,7 +44,7 @@
 </div>
 
 <div class="modal" id="modal" hidden>
-    <div class="modal__box">
+    <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="nurseries.details"></h2>
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
@@ -78,7 +78,7 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
-const statusFilter = document.getElementById('statusFilter');
+const tabs = document.querySelectorAll('#tabs .tab');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
@@ -94,22 +94,74 @@ const statusArea = document.getElementById('statusArea');
 const suspendBtn = document.getElementById('suspendBtn');
 const activateBtn = document.getElementById('activateBtn');
 
-
 let rows = [];
+let currentStatus = 'pending';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
 let modalErrorKey = null;
+let pageErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function actionButton(className, labelKey, onClick) {
+    const button = el('button', className, t(labelKey));
+    button.type = 'button';
+    button.addEventListener('click', () => onClick(button));
+    return button;
+}
 
 function statusBadge(status) {
-    const span = document.createElement('span');
-    span.className = 'badge badge--' + status;
-    span.textContent = t('status.' + status);
-    return span;
+    return el('span', 'badge badge--' + status, t('status.' + status));
 }
 
 function formatDate(value) {
     return value ? new Date(value).toLocaleDateString(getLang()) : '-';
+}
+
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function hidePageError() {
+    pageErrorKey = null;
+    pageError.hidden = true;
+}
+
+function stackedCell(main, sub) {
+    const td = el('td');
+    td.append(el('strong', '', main), el('small', 'cell-sub', sub));
+    return td;
+}
+
+function documentsCell(n) {
+    const td = el('td');
+
+    [
+        ['license', 'nurseries.licenseShort', n.license_number, n.license_file],
+        ['cr', 'nurseries.crShort', n.cr_number, n.cr_file],
+    ].forEach(([type, labelKey, number, file]) => {
+        const line = el('div', 'doc-line');
+        line.appendChild(el('span', '', t(labelKey) + ': ' + (number ?? '-')));
+
+        if (file) {
+            line.appendChild(actionButton('link-btn', 'nurseries.openFile', () => {
+                hidePageError();
+                openFile(n.id, type, showPageError);
+            }));
+        }
+
+        td.appendChild(line);
+    });
+
+    return td;
 }
 
 function renderRows() {
@@ -117,31 +169,33 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((n) => {
-        const tr = document.createElement('tr');
-
-        [n.name, n.owner?.name ?? '-', n.region, n.phone ?? '-'].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const tdStatus = document.createElement('td');
+        const tdStatus = el('td');
         tdStatus.appendChild(statusBadge(n.status));
-        tr.appendChild(tdStatus);
 
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(n.created_at);
-        tr.appendChild(tdDate);
+        const actions = el('div', 'actions');
 
-        const tdActions = document.createElement('td');
-        const viewBtn = document.createElement('button');
-        viewBtn.type = 'button';
-        viewBtn.className = 'btn btn--ghost';
-        viewBtn.textContent = t('common.view');
-        viewBtn.addEventListener('click', () => openModal(n.id));
-        tdActions.appendChild(viewBtn);
-        tr.appendChild(tdActions);
+        if (n.status === 'pending') {
+            actions.append(
+                actionButton('btn', 'nurseries.approve', (button) => approveRow(n, button)),
+                actionButton('btn btn--danger', 'nurseries.reject', () => openModal(n.id, true))
+            );
+        }
 
+        actions.appendChild(actionButton('btn btn--ghost', 'common.view', () => openModal(n.id)));
+
+        const tdActions = el('td');
+        tdActions.appendChild(actions);
+
+        const tr = el('tr');
+        tr.append(
+            el('td', '', n.name),
+            stackedCell(n.owner?.name ?? '-', n.phone ?? '-'),
+            el('td', '', n.region),
+            documentsCell(n),
+            el('td', '', formatDate(n.created_at)),
+            tdStatus,
+            tdActions
+        );
         tbody.appendChild(tr);
     });
 }
@@ -153,14 +207,12 @@ function renderPager() {
 }
 
 async function load(page = 1) {
-    pageError.hidden = true;
+    hidePageError();
 
     const query = new URLSearchParams({
         page
     });
-    if (statusFilter.value) {
-        query.set('status', statusFilter.value);
-    }
+    if (currentStatus) query.set('status', currentStatus);
 
     const {
         ok,
@@ -168,8 +220,7 @@ async function load(page = 1) {
     } = await apiFetch('/admin/nurseries?' + query);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -180,32 +231,54 @@ async function load(page = 1) {
     renderPager();
 }
 
+async function approveRow(nursery, button) {
+    if (!confirm(t('nurseries.confirmApprove'))) return;
+
+    hidePageError();
+    button.disabled = true;
+
+    const {
+        ok,
+        status
+    } = await apiFetch(`/admin/nurseries/${nursery.id}/approve`, {
+        method: 'POST',
+    });
+
+    if (!ok) {
+        button.disabled = false;
+        showPageError(status === 409 ? 'nurseries.alreadyReviewed' : 'common.error');
+        return;
+    }
+
+    load(currentPage);
+}
+
+function addSection(titleKey) {
+    details.appendChild(el('div', 'details__section', t(titleKey)));
+}
+
 function addDetail(labelKey, value) {
-    const dt = document.createElement('dt');
-    dt.textContent = t(labelKey);
-    const dd = document.createElement('dd');
+    const dd = el('dd');
     if (value instanceof Node) {
         dd.appendChild(value);
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(dt, dd);
+    details.append(el('dt', '', t(labelKey)), dd);
 }
-
 
 function imageList(paths) {
     if (!paths.length) return t('nurseries.noFile');
 
-    const box = document.createElement('div');
-    box.className = 'thumbs';
+    const box = el('div', 'thumbs');
 
     paths.forEach((path) => {
-        const link = document.createElement('a');
+        const link = el('a');
         link.href = '/storage/' + encodeURI(path);
         link.target = '_blank';
         link.rel = 'noopener';
 
-        const img = document.createElement('img');
+        const img = el('img');
         img.src = link.href;
         img.alt = '';
 
@@ -219,26 +292,21 @@ function imageList(paths) {
 function fileButton(type, path) {
     if (!path) return t('nurseries.noFile');
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn--ghost';
-    button.textContent = t('nurseries.openFile');
-    button.addEventListener('click', () => openFile(type));
-
-    return button;
+    return actionButton('btn btn--ghost', 'nurseries.openFile', () => {
+        hideModalError();
+        openFile(selected.id, type, showModalError);
+    });
 }
 
-async function openFile(type) {
-    hideModalError();
-
+async function openFile(id, type, onError) {
     const win = window.open('', '_blank');
     if (!win) {
-        showModalError('nurseries.popupBlocked');
+        onError('nurseries.popupBlocked');
         return;
     }
 
     try {
-        const res = await fetch(`${API}/admin/nurseries/${selected.id}/files/${type}`, {
+        const res = await fetch(`${API}/admin/nurseries/${id}/files/${type}`, {
             headers: {
                 'Accept': 'application/json',
                 'Authorization': 'Bearer ' + getToken(),
@@ -252,7 +320,7 @@ async function openFile(type) {
         setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch {
         win.close();
-        showModalError('nurseries.fileError');
+        onError('nurseries.fileError');
     }
 }
 
@@ -260,6 +328,7 @@ function renderDetails() {
     details.replaceChildren();
     const n = selected;
 
+    addSection('nurseries.sectionInfo');
     addDetail('nurseries.col.name', n.name);
     addDetail('nurseries.col.status', statusBadge(n.status));
     addDetail('nurseries.col.owner', n.owner?.name);
@@ -270,17 +339,21 @@ function renderDetails() {
     addDetail('nurseries.hours', n.start_time.slice(0, 5) + ' - ' + n.end_time.slice(0, 5));
     addDetail('nurseries.dailyPrice', n.daily_price);
     addDetail('nurseries.monthlyPrice', n.monthly_price);
-    addDetail('nurseries.licenseNumber', n.license_number);
-    addDetail('nurseries.licenseExpiry', n.license_expiry ? formatDate(n.license_expiry) : null);
-    addDetail('nurseries.crNumber', n.cr_number);
-    addDetail('nurseries.licenseFile', fileButton('license', n.license_file));
-    addDetail('nurseries.crFile', fileButton('cr', n.cr_file));
-    addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : []));
-    addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path)));
 
     if (n.status === 'rejected') {
         addDetail('nurseries.rejectReason', n.reject_reason);
     }
+
+    addSection('nurseries.sectionDocs');
+    addDetail('nurseries.licenseNumber', n.license_number);
+    addDetail('nurseries.licenseExpiry', n.license_expiry ? formatDate(n.license_expiry) : null);
+    addDetail('nurseries.licenseFile', fileButton('license', n.license_file));
+    addDetail('nurseries.crNumber', n.cr_number);
+    addDetail('nurseries.crFile', fileButton('cr', n.cr_file));
+
+    addSection('nurseries.sectionMedia');
+    addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : []));
+    addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path)));
 
     reviewArea.hidden = n.status !== 'pending';
     statusArea.hidden = !['approved', 'suspended'].includes(n.status);
@@ -288,15 +361,16 @@ function renderDetails() {
     activateBtn.hidden = n.status !== 'suspended';
 }
 
-async function openModal(id) {
+async function openModal(id, focusReason = false) {
+    hidePageError();
+
     const {
         ok,
         data
     } = await apiFetch('/admin/nurseries/' + id);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -305,6 +379,8 @@ async function openModal(id) {
     hideModalError();
     renderDetails();
     modal.hidden = false;
+
+    if (focusReason && !reviewArea.hidden) reasonInput.focus();
 }
 
 function closeModal() {
@@ -361,7 +437,6 @@ async function review(action) {
     load(currentPage);
 }
 
-
 async function changeStatus(action) {
     const confirmKey = action === 'suspend' ? 'nurseries.confirmSuspend' : 'nurseries.confirmActivate';
     if (!confirm(t(confirmKey))) return;
@@ -389,7 +464,14 @@ async function changeStatus(action) {
     load(currentPage);
 }
 
-statusFilter.addEventListener('change', () => load(1));
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 approveBtn.addEventListener('click', () => review('approve'));
@@ -405,6 +487,7 @@ document.addEventListener('langchange', () => {
     renderRows();
     if (selected) renderDetails();
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
 load(1);
