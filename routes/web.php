@@ -16,3 +16,4 @@ Route::view('/admin/commissions', 'admin.commissions.index');
 Route::view('/admin/cancellation-policy', 'admin.cancellation-policy.index');
 Route::view('/admin/cancellation-requests', 'admin.cancellation-requests.index');
 Route::view('/admin/profits', 'admin.profits.index');
+Route::view('/admin/profile', 'admin.profile.index');

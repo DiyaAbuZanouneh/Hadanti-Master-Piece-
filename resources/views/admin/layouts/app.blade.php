@@ -56,7 +56,10 @@
             <button type="button" id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
             <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
             <div class="topbar__user">
-                <span id="adminName"></span>
+                <a href="/admin/profile" class="topbar__profile">
+                    <span class="avatar" id="adminAvatar">👤</span>
+                    <span id="adminName"></span>
+                </a>
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
                 <button type="button" id="logoutBtn" class="btn btn--ghost" data-i18n="topbar.logout">تسجيل
