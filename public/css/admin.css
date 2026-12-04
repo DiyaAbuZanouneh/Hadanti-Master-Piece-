@@ -816,6 +816,44 @@ body {
     margin-block: 1rem 0.5rem;
 }
 
+/* 404 page */
+.error-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.error-page__box {
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+}
+
+.error-page__logo {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 20px;
+}
+
+.error-page__code {
+    font-size: 5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.error-page__actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+}
+
+.error-page__actions .btn {
+    text-decoration: none;
+}
+
 
 /* Tablet and mobile */
 @media (max-width: 1024px) {
