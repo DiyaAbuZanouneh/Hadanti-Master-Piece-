@@ -146,6 +146,7 @@
                 if (status === 401) showError('login.error.invalid');
                 else if (status === 403) showError('login.error.inactive');
                 else if (status === 422) showError('login.error.validation');
+                else if (status === 429) showError('login.error.tooMany');
                 else showError('login.error.generic');
                 return;
             }
