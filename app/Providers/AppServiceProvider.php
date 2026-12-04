@@ -7,6 +7,13 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use App\Models\Booking;
+use App\Models\Nursery;
+use App\Models\Payment;
+use App\Models\Review;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Observers\AdminNotificationObserver;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -33,5 +40,10 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by('login:' . $email . '|' . $request->ip()),
             ];
         });
+
+        foreach ([Nursery::class, User::class, Ticket::class, Booking::class, Payment::class, Review::class] as $model) {
+            $model::observe(AdminNotificationObserver::class);
+        }
+
     }
 }

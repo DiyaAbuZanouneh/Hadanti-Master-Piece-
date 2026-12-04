@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Admin\CancellationPolicyController as AdminCancella
 use App\Http\Controllers\Api\Admin\CancellationRequestController as AdminCancellationRequestController;
 use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
 
 
 Route::post('/register', [AuthController::class,'register']);
@@ -58,5 +59,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/profits', [AdminProfitController::class, 'index']);
     Route::get('/profile', [AdminProfileController::class, 'show']);
     Route::post('/profile', [AdminProfileController::class, 'update']);
+    Route::get('/notifications', [AdminNotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
 
 });

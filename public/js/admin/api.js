@@ -20,7 +20,7 @@ async function apiFetch(path, options = {}) {
         ...(options.headers || {}),
     };
 
-    if (options.body) {
+    if (options.body && !(options.body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
     }
 
@@ -54,11 +54,31 @@ async function requireAdmin() {
         return;
     }
 
-    document.getElementById('adminName').textContent = data.name;
+        showAdmin(data);
+}
+
+function showAdmin(user) {
+    document.getElementById('adminName').textContent = user.name;
+
+    if (user.photo) {
+        const avatar = document.getElementById('adminAvatar');
+        avatar.textContent = '';
+        avatar.style.backgroundImage = `url("/storage/${user.photo}")`;
+    }
 }
 
 async function logout() {
     await apiFetch('/logout', { method: 'POST' });
     clearToken();
     location.href = '/admin/login';
+}
+
+async function refreshUnreadCount() {
+    const badge = document.getElementById('notifCount');
+    const { ok, data } = await apiFetch('/admin/notifications/unread-count');
+
+    if (!ok) return;
+
+    badge.textContent = data.count > 99 ? '99+' : data.count;
+    badge.hidden = data.count === 0;
 }

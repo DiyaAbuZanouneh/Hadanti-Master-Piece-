@@ -60,6 +60,9 @@
                     <span class="avatar" id="adminAvatar">👤</span>
                     <span id="adminName"></span>
                 </a>
+                <a href="/admin/notifications" class="btn btn--ghost notif" aria-label="Notifications">
+                    🔔<span class="notif__count" id="notifCount" hidden></span>
+                </a>
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
                 <button type="button" id="logoutBtn" class="btn btn--ghost" data-i18n="topbar.logout">تسجيل
@@ -81,6 +84,8 @@
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
     requireAdmin();
+    refreshUnreadCount();
+    setInterval(refreshUnreadCount, 60000);
     </script>
     @stack('scripts')
 </body>
