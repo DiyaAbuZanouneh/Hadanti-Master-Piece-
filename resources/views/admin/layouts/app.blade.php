@@ -36,6 +36,9 @@
                 data-i18n="nav.payments">المدفوعات</a>
             <a href="/admin/reviews" class="sidebar__link {{ request()->is('admin/reviews*') ? 'is-active' : '' }}"
                 data-i18n="nav.reviews">التقييمات</a>
+            <a href="/admin/commissions"
+                class="sidebar__link {{ request()->is('admin/commissions*') ? 'is-active' : '' }}"
+                data-i18n="nav.commissions">العمولة</a>
         </nav>
     </aside>
 

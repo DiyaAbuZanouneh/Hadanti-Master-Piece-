@@ -41,6 +41,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::delete('/age-groups/{ageGroup}', [AdminAgeGroupController::class, 'destroy']);
     Route::get('/bookings', [AdminBookingController::class, 'index']);
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
+    Route::patch('/bookings/{booking}/commission', [AdminBookingController::class, 'updateCommission']);
     Route::get('/payments', [AdminPaymentController::class, 'index']);
     Route::get('/reviews', [AdminReviewController::class, 'index']);
     Route::patch('/reviews/{review}/visibility', [AdminReviewController::class, 'updateVisibility']);

@@ -220,6 +220,10 @@ const translations = {
         'reviews.show': 'إظهار التقييم',
         'reviews.confirmHide': 'سيختفي هذا التقييم عن الجميع. هل تريد إخفاءه؟',
         'reviews.confirmShow': 'هل تريد إظهار هذا التقييم؟',
+        'nav.commissions': 'العمولة',
+        'commissions.title': 'العمولة',
+        'commissions.invalid': 'النسبة لازم تكون بين 0 و 100',
+        'commissions.confirm': 'هل تريد تغيير نسبة العمولة لهذا الحجز؟',
     },
     en: {
         'nav.home': 'Home',
@@ -442,6 +446,10 @@ const translations = {
         'reviews.show': 'Show review',
         'reviews.confirmHide': 'This review will be hidden from everyone. Hide it?',
         'reviews.confirmShow': 'Show this review again?',
+        'nav.commissions': 'Commission',
+        'commissions.title': 'Commission',
+        'commissions.invalid': 'The rate must be between 0 and 100',
+        'commissions.confirm': 'Change the commission rate for this booking?',
     },
 };
 

@@ -37,4 +37,18 @@ class BookingController extends Controller
 
         return response()->json($booking);
     }
+
+    public function updateCommission(Request $request, Booking $booking): JsonResponse
+    {
+        $data = $request->validate([
+            'commission_rate' => ['required', 'numeric', 'between:0,100'],
+        ]);
+
+        $booking->update(['commission_rate' => $data['commission_rate']]);
+
+        return response()->json([
+            'message' => 'Commission rate updated',
+            'booking' => $booking,
+        ]);
+    }
 }
