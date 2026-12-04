@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="notFound.title">الصفحة غير موجودة</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
 <body class="error-page">
@@ -18,6 +19,7 @@
         <div class="error-page__actions">
             <a href="{{ url(request()->is('admin*') ? '/admin' : '/') }}" class="btn" data-i18n="notFound.back">العودة
                 للرئيسية</a>
+            <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
             <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
         </div>
     </main>

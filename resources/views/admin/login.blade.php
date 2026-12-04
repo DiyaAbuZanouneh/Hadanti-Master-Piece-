@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="login.title">تسجيل دخول الأدمن</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
 <body class="auth">
@@ -53,6 +54,7 @@
 
     <main class="auth__panel">
         <div class="auth__lang">
+            <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
             <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
         </div>
 

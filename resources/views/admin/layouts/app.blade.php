@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="@yield('title_key')">@yield('title_key')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
 <body>
@@ -56,6 +57,7 @@
             <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
             <div class="topbar__user">
                 <span id="adminName"></span>
+                <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
                 <button type="button" id="logoutBtn" class="btn btn--ghost" data-i18n="topbar.logout">تسجيل
                     الخروج</button>
