@@ -80,6 +80,26 @@
         <div id="chartReviews"></div>
     </div>
 </div>
+
+<div class="card" style="margin-block-start: 1.25rem">
+    <h2 class="chart__title" data-i18n="dashboard.licenses.title"></h2>
+
+    <div class="table-wrap" id="licensesTable" hidden>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th data-i18n="bookings.col.nursery"></th>
+                    <th data-i18n="nurseries.col.status"></th>
+                    <th data-i18n="nurseries.licenseExpiry"></th>
+                    <th data-i18n="dashboard.licenses.remaining"></th>
+                </tr>
+            </thead>
+            <tbody id="licensesBody"></tbody>
+        </table>
+    </div>
+
+    <p class="muted" id="licensesEmpty" data-i18n="dashboard.licenses.empty" hidden></p>
+</div>
 @endsection
 
 @push('scripts')
@@ -212,6 +232,37 @@ function renderColumns(container, items, key = 'count', format = (v) => v) {
     container.replaceChildren(box);
 }
 
+function renderLicenses() {
+    const items = stats.expiring_licenses;
+
+    document.getElementById('licensesTable').hidden = items.length === 0;
+    document.getElementById('licensesEmpty').hidden = items.length > 0;
+
+    const rows = items.map((item) => {
+        const [year, month, day] = item.license_expiry.split('-').map(Number);
+        const date = new Date(year, month - 1, day).toLocaleDateString(getLang());
+
+        let text = item.days_left + ' ' + t('dashboard.licenses.days');
+        if (item.days_left === 0) text = t('dashboard.licenses.today');
+        if (item.days_left < 0) text = t('dashboard.licenses.expired') + ' (' + Math.abs(item.days_left) + ')';
+
+        const remaining = el('td');
+        remaining.appendChild(el('span', 'badge badge--' + (item.days_left < 0 ? 'rejected' : 'pending'),
+            text));
+
+        const status = el('td');
+        status.appendChild(el('span', 'badge badge--' + item.status, t('status.' + item.status)));
+
+        const tr = el('tr');
+        tr.append(el('td', '', item.name), status, el('td', '', date), remaining);
+
+        return tr;
+    });
+
+    document.getElementById('licensesBody').replaceChildren(...rows);
+}
+
+
 function render() {
     if (!stats) return;
 
@@ -233,6 +284,8 @@ function render() {
     renderDonut(document.getElementById('chartBookingsType'), stats.bookings_by_type, (k) => t('bookings.type.' + k));
     renderColumns(document.getElementById('chartRevenue'), stats.revenue_per_month, 'total', formatMoney);
     renderBars(document.getElementById('chartReviews'), stats.reviews_by_stars, (k) => '★ ' + k);
+    renderLicenses();
+
 }
 
 async function loadStats() {

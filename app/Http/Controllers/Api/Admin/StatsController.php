@@ -56,6 +56,7 @@ class StatsController extends Controller
             'users_per_month'   => $this->usersPerMonth(),
             'revenue_per_month' => $this->revenuePerMonth(),
             'reviews_by_stars'  => $this->reviewsByStars(),
+            'expiring_licenses' => $this->expiringLicenses(),
         ]);
     }
 
@@ -83,7 +84,7 @@ class StatsController extends Controller
         })->all();
     }
 
-        private function revenuePerMonth(): array
+    private function revenuePerMonth(): array
     {
         return collect(range(5, 0))->map(function ($i) {
             $start = now()->startOfMonth()->subMonths($i);
@@ -96,6 +97,25 @@ class StatsController extends Controller
             ];
         })->all();
     }
+
+
+    private function expiringLicenses(): array
+    {
+        return Nursery::whereIn('status', ['approved', 'suspended'])
+            ->whereNotNull('license_expiry')
+            ->whereDate('license_expiry', '<=', today()->addDays(30))
+            ->orderBy('license_expiry')
+            ->get(['id', 'name', 'status', 'license_expiry'])
+            ->map(fn (Nursery $nursery) => [
+                'id'             => $nursery->id,
+                'name'           => $nursery->name,
+                'status'         => $nursery->status,
+                'license_expiry' => $nursery->license_expiry->toDateString(),
+                'days_left'      => (int) today()->diffInDays($nursery->license_expiry),
+            ])
+            ->all();
+    }
+
     private function reviewsByStars(): array
     {
         $counts = Review::where('is_hidden', false)
