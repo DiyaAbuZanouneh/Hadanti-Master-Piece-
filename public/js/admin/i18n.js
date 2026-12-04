@@ -308,6 +308,8 @@ const translations = {
         'profits.commission': 'ربح المنصة',
         'profits.total': 'المجموع',
         'profits.empty': 'لا توجد حركات بهذا الشهر',
+        'profits.exportCsv': 'تصدير CSV',
+        'profits.print': 'طباعة / PDF',
     },
     en: {
         'nav.home': 'Home',
@@ -618,6 +620,8 @@ const translations = {
         'profits.commission': 'Platform profit',
         'profits.total': 'Total',
         'profits.empty': 'No transactions this month',
+        'profits.exportCsv': 'Export CSV',
+        'profits.print': 'Print / PDF',
     },
 };
 

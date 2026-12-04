@@ -1026,3 +1026,30 @@ html[data-theme="dark"] .auth .input { background: var(--bg); border-color: var(
 .table tr.is-unread td {
     font-weight: bold;
 }
+
+
+/* Print */
+@media print {
+    html,
+    html[data-theme="dark"] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --text: #000000;
+        --muted: #444444;
+        --border: #cccccc;
+    }
+
+    body { background: #ffffff; }
+
+    .sidebar,
+    .overlay,
+    .menu-btn,
+    .topbar__user,
+    .toolbar .btn { display: none; }
+
+    .main { margin-inline-start: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .table th,
+    .table td { white-space: normal; }
+}

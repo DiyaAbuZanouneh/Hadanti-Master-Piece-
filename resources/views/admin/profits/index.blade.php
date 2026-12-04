@@ -7,6 +7,8 @@
     <div class="toolbar">
         <label for="monthInput" data-i18n="profits.month"></label>
         <input type="month" id="monthInput" class="input input--auto">
+        <button type="button" id="csvBtn" class="btn" data-i18n="profits.exportCsv" disabled></button>
+        <button type="button" id="printBtn" class="btn btn--ghost" data-i18n="profits.print" disabled></button>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
@@ -38,6 +40,9 @@ const tbody = document.getElementById('tbody');
 const tfoot = document.getElementById('tfoot');
 const emptyMsg = document.getElementById('emptyMsg');
 const pageError = document.getElementById('pageError');
+const csvBtn = document.getElementById('csvBtn');
+const printBtn = document.getElementById('printBtn');
+
 
 let report = null;
 
@@ -62,6 +67,7 @@ function render() {
 
     tbody.replaceChildren(...report.rows.map((row) => buildRow(row.nursery_name, row)));
     emptyMsg.hidden = report.rows.length > 0;
+    csvBtn.disabled = printBtn.disabled = report.rows.length === 0;
 
     if (report.rows.length === 0) {
         tfoot.replaceChildren();
@@ -73,8 +79,43 @@ function render() {
     tfoot.replaceChildren(total);
 }
 
+
+function csvText(value) {
+    let text = String(value);
+    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+
+    return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function csvLine(name, item) {
+    return [csvText(name), money(item.paid), money(item.refunded), money(item.net), money(item.commission)].join(',');
+}
+
+function exportCsv() {
+    const header = ['bookings.col.nursery', 'profits.paid', 'profits.refunded', 'profits.net', 'profits.commission']
+        .map((key) => csvText(t(key)))
+        .join(',');
+
+    const lines = [
+        header,
+        ...report.rows.map((row) => csvLine(row.nursery_name, row)),
+        csvLine(t('profits.total'), report.totals),
+    ];
+
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
+        type: 'text/csv;charset=utf-8'
+    });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `hadanti-profits-${report.month}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+
 async function load() {
     pageError.hidden = true;
+    csvBtn.disabled = printBtn.disabled = true;
 
     const query = new URLSearchParams();
     if (monthInput.value) query.set('month', monthInput.value);
@@ -96,6 +137,8 @@ async function load() {
 }
 
 monthInput.addEventListener('change', load);
+document.getElementById('csvBtn').addEventListener('click', exportCsv);
+document.getElementById('printBtn').addEventListener('click', () => window.print());
 
 document.addEventListener('langchange', () => {
     render();
