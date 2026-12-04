@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\Admin\AgeGroupController as AdminAgeGroupController
 use App\Http\Controllers\Api\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Api\Admin\CancellationPolicyController as AdminCancellationPolicyController;
+
+
 
 Route::post('/register', [AuthController::class,'register']);
 Route::post('/login', [AuthController::class,'login']);
@@ -45,5 +48,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/payments', [AdminPaymentController::class, 'index']);
     Route::get('/reviews', [AdminReviewController::class, 'index']);
     Route::patch('/reviews/{review}/visibility', [AdminReviewController::class, 'updateVisibility']);
+    Route::get('/cancellation-policy', [AdminCancellationPolicyController::class, 'show']);
+    Route::put('/cancellation-policy', [AdminCancellationPolicyController::class, 'update']);
 
 });

@@ -39,6 +39,9 @@
             <a href="/admin/commissions"
                 class="sidebar__link {{ request()->is('admin/commissions*') ? 'is-active' : '' }}"
                 data-i18n="nav.commissions">العمولة</a>
+            <a href="/admin/cancellation-policy"
+                class="sidebar__link {{ request()->is('admin/cancellation-policy*') ? 'is-active' : '' }}"
+                data-i18n="nav.cancellation">سياسة الإلغاء</a>
         </nav>
     </aside>
 
