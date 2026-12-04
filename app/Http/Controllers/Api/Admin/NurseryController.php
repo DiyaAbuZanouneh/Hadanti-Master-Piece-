@@ -75,4 +75,37 @@ class NurseryController extends Controller
             'nursery' => $nursery,
         ]);
     }
+
+
+    public function suspend(Nursery $nursery): JsonResponse
+    {
+        if ($nursery->status !== 'approved') {
+            return response()->json([
+                'message' => 'Only approved nurseries can be suspended',
+            ], 409);
+        }
+
+        $nursery->update(['status' => 'suspended']);
+
+        return response()->json([
+            'message' => 'Nursery suspended',
+            'nursery' => $nursery,
+        ]);
+    }
+
+    public function activate(Nursery $nursery): JsonResponse
+    {
+        if ($nursery->status !== 'suspended') {
+            return response()->json([
+                'message' => 'Only suspended nurseries can be activated',
+            ], 409);
+        }
+
+        $nursery->update(['status' => 'approved']);
+
+        return response()->json([
+            'message' => 'Nursery activated',
+            'nursery' => $nursery,
+        ]);
+    }
 }

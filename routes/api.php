@@ -27,6 +27,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/nurseries/{nursery}', [AdminNurseryController::class, 'show']);
     Route::post('/nurseries/{nursery}/approve', [AdminNurseryController::class, 'approve']);
     Route::post('/nurseries/{nursery}/reject', [AdminNurseryController::class, 'reject']);
+    Route::post('/nurseries/{nursery}/suspend', [AdminNurseryController::class, 'suspend']);
+    Route::post('/nurseries/{nursery}/activate', [AdminNurseryController::class, 'activate']);
     Route::get('/users', [AdminUserController::class, 'index']);
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus']);
     Route::get('/tickets', [AdminTicketController::class, 'index']);

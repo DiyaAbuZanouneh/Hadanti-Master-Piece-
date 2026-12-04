@@ -62,6 +62,13 @@
             </div>
         </div>
 
+        <div id="statusArea" hidden>
+            <div class="modal__actions">
+                <button type="button" id="suspendBtn" class="btn btn--danger" data-i18n="nurseries.suspend"></button>
+                <button type="button" id="activateBtn" class="btn" data-i18n="nurseries.activate"></button>
+            </div>
+        </div>
+
         <div class="alert" id="modalError" hidden></div>
     </div>
 </div>
@@ -83,6 +90,10 @@ const reasonInput = document.getElementById('reason');
 const approveBtn = document.getElementById('approveBtn');
 const rejectBtn = document.getElementById('rejectBtn');
 const modalError = document.getElementById('modalError');
+const statusArea = document.getElementById('statusArea');
+const suspendBtn = document.getElementById('suspendBtn');
+const activateBtn = document.getElementById('activateBtn');
+
 
 let rows = [];
 let currentPage = 1;
@@ -204,6 +215,9 @@ function renderDetails() {
     }
 
     reviewArea.hidden = n.status !== 'pending';
+    statusArea.hidden = !['approved', 'suspended'].includes(n.status);
+    suspendBtn.hidden = n.status !== 'approved';
+    activateBtn.hidden = n.status !== 'suspended';
 }
 
 async function openModal(id) {
@@ -279,11 +293,41 @@ async function review(action) {
     load(currentPage);
 }
 
+
+async function changeStatus(action) {
+    const confirmKey = action === 'suspend' ? 'nurseries.confirmSuspend' : 'nurseries.confirmActivate';
+    if (!confirm(t(confirmKey))) return;
+
+    hideModalError();
+    suspendBtn.disabled = true;
+    activateBtn.disabled = true;
+
+    const {
+        ok,
+        status
+    } = await apiFetch(`/admin/nurseries/${selected.id}/${action}`, {
+        method: 'POST',
+    });
+
+    suspendBtn.disabled = false;
+    activateBtn.disabled = false;
+
+    if (!ok) {
+        showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
+        return;
+    }
+
+    closeModal();
+    load(currentPage);
+}
+
 statusFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 approveBtn.addEventListener('click', () => review('approve'));
 rejectBtn.addEventListener('click', () => review('reject'));
+suspendBtn.addEventListener('click', () => changeStatus('suspend'));
+activateBtn.addEventListener('click', () => changeStatus('activate'));
 document.getElementById('closeModal').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
