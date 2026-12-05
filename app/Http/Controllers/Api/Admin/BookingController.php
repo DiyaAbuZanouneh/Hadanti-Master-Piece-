@@ -33,7 +33,18 @@ class BookingController extends Controller
             ->latest()
             ->paginate(10);
 
-        return response()->json($bookings);
+
+        $counts = Booking::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return response()->json($bookings->toArray() + [
+            'summary' => [
+                'total'     => (int) $counts->sum(),
+                'pending'   => (int) ($counts['pending'] ?? 0),
+                'paid'      => (int) ($counts['paid'] ?? 0),
+                'cancelled' => (int) ($counts['cancelled'] ?? 0),
+            ],
+        ]);
+
     }
 
     public function show(Booking $booking): JsonResponse

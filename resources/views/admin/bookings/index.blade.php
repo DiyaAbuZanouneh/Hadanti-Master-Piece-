@@ -3,6 +3,37 @@
 @section('title_key', 'bookings.title')
 
 @section('content')
+<div class="stats-grid stats-grid--mini">
+    <div class="stat stat--blue">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-calendar)"></span>
+            <span class="stat__label" data-i18n="bookings.stats.total"></span>
+        </div>
+        <div class="stat__value" id="statTotal">-</div>
+    </div>
+    <div class="stat stat--amber">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
+            <span class="stat__label" data-i18n="bookings.stats.pending"></span>
+        </div>
+        <div class="stat__value" id="statPending">-</div>
+    </div>
+    <div class="stat stat--green">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-card)"></span>
+            <span class="stat__label" data-i18n="bookings.stats.paid"></span>
+        </div>
+        <div class="stat__value" id="statPaid">-</div>
+    </div>
+    <div class="stat stat--red">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-refresh)"></span>
+            <span class="stat__label" data-i18n="bookings.stats.cancelled"></span>
+        </div>
+        <div class="stat__value" id="statCancelled">-</div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title" data-i18n="bookings.listTitle"></h2>
@@ -95,6 +126,16 @@ const moneyBox = document.getElementById('moneyBox');
 const paymentsBox = document.getElementById('paymentsBox');
 
 let rows = [];
+let summary = null;
+
+function renderSummary() {
+    if (!summary) return;
+
+    document.getElementById('statTotal').textContent = summary.total;
+    document.getElementById('statPending').textContent = summary.pending;
+    document.getElementById('statPaid').textContent = summary.paid;
+    document.getElementById('statCancelled').textContent = summary.cancelled;
+}
 let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
@@ -204,6 +245,8 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+    summary = data.summary;
+    renderSummary();
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();
@@ -357,6 +400,7 @@ filterForm.addEventListener('submit', (e) => {
 document.addEventListener('langchange', () => {
     applySearchPlaceholder();
     renderRows();
+    renderSummary();
     if (selected) renderDetails();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });

@@ -3,6 +3,37 @@
 @section('title_key', 'payments.title')
 
 @section('content')
+<div class="stats-grid stats-grid--mini">
+    <div class="stat stat--green">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-card)"></span>
+            <span class="stat__label" data-i18n="payments.stats.received"></span>
+        </div>
+        <div class="stat__value" id="statReceived">-</div>
+    </div>
+    <div class="stat stat--red">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-refresh)"></span>
+            <span class="stat__label" data-i18n="payments.stats.refunded"></span>
+        </div>
+        <div class="stat__value" id="statRefunded">-</div>
+    </div>
+    <div class="stat stat--blue">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chart)"></span>
+            <span class="stat__label" data-i18n="payments.stats.net"></span>
+        </div>
+        <div class="stat__value" id="statNet">-</div>
+    </div>
+    <div class="stat stat--amber">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
+            <span class="stat__label" data-i18n="payments.stats.pending"></span>
+        </div>
+        <div class="stat__value" id="statPending">-</div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title" data-i18n="payments.listTitle"></h2>
@@ -80,6 +111,20 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 
 let rows = [];
+let summary = null;
+
+function renderSummary() {
+    if (!summary) return;
+
+    const money = (value) => Number(value).toLocaleString(getLang(), {
+        maximumFractionDigits: 3
+    });
+
+    document.getElementById('statReceived').textContent = money(summary.received);
+    document.getElementById('statRefunded').textContent = money(summary.refunded);
+    document.getElementById('statNet').textContent = money(summary.net);
+    document.getElementById('statPending').textContent = money(summary.pending);
+}
 let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
@@ -199,6 +244,8 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+    summary = data.summary;
+    renderSummary();
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();
@@ -232,6 +279,7 @@ dateTo.addEventListener('change', () => load(1));
 document.addEventListener('langchange', () => {
     applySearchPlaceholder();
     renderRows();
+    renderSummary();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 

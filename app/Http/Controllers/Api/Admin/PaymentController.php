@@ -8,7 +8,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-
 class PaymentController extends Controller
 {
     public function index(Request $request): JsonResponse
@@ -40,6 +39,23 @@ class PaymentController extends Controller
             ->latest()
             ->paginate(10);
 
-        return response()->json($payments);
+
+        $sum = fn (string $type, string $status) => round(
+            (float) Payment::where('type', $type)->where('status', $status)->sum('amount'),
+            3
+        );
+
+        $received = $sum('payment', 'paid');
+        $refunded = $sum('refund', 'refunded');
+
+        return response()->json($payments->toArray() + [
+            'summary' => [
+                'received' => $received,
+                'refunded' => $refunded,
+                'net'      => round($received - $refunded, 3),
+                'pending'  => $sum('payment', 'pending'),
+            ],
+        ]);
+
     }
 }
