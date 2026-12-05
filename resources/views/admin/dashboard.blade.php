@@ -98,48 +98,41 @@
     <p class="muted" id="licensesEmpty" data-i18n="dashboard.licenses.empty" hidden></p>
 </div>
 
-<div class="charts-grid">
+<h2 class="dash-title" data-i18n="dashboard.sections.finance"></h2>
+<div class="dash-grid dash-grid--wide">
     <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.usersByRole"></h2>
-        <div id="chartUsersByRole"></div>
+        <h3 class="chart__title" data-i18n="dashboard.charts.revenuePerMonth"></h3>
+        <div class="chart-box" id="chartRevenue"></div>
     </div>
     <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.nurseriesByStatus"></h2>
-        <div id="chartNurseries"></div>
+        <h3 class="chart__title" data-i18n="dashboard.charts.bookingsByType"></h3>
+        <div class="chart-box chart-box--donut" id="chartBookingsType"></div>
+        <ul class="legend legend--center" id="legendBookingsType"></ul>
+    </div>
+</div>
+
+<h2 class="dash-title" data-i18n="dashboard.sections.activity"></h2>
+<div class="dash-grid">
+    <div class="card">
+        <h3 class="chart__title" data-i18n="dashboard.charts.bookingsByStatus"></h3>
+        <div class="chart-box" id="chartBookingsStatus"></div>
     </div>
     <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.ticketsByStatus"></h2>
-        <div id="chartTickets"></div>
-    </div>
-    <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.usersPerMonth"></h2>
-        <div id="chartUsersMonthly"></div>
-    </div>
-    <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.bookingsByStatus"></h2>
-        <div id="chartBookingsStatus"></div>
-    </div>
-    <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.bookingsByType"></h2>
-        <div id="chartBookingsType"></div>
-    </div>
-    <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.revenuePerMonth"></h2>
-        <div id="chartRevenue"></div>
-    </div>
-    <div class="card">
-        <h2 class="chart__title" data-i18n="dashboard.charts.reviewsByStars"></h2>
-        <div id="chartReviews"></div>
+        <h3 class="chart__title" data-i18n="dashboard.charts.usersPerMonth"></h3>
+        <div class="chart-box" id="chartUsersMonthly"></div>
     </div>
 </div>
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const PALETTE_SIZE = 4;
+const BLUE = '#3b82f6';
+const AMBER = '#d97706';
+const RED = '#dc2626';
 
 const pageError = document.getElementById('pageError');
+const charts = {};
 let stats = null;
 
 function el(tag, className, text) {
@@ -149,82 +142,12 @@ function el(tag, className, text) {
     return node;
 }
 
-function noData(container) {
-    container.replaceChildren(el('p', 'muted', t('dashboard.noData')));
+function cssVar(name) {
+    return getComputedStyle(document.body).getPropertyValue(name).trim();
 }
 
-function renderDonut(container, data, labelFn) {
-    const entries = Object.entries(data);
-    const total = entries.reduce((sum, [, value]) => sum + value, 0);
-
-    if (total === 0) {
-        noData(container);
-        return;
-    }
-
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 36 36');
-    svg.setAttribute('class', 'donut__svg');
-
-    let offset = 0;
-    entries.forEach(([, value], i) => {
-        if (!value) return;
-
-        const pct = (value / total) * 100;
-        const circle = document.createElementNS(SVG_NS, 'circle');
-        circle.setAttribute('cx', '18');
-        circle.setAttribute('cy', '18');
-        circle.setAttribute('r', '15.9155');
-        circle.setAttribute('fill', 'none');
-        circle.setAttribute('stroke-width', '5');
-        circle.setAttribute('stroke-dasharray', pct + ' ' + (100 - pct));
-        circle.setAttribute('stroke-dashoffset', String(-offset));
-        circle.style.stroke = 'var(--c' + (i % PALETTE_SIZE) + ')';
-        svg.appendChild(circle);
-
-        offset += pct;
-    });
-
-    const wrap = el('div', 'donut__wrap');
-    wrap.append(svg, el('div', 'donut__total', total));
-
-    const legend = el('ul', 'legend');
-    entries.forEach(([key, value], i) => {
-        const li = el('li');
-        const dot = el('span', 'legend__dot');
-        dot.style.background = 'var(--c' + (i % PALETTE_SIZE) + ')';
-        li.append(dot, el('span', '', labelFn(key) + ': ' + value));
-        legend.appendChild(li);
-    });
-
-    const box = el('div', 'donut');
-    box.append(wrap, legend);
-    container.replaceChildren(box);
-}
-
-function renderBars(container, data, labelFn) {
-    const entries = Object.entries(data);
-    const max = Math.max(...entries.map(([, value]) => value), 0);
-
-    if (max === 0) {
-        noData(container);
-        return;
-    }
-
-    const box = el('div', 'bars');
-    entries.forEach(([key, value], i) => {
-        const track = el('div', 'bar__track');
-        const fill = el('div', 'bar__fill');
-        fill.style.width = (value / max) * 100 + '%';
-        fill.style.background = 'var(--c' + (i % PALETTE_SIZE) + ')';
-        track.appendChild(fill);
-
-        const row = el('div', 'bar__row');
-        row.append(el('span', '', labelFn(key)), track, el('span', 'bar__value', value));
-        box.appendChild(row);
-    });
-
-    container.replaceChildren(box);
+function isRtl() {
+    return getLang() === 'ar';
 }
 
 function formatMoney(value) {
@@ -233,35 +156,240 @@ function formatMoney(value) {
     });
 }
 
-function renderColumns(container, items, key = 'count', format = (v) => v) {
-    const max = Math.max(...items.map((item) => Math.abs(item[key])), 0);
+function monthLabel(value) {
+    const [year, month] = value.split('-');
 
-    if (max === 0) {
-        noData(container);
+    return new Date(Number(year), Number(month) - 1, 1)
+        .toLocaleDateString(getLang(), {
+            month: 'short'
+        });
+}
+
+function drawChart(id, values, config) {
+    const box = document.getElementById(id);
+    charts[id]?.destroy();
+    delete charts[id];
+
+    if (typeof Chart === 'undefined') {
+        box.replaceChildren(el('p', 'muted', t('common.error')));
+        return false;
+    }
+
+    if (values.every((value) => value === 0)) {
+        box.replaceChildren(el('p', 'muted', t('dashboard.noData')));
+        return false;
+    }
+
+    const canvas = el('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', config.data.labels
+        .map((label, i) => label + ': ' + values[i])
+        .join(', '));
+    box.replaceChildren(canvas);
+    charts[id] = new Chart(canvas, config);
+
+    return true;
+}
+
+function tooltipStyle() {
+    return {
+        rtl: isRtl(),
+        textDirection: isRtl() ? 'rtl' : 'ltr',
+        backgroundColor: '#111827',
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: false,
+    };
+}
+
+function axes(horizontal) {
+    const valueAxis = {
+        beginAtZero: true,
+        grid: {
+            color: cssVar('--border')
+        },
+        border: {
+            display: false
+        },
+        ticks: {
+            color: cssVar('--muted'),
+            precision: 0
+        },
+    };
+
+    const labelAxis = {
+        grid: {
+            display: false
+        },
+        border: {
+            color: cssVar('--border')
+        },
+        ticks: {
+            color: cssVar('--muted')
+        },
+    };
+
+    if (horizontal) {
+        return {
+            x: {
+                ...valueAxis,
+                reverse: isRtl()
+            },
+            y: {
+                ...labelAxis,
+                position: isRtl() ? 'right' : 'left'
+            },
+        };
+    }
+
+    return {
+        x: {
+            ...labelAxis,
+            reverse: isRtl()
+        },
+        y: {
+            ...valueAxis,
+            position: isRtl() ? 'right' : 'left'
+        },
+    };
+}
+
+function baseOptions(horizontal = false) {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: horizontal ? 'y' : 'x',
+        interaction: {
+            mode: 'index',
+            axis: horizontal ? 'y' : 'x',
+            intersect: false
+        },
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: tooltipStyle(),
+        },
+        scales: axes(horizontal),
+    };
+}
+
+function renderRevenue() {
+    const items = stats.revenue_per_month;
+    const values = items.map((item) => item.total);
+    const color = cssVar('--primary');
+    const options = baseOptions();
+
+    options.plugins.tooltip.callbacks = {
+        label: (ctx) => formatMoney(ctx.raw)
+    };
+
+    drawChart('chartRevenue', values, {
+        type: 'line',
+        data: {
+            labels: items.map((item) => monthLabel(item.month)),
+            datasets: [{
+                data: values,
+                borderColor: color,
+                borderWidth: 2,
+                backgroundColor: color + '1f',
+                fill: 'origin',
+                cubicInterpolationMode: 'monotone',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: values.map((v) => v < 0 ? RED : color),
+                pointBorderColor: cssVar('--surface'),
+                pointBorderWidth: 2,
+            }],
+        },
+        options,
+    });
+}
+
+function renderColumns(id, labels, values, color, horizontal = false) {
+    drawChart(id, values, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: color,
+                borderRadius: 4,
+                maxBarThickness: 24,
+            }],
+        },
+        options: baseOptions(horizontal),
+    });
+}
+
+function renderBookingTypes() {
+    const entries = Object.entries(stats.bookings_by_type);
+    const labels = entries.map(([key]) => t('bookings.type.' + key));
+    const values = entries.map(([, value]) => value);
+    const colors = [BLUE, AMBER];
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const legend = document.getElementById('legendBookingsType');
+
+    const drawn = drawChart('chartBookingsType', values, {
+        type: 'doughnut',
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: colors,
+                borderColor: cssVar('--surface'),
+                borderWidth: 2,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: tooltipStyle(),
+            },
+        },
+    });
+
+    if (!drawn) {
+        legend.replaceChildren();
         return;
     }
 
-    const box = el('div', 'columns');
-    items.forEach((item) => {
-        const [year, month] = item.month.split('-');
-        const label = new Date(Number(year), Number(month) - 1, 1)
-            .toLocaleDateString(getLang(), {
-                month: 'short'
-            });
+    document.getElementById('chartBookingsType').appendChild(el('div', 'chart-total', total));
 
-        const bar = el('div', 'column__bar');
-        bar.style.height = (Math.abs(item[key]) / max) * 100 + '%';
-        if (item[key] < 0) bar.style.background = '#dc2626';
+    legend.replaceChildren(...entries.map((entry, i) => {
+        const dot = el('span', 'legend__dot');
+        dot.style.background = colors[i];
 
-        const area = el('div', 'column__area');
-        area.appendChild(bar);
+        const li = el('li');
+        li.append(dot, el('span', '', labels[i] + ': ' + values[i]));
 
-        const column = el('div', 'column');
-        column.append(area, el('span', '', label), el('strong', '', format(item[key])));
-        box.appendChild(column);
-    });
+        return li;
+    }));
+}
 
-    container.replaceChildren(box);
+function renderCharts() {
+    if (typeof Chart !== 'undefined') {
+        Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    }
+
+    renderRevenue();
+    renderBookingTypes();
+
+    const statuses = Object.entries(stats.bookings_by_status);
+    renderColumns('chartBookingsStatus',
+        statuses.map(([key]) => t('status.' + key)),
+        statuses.map(([, value]) => value),
+        cssVar('--primary'), true);
+
+    renderColumns('chartUsersMonthly',
+        stats.users_per_month.map((item) => monthLabel(item.month)),
+        stats.users_per_month.map((item) => item.count),
+        BLUE);
 }
 
 function renderLicenses() {
@@ -294,7 +422,6 @@ function renderLicenses() {
     document.getElementById('licensesBody').replaceChildren(...rows);
 }
 
-
 function render() {
     if (!stats) return;
 
@@ -308,16 +435,8 @@ function render() {
     document.getElementById('statReviews').textContent = stats.totals.reviews;
     document.getElementById('statRating').textContent = stats.totals.average_rating.toFixed(1) + ' / 5';
 
-    renderDonut(document.getElementById('chartUsersByRole'), stats.users_by_role, (k) => t('role.' + k));
-    renderBars(document.getElementById('chartNurseries'), stats.nurseries_by_status, (k) => t('status.' + k));
-    renderBars(document.getElementById('chartTickets'), stats.tickets_by_status, (k) => t('status.' + k));
-    renderColumns(document.getElementById('chartUsersMonthly'), stats.users_per_month);
-    renderBars(document.getElementById('chartBookingsStatus'), stats.bookings_by_status, (k) => t('status.' + k));
-    renderDonut(document.getElementById('chartBookingsType'), stats.bookings_by_type, (k) => t('bookings.type.' + k));
-    renderColumns(document.getElementById('chartRevenue'), stats.revenue_per_month, 'total', formatMoney);
-    renderBars(document.getElementById('chartReviews'), stats.reviews_by_stars, (k) => '★ ' + k);
+    renderCharts();
     renderLicenses();
-
 }
 
 async function loadStats() {
@@ -337,6 +456,14 @@ async function loadStats() {
 }
 
 document.addEventListener('langchange', render);
+
+// Redraw with the new colors when the theme changes
+new MutationObserver(() => {
+    if (stats) renderCharts();
+}).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+});
 
 loadStats();
 </script>
