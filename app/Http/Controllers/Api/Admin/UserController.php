@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 
 class UserController extends Controller
@@ -34,6 +35,26 @@ class UserController extends Controller
         return response()->json($users);
     }
 
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name'  => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        // Random password: the new admin sets their own from the forgot password page
+        $user = User::create($data + [
+            'password_hash' => Str::random(40),
+            'role'          => 'admin',
+            'status'        => 'active',
+        ]);
+
+        return response()->json([
+            'message' => 'Admin created',
+            'user'    => $user,
+        ], 201);
+    }
 
     public function show(User $user): JsonResponse
     {

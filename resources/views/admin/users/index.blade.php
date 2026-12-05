@@ -26,6 +26,7 @@
         </select>
 
         <button type="submit" class="btn" data-i18n="common.search"></button>
+        <button type="button" id="addAdminBtn" class="btn btn--ghost" data-i18n="users.addAdmin"></button>
     </form>
 
     <div class="alert" id="pageError" hidden></div>
@@ -89,6 +90,38 @@
 
         <div class="alert" id="modalError" hidden></div>
         <div id="relatedBox"></div>
+    </div>
+</div>
+
+<div class="modal" id="adminModal" hidden>
+    <div class="modal__box">
+        <div class="modal__head">
+            <h2 data-i18n="users.addAdmin"></h2>
+            <button type="button" id="closeAdminModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p class="muted" data-i18n="users.adminHint"></p>
+
+        <form id="adminForm">
+            <div class="form-group">
+                <label for="newName" data-i18n="users.col.name"></label>
+                <input type="text" id="newName" class="input" maxlength="150" required>
+            </div>
+            <div class="form-group">
+                <label for="newEmail" data-i18n="users.col.email"></label>
+                <input type="email" id="newEmail" class="input" maxlength="190" required>
+            </div>
+            <div class="form-group">
+                <label for="newPhone" data-i18n="users.col.phone"></label>
+                <input type="tel" id="newPhone" class="input" maxlength="20">
+            </div>
+
+            <div class="modal__actions">
+                <button type="submit" id="createAdminBtn" class="btn" data-i18n="common.save"></button>
+            </div>
+        </form>
+
+        <div class="alert" id="adminError" hidden></div>
     </div>
 </div>
 @endsection
@@ -284,6 +317,14 @@ const editName = document.getElementById('editName');
 const editEmail = document.getElementById('editEmail');
 const editPhone = document.getElementById('editPhone');
 const saveUserBtn = document.getElementById('saveUserBtn');
+let adminErrorKey = null;
+const adminModal = document.getElementById('adminModal');
+const adminForm = document.getElementById('adminForm');
+const adminError = document.getElementById('adminError');
+const newName = document.getElementById('newName');
+const newEmail = document.getElementById('newEmail');
+const newPhone = document.getElementById('newPhone');
+const createAdminBtn = document.getElementById('createAdminBtn');
 
 function badge(status) {
     return el('span', 'badge badge--' + status, t('status.' + status));
@@ -493,6 +534,62 @@ editForm.addEventListener('submit', async (e) => {
     load(currentPage);
 });
 
+function showAdminError(key) {
+    adminErrorKey = key;
+    adminError.textContent = t(key);
+    adminError.hidden = false;
+}
+
+function hideAdminError() {
+    adminErrorKey = null;
+    adminError.hidden = true;
+}
+
+document.getElementById('addAdminBtn').addEventListener('click', () => {
+    adminForm.reset();
+    hideAdminError();
+    adminModal.hidden = false;
+    newName.focus();
+});
+
+document.getElementById('closeAdminModal').addEventListener('click', () => adminModal.hidden = true);
+adminModal.addEventListener('click', (e) => {
+    if (e.target === adminModal) adminModal.hidden = true;
+});
+
+adminForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!confirm(t('users.confirmAdmin'))) return;
+
+    hideAdminError();
+    createAdminBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+            name: newName.value.trim(),
+            email: newEmail.value.trim(),
+            phone: newPhone.value.trim() || null,
+        }),
+    });
+
+    createAdminBtn.disabled = false;
+
+    if (!ok) {
+        if (status === 422) showAdminError(data.errors?.email ? 'users.emailInvalid' : 'users.invalid');
+        else showAdminError('common.error');
+        return;
+    }
+
+    adminModal.hidden = true;
+    flash('flash.adminCreated');
+    load(1);
+});
+
 
 document.getElementById('closeModal').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
@@ -504,6 +601,7 @@ document.addEventListener('langchange', () => {
     renderRows();
     if (selected) renderDetails();
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+    if (adminErrorKey) adminError.textContent = t(adminErrorKey);
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
