@@ -164,6 +164,7 @@ function statusSelect(user) {
         }
 
         user.status = newStatus;
+        flash('flash.userStatus');
         load(currentPage);
     });
 

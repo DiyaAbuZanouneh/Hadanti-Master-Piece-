@@ -167,6 +167,7 @@
                 return;
             }
 
+            flashNext('flash.loggedIn');
             location.href = '/admin';
         } catch (err) {
             showError('login.error.generic');

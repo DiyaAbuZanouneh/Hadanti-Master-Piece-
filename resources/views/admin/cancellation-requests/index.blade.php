@@ -336,6 +336,7 @@ async function decide(action) {
         return;
     }
 
+    flash(action === 'approve' ? 'flash.cancelApproved' : 'flash.cancelRejected');
     closeModal();
     load(1);
 }

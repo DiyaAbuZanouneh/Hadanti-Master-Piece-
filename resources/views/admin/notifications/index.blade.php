@@ -139,6 +139,7 @@ async function sendRead(notification) {
 async function markRead(notification) {
     if (!await sendRead(notification)) return;
 
+    flash('flash.notifRead');
     load(currentPage);
     refreshUnreadCount();
 }
@@ -161,6 +162,7 @@ readAllBtn.addEventListener('click', async () => {
         return;
     }
 
+    flash('flash.notifAllRead');
     load(currentPage);
     refreshUnreadCount();
 });

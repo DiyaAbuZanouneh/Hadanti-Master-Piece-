@@ -180,6 +180,7 @@
         resetForm.hidden = false;
         hintKey = 'forgot.hintCode';
         render();
+        flash('flash.codeSent');
     });
 
     resetForm.addEventListener('submit', async (e) => {
@@ -194,7 +195,7 @@
 
         if (!changed) return;
 
-        alert(t('forgot.done'));
+        flashNext('forgot.done');
         clearToken();
         location.href = '/admin/login';
     });

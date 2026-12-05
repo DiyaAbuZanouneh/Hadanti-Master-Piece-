@@ -277,6 +277,7 @@ async function toggleVisibility() {
         return;
     }
 
+    flash(hide ? 'flash.reviewHidden' : 'flash.reviewShown');
     closeModal();
     load(currentPage);
 }

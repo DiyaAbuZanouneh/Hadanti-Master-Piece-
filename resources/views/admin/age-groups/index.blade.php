@@ -283,6 +283,7 @@ async function remove(group) {
         return;
     }
 
+    flash('flash.ageGroupDeleted');
     load();
 }
 
@@ -321,6 +322,7 @@ form.addEventListener('submit', async (e) => {
         return;
     }
 
+    flash(editingId ? 'flash.ageGroupUpdated' : 'flash.ageGroupAdded');
     closeModal();
     load();
 });

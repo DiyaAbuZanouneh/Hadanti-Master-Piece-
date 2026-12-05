@@ -250,6 +250,7 @@ async function approveRow(nursery, button) {
         return;
     }
 
+    flash('flash.nurseryApproved');
     load(currentPage);
 }
 
@@ -434,6 +435,7 @@ async function review(action) {
     }
 
     closeModal();
+    flash(action === 'approve' ? 'flash.nurseryApproved' : 'flash.nurseryRejected');
     load(currentPage);
 }
 
@@ -461,6 +463,7 @@ async function changeStatus(action) {
     }
 
     closeModal();
+    flash(action === 'suspend' ? 'flash.nurserySuspended' : 'flash.nurseryActivated');
     load(currentPage);
 }
 

@@ -330,6 +330,7 @@ async function save() {
         return;
     }
 
+    flash('flash.ticketSaved');
     closeModal();
     load(currentPage);
 }

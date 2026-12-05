@@ -146,7 +146,7 @@ form.addEventListener('submit', async (e) => {
     }
 
     fill(data.policy);
-    alert(t('cancellation.saved'));
+    flash('cancellation.saved');
 });
 
 daysInput.addEventListener('input', renderPreview);

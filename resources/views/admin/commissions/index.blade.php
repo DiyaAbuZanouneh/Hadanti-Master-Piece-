@@ -209,6 +209,7 @@ async function save(booking, input, button) {
     }
 
     booking.commission_rate = data.booking.commission_rate;
+    flash('flash.commissionSaved');
     renderRows();
 }
 

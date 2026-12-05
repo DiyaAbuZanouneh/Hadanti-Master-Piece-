@@ -178,7 +178,7 @@ form.addEventListener('submit', async (e) => {
     profile = data.user;
     renderSummary();
     showAdmin(data.user);
-    alert(t('profile.saved'));
+    flash('profile.saved');
 });
 
 document.addEventListener('langchange', () => {

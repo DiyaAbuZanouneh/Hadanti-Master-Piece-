@@ -1855,3 +1855,69 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     text-align: center;
     text-decoration: none;
 }
+
+
+
+/* Flash messages */
+.flash-box {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 100;
+    display: grid;
+    gap: 0.6rem;
+    width: min(360px, calc(100% - 2rem));
+}
+
+.flash {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid #059669;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    font-size: 0.9rem;
+    font-weight: bold;
+    overflow: hidden;
+    animation: flash-in 0.25s ease;
+}
+
+.flash::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 3px;
+    background: #059669;
+    animation: flash-time var(--flash-time) linear forwards;
+}
+
+.flash--error { border-inline-start-color: #dc2626; }
+.flash--error::after { background: #dc2626; }
+
+.flash__close {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+@keyframes flash-in {
+    from { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes flash-time {
+    to { width: 0; }
+}
+
+@media print {
+    .flash-box { display: none; }
+}

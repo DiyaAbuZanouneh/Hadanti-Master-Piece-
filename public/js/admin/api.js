@@ -70,6 +70,7 @@ function showAdmin(user) {
 async function logout() {
     await apiFetch('/logout', { method: 'POST' });
     clearToken();
+    flashNext('flash.loggedOut');
     location.href = '/admin/login';
 }
 
@@ -82,3 +83,53 @@ async function refreshUnreadCount() {
     badge.textContent = data.count > 99 ? '99+' : data.count;
     badge.hidden = data.count === 0;
 }
+
+const FLASH_KEY = 'admin_flash';
+const FLASH_MS = 5000;
+
+function flash(key, type = 'success') {
+    let box = document.getElementById('flashBox');
+
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'flashBox';
+        box.className = 'flash-box';
+        box.setAttribute('role', 'status');
+        document.body.appendChild(box);
+    }
+
+    const text = document.createElement('span');
+    text.dataset.i18n = key;
+    text.textContent = t(key);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'flash__close';
+    close.textContent = '✕';
+    close.setAttribute('aria-label', 'Close');
+
+    const item = document.createElement('div');
+    item.className = 'flash flash--' + type;
+    item.style.setProperty('--flash-time', FLASH_MS + 'ms');
+    item.append(text, close);
+    box.appendChild(item);
+
+    close.addEventListener('click', () => item.remove());
+    setTimeout(() => item.remove(), FLASH_MS);
+}
+
+// For messages that must survive a redirect
+function flashNext(key, type = 'success') {
+    sessionStorage.setItem(FLASH_KEY, JSON.stringify({ key, type }));
+}
+
+function showStoredFlash() {
+    const stored = sessionStorage.getItem(FLASH_KEY);
+    if (!stored) return;
+
+    sessionStorage.removeItem(FLASH_KEY);
+    const { key, type } = JSON.parse(stored);
+    flash(key, type);
+}
+
+showStoredFlash();
