@@ -11,14 +11,26 @@ class ReviewController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+
         $request->validate([
             'stars'  => ['nullable', 'integer', 'between:1,5'],
             'hidden' => ['nullable', 'in:0,1'],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         $reviews = Review::with('parent:id,name', 'nursery:id,name')
             ->when($request->filled('stars'), fn ($q) => $q->where('stars', $request->stars))
             ->when($request->filled('hidden'), fn ($q) => $q->where('is_hidden', $request->hidden === '1'))
+            ->when($request->search, function ($q, $search) {
+                $like = "%{$search}%";
+                $match = fn ($related) => $related->where('name', 'like', $like);
+
+                $q->where(function ($q) use ($like, $match) {
+                    $q->where('comment', 'like', $like)
+                      ->orWhereHas('parent', $match)
+                      ->orWhereHas('nursery', $match);
+                });
+            })
             ->latest()
             ->paginate(10);
 

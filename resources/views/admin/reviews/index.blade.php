@@ -13,7 +13,9 @@
         </div>
     </div>
 
-    <div class="toolbar">
+    <form class="toolbar" id="filterForm">
+        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+
         <label for="starsFilter" data-i18n="reviews.col.stars"></label>
         <select id="starsFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
@@ -23,7 +25,9 @@
             <option value="2">★ 2</option>
             <option value="1">★ 1</option>
         </select>
-    </div>
+
+        <button type="submit" class="btn" data-i18n="common.search"></button>
+    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -83,6 +87,8 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 const tabs = document.querySelectorAll('#tabs .tab');
 const starsFilter = document.getElementById('starsFilter');
+const filterForm = document.getElementById('filterForm');
+const searchInput = document.getElementById('searchInput');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
@@ -195,6 +201,10 @@ async function load(page = 1) {
     if (starsFilter.value) query.set('stars', starsFilter.value);
     if (currentHidden) query.set('hidden', currentHidden);
 
+    if (searchInput.value.trim()) {
+        query.set('search', searchInput.value.trim());
+    }
+
     const {
         ok,
         data
@@ -299,13 +309,24 @@ modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
 });
 
+function applySearchPlaceholder() {
+    searchInput.placeholder = t('reviews.search');
+}
+
+filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    load(1);
+});
+
 document.addEventListener('langchange', () => {
+    applySearchPlaceholder();
     renderRows();
     if (selected) renderDetails();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (!modalError.hidden) modalError.textContent = t('common.error');
 });
 
+applySearchPlaceholder();
 load(1);
 </script>
 @endpush
