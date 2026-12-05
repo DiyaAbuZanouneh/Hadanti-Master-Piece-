@@ -138,3 +138,50 @@ function showStoredFlash() {
 }
 
 showStoredFlash();
+
+
+// Styled replacement for window.confirm(), resolves to true or false
+function confirmAction(key, danger = false) {
+    return new Promise((resolve) => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'confirm';
+
+        const title = document.createElement('h2');
+        title.textContent = t('common.confirmTitle');
+
+        const text = document.createElement('p');
+        text.textContent = t(key);
+
+        const cancel = document.createElement('button');
+        cancel.className = 'btn btn--ghost';
+        cancel.value = 'no';
+        cancel.autofocus = true;
+        cancel.textContent = t('common.cancel');
+
+        const ok = document.createElement('button');
+        ok.className = danger ? 'btn btn--danger' : 'btn';
+        ok.value = 'yes';
+        ok.textContent = t('common.confirm');
+
+        const actions = document.createElement('form');
+        actions.method = 'dialog';
+        actions.className = 'confirm__actions';
+        actions.append(cancel, ok);
+
+        const box = document.createElement('div');
+        box.className = 'confirm__box';
+        box.append(title, text, actions);
+        dialog.appendChild(box);
+
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close('no');
+        });
+        dialog.addEventListener('close', () => {
+            dialog.remove();
+            resolve(dialog.returnValue === 'yes');
+        });
+
+        document.body.appendChild(dialog);
+        dialog.showModal();
+    });
+}

@@ -313,7 +313,8 @@ async function decide(action) {
         return;
     }
 
-    if (!confirm(t(action === 'approve' ? 'cancelReq.confirmApprove' : 'cancelReq.confirmReject'))) return;
+    if (!await confirmAction(action === 'approve' ? 'cancelReq.confirmApprove' : 'cancelReq.confirmReject',
+            action === 'reject')) return;
 
     approveBtn.disabled = true;
     rejectBtn.disabled = true;

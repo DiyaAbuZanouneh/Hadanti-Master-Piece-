@@ -274,7 +274,7 @@ async function load(page = 1) {
 }
 
 async function approveRow(nursery, button) {
-    if (!confirm(t('nurseries.confirmApprove'))) return;
+    if (!await confirmAction('nurseries.confirmApprove')) return;
 
     hidePageError();
     button.disabled = true;
@@ -566,7 +566,7 @@ async function review(action) {
 
 async function changeStatus(action) {
     const confirmKey = action === 'suspend' ? 'nurseries.confirmSuspend' : 'nurseries.confirmActivate';
-    if (!confirm(t(confirmKey))) return;
+    if (!await confirmAction(confirmKey, action === 'suspend')) return;
 
     hideModalError();
     suspendBtn.disabled = true;

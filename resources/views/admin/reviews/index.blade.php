@@ -265,7 +265,7 @@ function closeModal() {
 async function toggleVisibility() {
     const hide = !selected.is_hidden;
 
-    if (!confirm(t(hide ? 'reviews.confirmHide' : 'reviews.confirmShow'))) return;
+    if (!await confirmAction(hide ? 'reviews.confirmHide' : 'reviews.confirmShow', hide)) return;
 
     modalError.hidden = true;
     toggleBtn.disabled = true;

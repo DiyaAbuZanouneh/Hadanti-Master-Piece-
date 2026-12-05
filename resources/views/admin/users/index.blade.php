@@ -208,7 +208,7 @@ function statusSelect(user) {
     select.addEventListener('change', async () => {
         const newStatus = select.value;
 
-        if (!confirm(t('users.confirm'))) {
+        if (!await confirmAction('users.confirm', newStatus !== 'active')) {
             select.value = user.status;
             return;
         }
@@ -559,7 +559,7 @@ adminModal.addEventListener('click', (e) => {
 
 adminForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!confirm(t('users.confirmAdmin'))) return;
+    if (!await confirmAction('users.confirmAdmin')) return;
 
     hideAdminError();
     createAdminBtn.disabled = true;

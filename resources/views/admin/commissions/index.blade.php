@@ -186,7 +186,7 @@ async function save(booking, input, button) {
         return;
     }
 
-    if (!confirm(t('commissions.confirm'))) return;
+    if (!await confirmAction('commissions.confirm')) return;
 
     hideError();
     button.disabled = true;

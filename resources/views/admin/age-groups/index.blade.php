@@ -267,7 +267,7 @@ function closeModal() {
 }
 
 async function remove(group) {
-    if (!confirm(t('ageGroups.confirmDelete'))) return;
+    if (!await confirmAction('ageGroups.confirmDelete', true)) return;
 
     hidePageError();
 
