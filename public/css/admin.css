@@ -1684,3 +1684,37 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     body.admin .table .btn:disabled { opacity: 0.45; cursor: default; }
 }
+
+
+
+/* Cancellation policy page */
+@media screen {
+    .policy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+        align-items: start;
+        gap: 1.25rem;
+    }
+
+    .tiers { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+
+    .tier {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-inline-start-width: 4px;
+        border-radius: 10px;
+    }
+
+    .tier__value { font-size: 1.5rem; font-weight: bold; }
+
+    .tier--full { border-inline-start-color: #059669; }
+    .tier--full .tier__value { color: #059669; }
+    .tier--partial { border-inline-start-color: #d97706; }
+    .tier--partial .tier__value { color: #d97706; }
+    .tier--none { border-inline-start-color: #dc2626; }
+    .tier--none .tier__value { color: #dc2626; }
+}

@@ -3,31 +3,39 @@
 @section('title_key', 'cancellation.title')
 
 @section('content')
-<div class="card">
-    <form id="form">
-        <div class="form-group">
-            <label for="daysInput" data-i18n="cancellation.days"></label>
-            <input type="number" id="daysInput" class="input" min="0" max="365" step="1" required>
-        </div>
+<div class="policy-grid">
+    <div class="card">
+        <h2 class="chart__title" data-i18n="cancellation.formTitle"></h2>
 
-        <div class="form-group">
-            <label for="percentInput" data-i18n="cancellation.percent"></label>
-            <input type="number" id="percentInput" class="input" min="0" max="100" step="0.01" required>
-        </div>
+        <form id="form">
+            <div class="form-group">
+                <label for="daysInput" data-i18n="cancellation.days"></label>
+                <input type="number" id="daysInput" class="input" min="0" max="365" step="1" required>
+            </div>
 
-        <div class="form-group">
-            <label for="descInput" data-i18n="cancellation.description"></label>
-            <textarea id="descInput" class="input" rows="4" maxlength="2000"></textarea>
-        </div>
+            <div class="form-group">
+                <label for="percentInput" data-i18n="cancellation.percent"></label>
+                <input type="number" id="percentInput" class="input" min="0" max="100" step="0.01" required>
+            </div>
 
-        <p class="muted" data-i18n="cancellation.afterStart"></p>
+            <div class="form-group">
+                <label for="descInput" data-i18n="cancellation.description"></label>
+                <textarea id="descInput" class="input" rows="5" maxlength="2000"></textarea>
+            </div>
 
-        <div class="alert" id="pageError" hidden></div>
+            <div class="alert" id="pageError" hidden></div>
 
-        <div class="modal__actions">
-            <button type="submit" id="saveBtn" class="btn" data-i18n="common.save" disabled></button>
-        </div>
-    </form>
+            <div class="modal__actions">
+                <button type="submit" id="saveBtn" class="btn" data-i18n="common.save" disabled></button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="chart__title" data-i18n="cancellation.previewTitle"></h2>
+        <p class="info-note" data-i18n="cancellation.previewNote"></p>
+        <ul class="tiers" id="tiers"></ul>
+    </div>
 </div>
 @endsection
 
@@ -39,8 +47,16 @@ const percentInput = document.getElementById('percentInput');
 const descInput = document.getElementById('descInput');
 const saveBtn = document.getElementById('saveBtn');
 const pageError = document.getElementById('pageError');
+const tiers = document.getElementById('tiers');
 
 let pageErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
 function showError(key) {
     pageErrorKey = key;
@@ -53,10 +69,40 @@ function hideError() {
     pageError.hidden = true;
 }
 
+function tierItem(tone, labelKey, days, percent) {
+    const info = el('div');
+    info.append(
+        el('strong', '', t(labelKey).replace('{days}', days)),
+        el('small', 'cell-sub', t('cancellation.tier.refund'))
+    );
+
+    const value = el('span', 'tier__value', percent === '-' ? '-' : percent + '%');
+    value.dir = 'ltr';
+
+    const item = el('li', 'tier tier--' + tone);
+    item.append(info, value);
+    return item;
+}
+
+function renderPreview() {
+    const days = daysInput.value === '' ? '-' : Number(daysInput.value);
+    const percent = percentInput.value === '' ? '-' : Number(percentInput.value);
+
+    const items = [tierItem('full', 'cancellation.tier.full', days === 0 ? 1 : days, 100)];
+
+    if (days === '-' || days > 1) {
+        items.push(tierItem('partial', 'cancellation.tier.partial', days, percent));
+    }
+
+    items.push(tierItem('none', 'cancellation.tier.none', days, 0));
+    tiers.replaceChildren(...items);
+}
+
 function fill(policy) {
     daysInput.value = policy.full_refund_days;
-    percentInput.value = policy.partial_refund_percent;
+    percentInput.value = Number(policy.partial_refund_percent);
     descInput.value = policy.description ?? '';
+    renderPreview();
 }
 
 async function load() {
@@ -103,10 +149,15 @@ form.addEventListener('submit', async (e) => {
     alert(t('cancellation.saved'));
 });
 
+daysInput.addEventListener('input', renderPreview);
+percentInput.addEventListener('input', renderPreview);
+
 document.addEventListener('langchange', () => {
+    renderPreview();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
+renderPreview();
 load();
 </script>
 @endpush
