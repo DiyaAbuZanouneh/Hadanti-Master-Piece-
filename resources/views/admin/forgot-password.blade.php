@@ -6,58 +6,109 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="forgot.title">تغيير كلمة السر</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="auth">
-    <main class="auth__panel">
-        <div class="auth__lang">
+<body class="login">
+    <header class="login__header">
+        <div class="login__brand">
+            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
+            <div>
+                <div class="login__name" data-i18n="login.brand"></div>
+                <div class="login__sub" data-i18n="login.panelName"></div>
+            </div>
+        </div>
+        <div class="login__tools">
             <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
             <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>
         </div>
+    </header>
 
-        <div class="auth__box">
-            <h1 class="auth__title" data-i18n="forgot.title"></h1>
-            <p class="auth__subtitle" id="hint"></p>
+    <main class="login__main">
+        <div class="login__card">
+            <img src="{{ asset('images/logo-icon.png') }}" alt="Hadanti" class="login__hero-logo">
+            <span class="login__badge" data-i18n="login.badge"></span>
+            <h1 class="login__title" data-i18n="forgot.title"></h1>
+            <p class="login__subtitle" id="hint"></p>
 
             <div class="alert" id="errorBox" hidden></div>
 
             <form id="emailForm">
                 <div class="form-group">
                     <label for="email" data-i18n="login.email"></label>
-                    <input type="email" id="email" class="input" required autocomplete="username">
+                    <div class="field">
+                        <svg class="field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zM22 7l-10 6L2 7" />
+                        </svg>
+                        <input type="email" id="email" class="input" required autocomplete="username">
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn--block auth__submit" data-i18n="forgot.send"></button>
+                <button type="submit" class="btn btn--block login__submit" data-i18n="forgot.send"></button>
             </form>
 
             <form id="resetForm" hidden>
                 <div class="form-group">
                     <label for="code" data-i18n="forgot.code"></label>
-                    <input type="text" id="code" class="input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
-                        required autocomplete="one-time-code">
+                    <div class="field">
+                        <svg class="field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4" />
+                        </svg>
+                        <input type="text" id="code" class="input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                            required autocomplete="one-time-code">
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="password" data-i18n="forgot.password"></label>
-                    <input type="password" id="password" class="input" minlength="8" required
-                        autocomplete="new-password">
+                    <div class="field">
+                        <svg class="field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M5 11h14a1 1 0 011 1v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8a1 1 0 011-1zM8 11V7a4 4 0 018 0v4" />
+                        </svg>
+                        <input type="password" id="password" class="input" minlength="8" required
+                            autocomplete="new-password">
+                        <button type="button" class="field__eye" data-target="password" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z" />
+                                <path class="eye-slash" d="M3 3l18 18" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="confirmation" data-i18n="forgot.confirm"></label>
-                    <input type="password" id="confirmation" class="input" minlength="8" required
-                        autocomplete="new-password">
+                    <div class="field">
+                        <svg class="field__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M5 11h14a1 1 0 011 1v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8a1 1 0 011-1zM8 11V7a4 4 0 018 0v4" />
+                        </svg>
+                        <input type="password" id="confirmation" class="input" minlength="8" required
+                            autocomplete="new-password">
+                        <button type="button" class="field__eye" data-target="confirmation" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z" />
+                                <path class="eye-slash" d="M3 3l18 18" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn--block auth__submit" data-i18n="forgot.change"></button>
+                <button type="submit" class="btn btn--block login__submit" data-i18n="forgot.change"></button>
             </form>
 
-            <p class="auth__back">
+            <p class="login__back">
                 <a href="/admin/login" data-i18n="forgot.back"></a>
             </p>
         </div>
     </main>
+
+    <footer class="login__footer">
+        © {{ date('Y') }} <span data-i18n="login.footer"></span>
+    </footer>
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
@@ -83,7 +134,7 @@
     }
 
     async function post(form, path, payload) {
-        const button = form.querySelector('button');
+        const button = form.querySelector('button[type="submit"]');
         button.disabled = true;
         showError(null);
 
@@ -109,6 +160,14 @@
 
         return false;
     }
+
+    document.querySelectorAll('.field__eye').forEach((eye) => {
+        eye.addEventListener('click', () => {
+            const input = document.getElementById(eye.dataset.target);
+            input.type = input.type === 'password' ? 'text' : 'password';
+            eye.classList.toggle('is-visible', input.type === 'text');
+        });
+    });
 
     emailForm.addEventListener('submit', async (e) => {
         e.preventDefault();

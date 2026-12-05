@@ -345,7 +345,6 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.5);
 }
 
 .auth__name {
@@ -1331,4 +1330,187 @@ html[data-theme="dark"] .auth .input { background: var(--bg); border-color: var(
         font-weight: bold;
         font-size: 0.9rem;
     }
+}
+
+
+/* New login page */
+body.login {
+    --primary: #4a7556;
+    --primary-dark: #3a5d44;
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --text: #1f2933;
+    --muted: #6b7280;
+    --border: #e3e5e1;
+    --soft: #eef4ef;
+    --accent: #4a7556;
+    display: flex;
+    flex-direction: column;
+}
+
+html[data-theme="dark"] body.login {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --soft: #243b34;
+    --accent: #9cc9a9;
+}
+
+.login svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.login__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem clamp(1rem, 8vw, 9rem);
+    background: var(--surface);
+    border-block-end: 1px solid var(--border);
+}
+
+.login__brand { display: flex; align-items: center; gap: 0.75rem; }
+.login__logo { width: 44px; height: 44px; border-radius: 10px; }
+.login__name { font-size: 1.25rem; font-weight: bold; line-height: 1.2; }
+.login__sub { font-size: 0.8rem; color: var(--muted); }
+.login__tools { display: flex; gap: 0.5rem; }
+
+.login__main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.login__card {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.login__hero-logo {
+    width: 84px;
+    height: 84px;
+    align-self: center;
+    border-radius: 16px;
+    margin-block-end: 0.75rem;
+}
+
+.login__badge {
+    align-self: center;
+    background: var(--soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 0.2rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.login__title { text-align: center; font-size: 1.6rem; margin-block-start: 0.75rem; }
+
+.login__subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-block: 0.25rem 1.25rem;
+}
+
+.login__notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--soft);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin-block-end: 1.25rem;
+}
+
+body.login .form-group label { font-weight: bold; }
+
+.field { position: relative; }
+
+body.login .field .input {
+    padding: 0.7rem 2.6rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+body.login .field .input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+.field__icon {
+    position: absolute;
+    inset-inline-start: 0.85rem;
+    inset-block: 0;
+    margin-block: auto;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.field__eye {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.35rem;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.field__eye.is-visible .eye-slash { display: none; }
+
+.login__forgot { text-align: end; font-size: 0.85rem; margin-block-end: 1rem; }
+.login__forgot a { color: var(--accent); }
+
+body.login .login__submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem;
+    font-weight: bold;
+}
+
+html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
+
+.login__back {
+    margin-block-start: 1.25rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.login__back a { color: var(--accent); font-weight: bold; }
+
+.login__footer {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-block-start: 1px solid var(--border);
 }

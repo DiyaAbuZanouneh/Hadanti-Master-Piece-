@@ -11,7 +11,7 @@
 
 <body class="error-page">
     <main class="card error-page__box">
-        <img src="{{ asset('images/logo.jpg') }}" alt="Hadanti" class="error-page__logo">
+        <img src="{{ asset('images/logo.png') }}" alt="Hadanti" class="error-page__logo">
         <div class="error-page__code">404</div>
         <h1 data-i18n="notFound.title">الصفحة غير موجودة</h1>
         <p class="muted" data-i18n="notFound.text">الرابط الذي طلبته غير موجود أو تم نقله.</p>

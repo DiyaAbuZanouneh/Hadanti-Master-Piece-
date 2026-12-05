@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="@yield('title_key')">@yield('title_key')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
@@ -13,7 +14,7 @@
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
         <div class="sidebar__brand">
-            <img src="{{ asset('images/logo.jpg') }}" alt="" class="sidebar__logo">
+            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="sidebar__logo">
             <div>
                 <div class="sidebar__name" data-i18n="login.brand"></div>
                 <div class="sidebar__sub" data-i18n="nav.panel"></div>
