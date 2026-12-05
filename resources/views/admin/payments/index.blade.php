@@ -15,14 +15,24 @@
         </div>
     </div>
 
-    <div class="toolbar">
+    <form class="toolbar" id="filterForm">
+        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+
         <label for="typeFilter" data-i18n="payments.col.type"></label>
         <select id="typeFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="payment" data-i18n="payments.type.payment"></option>
             <option value="refund" data-i18n="payments.type.refund"></option>
         </select>
-    </div>
+
+        <label for="dateFrom" data-i18n="payments.from"></label>
+        <input type="date" id="dateFrom" class="input input--auto">
+
+        <label for="dateTo" data-i18n="payments.to"></label>
+        <input type="date" id="dateTo" class="input input--auto">
+
+        <button type="submit" class="btn" data-i18n="common.search"></button>
+    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -60,6 +70,10 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
+const filterForm = document.getElementById('filterForm');
+const searchInput = document.getElementById('searchInput');
+const dateFrom = document.getElementById('dateFrom');
+const dateTo = document.getElementById('dateTo');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
@@ -163,13 +177,24 @@ async function load(page = 1) {
     if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
 
+    if (searchInput.value.trim()) {
+        query.set('search', searchInput.value.trim());
+    }
+    if (dateFrom.value) {
+        query.set('from', dateFrom.value);
+    }
+    if (dateTo.value) {
+        query.set('to', dateTo.value);
+    }
+
+
     const {
         ok,
         data
     } = await apiFetch('/admin/payments?' + query);
 
     if (!ok) {
-        showPageError('common.error');
+        showPageError(data.errors?.to ? 'payments.dateInvalid' : 'common.error');
         return;
     }
 
@@ -192,11 +217,25 @@ typeFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 
+function applySearchPlaceholder() {
+    searchInput.placeholder = t('payments.search');
+}
+
+filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    load(1);
+});
+
+dateFrom.addEventListener('change', () => load(1));
+dateTo.addEventListener('change', () => load(1));
+
 document.addEventListener('langchange', () => {
+    applySearchPlaceholder();
     renderRows();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
+applySearchPlaceholder();
 load(1);
 </script>
 @endpush
