@@ -4,25 +4,14 @@
 
 @section('content')
 <div class="card">
-    <div class="toolbar">
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="notif.listTitle"></h2>
         <button type="button" id="readAllBtn" class="btn" data-i18n="notif.readAll"></button>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="notif.col.type"></th>
-                    <th data-i18n="notif.col.details"></th>
-                    <th data-i18n="tickets.col.date"></th>
-                    <th data-i18n="nurseries.col.actions"></th>
-                </tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
-    </div>
+    <ul class="note-list" id="list"></ul>
 
     <p class="muted" id="emptyMsg" data-i18n="notif.empty" hidden></p>
 
@@ -36,7 +25,18 @@
 
 @push('scripts')
 <script>
-const tbody = document.getElementById('tbody');
+const TYPE_STYLES = {
+    new_nursery: ['--i-building', 'blue'],
+    new_user: ['--i-users', 'green'],
+    new_ticket: ['--i-chat', 'amber'],
+    cancellation_request: ['--i-refresh', 'red'],
+    new_booking: ['--i-calendar', 'blue'],
+    new_payment: ['--i-card', 'green'],
+    new_review: ['--i-star', 'amber'],
+    license_expiring: ['--i-file', 'red'],
+};
+
+const list = document.getElementById('list');
 const emptyMsg = document.getElementById('emptyMsg');
 const pageError = document.getElementById('pageError');
 const readAllBtn = document.getElementById('readAllBtn');
@@ -48,49 +48,53 @@ let rows = [];
 let currentPage = 1;
 let lastPage = 1;
 
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
 function showError() {
     pageError.textContent = t('common.error');
     pageError.hidden = false;
 }
 
 function actionButton(key, handler) {
-    const btn = document.createElement('button');
+    const btn = el('button', 'btn btn--ghost', t(key));
     btn.type = 'button';
-    btn.className = 'btn btn--ghost';
-    btn.textContent = t(key);
     btn.addEventListener('click', handler);
     return btn;
 }
 
+function noteItem(n) {
+    const [iconName, tone] = TYPE_STYLES[n.type] ?? ['--i-file', 'blue'];
+
+    const icon = el('span', 'stat__icon tone--' + tone);
+    icon.style.setProperty('--icon', `var(${iconName})`);
+
+    const head = el('div', 'note__head');
+    head.appendChild(el('strong', '', t('notif.type.' + n.type)));
+    if (!n.read_at) head.appendChild(el('span', 'badge badge--active', t('notif.new')));
+
+    const body = el('p', 'note__body', n.body ?? '-');
+    body.dir = 'auto';
+
+    const info = el('div', 'note__info');
+    info.append(head, body, el('small', 'cell-sub', new Date(n.created_at).toLocaleString(getLang())));
+
+    const actions = el('div', 'actions');
+    if (n.link) actions.append(actionButton('common.view', () => openNotification(n)));
+    if (!n.read_at) actions.append(actionButton('notif.read', () => markRead(n)));
+
+    const item = el('li', n.read_at ? 'note' : 'note note--unread');
+    item.append(icon, info, actions);
+    return item;
+}
+
 function renderRows() {
-    tbody.replaceChildren();
+    list.replaceChildren(...rows.map(noteItem));
     emptyMsg.hidden = rows.length > 0;
-
-    rows.forEach((n) => {
-        const tr = document.createElement('tr');
-        if (!n.read_at) tr.className = 'is-unread';
-
-        [
-            t('notif.type.' + n.type),
-            n.body ?? '-',
-            new Date(n.created_at).toLocaleString(getLang()),
-        ].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const actions = document.createElement('div');
-        actions.className = 'actions';
-        if (n.link) actions.append(actionButton('common.view', () => open(n)));
-        if (!n.read_at) actions.append(actionButton('notif.read', () => markRead(n)));
-
-        const td = document.createElement('td');
-        td.appendChild(actions);
-        tr.appendChild(td);
-
-        tbody.appendChild(tr);
-    });
 }
 
 function renderPager() {
@@ -139,7 +143,7 @@ async function markRead(notification) {
     refreshUnreadCount();
 }
 
-async function open(notification) {
+async function openNotification(notification) {
     if (!notification.read_at && !await sendRead(notification)) return;
 
     location.href = notification.link;
@@ -163,7 +167,11 @@ readAllBtn.addEventListener('click', async () => {
 
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
-document.addEventListener('langchange', renderRows);
+
+document.addEventListener('langchange', () => {
+    renderRows();
+    if (!pageError.hidden) pageError.textContent = t('common.error');
+});
 
 load(1);
 </script>
