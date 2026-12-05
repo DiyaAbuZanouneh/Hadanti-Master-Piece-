@@ -3,6 +3,22 @@
 @section('title_key', 'commissions.title')
 
 @section('content')
+<div class="card card--section">
+    <h2 class="chart__title" data-i18n="commissions.default.title"></h2>
+    <p class="info-note" data-i18n="commissions.default.hint"></p>
+
+    <form class="toolbar" id="defaultForm">
+        <div class="rate-field" dir="ltr">
+            <input type="number" id="defaultRate" class="input rate-field__input" min="0" max="100" step="0.01"
+                required>
+            <span class="rate-field__unit">%</span>
+        </div>
+        <button type="submit" id="defaultBtn" class="btn" data-i18n="common.save" disabled></button>
+    </form>
+
+    <div class="alert" id="defaultError" hidden></div>
+</div>
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title" data-i18n="commissions.listTitle"></h2>
@@ -237,6 +253,66 @@ document.addEventListener('langchange', () => {
     renderRows();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
+
+const defaultForm = document.getElementById('defaultForm');
+const defaultRate = document.getElementById('defaultRate');
+const defaultBtn = document.getElementById('defaultBtn');
+const defaultError = document.getElementById('defaultError');
+let defaultErrorKey = null;
+
+function showDefaultError(key) {
+    defaultErrorKey = key;
+    defaultError.hidden = !key;
+    if (key) defaultError.textContent = t(key);
+}
+
+async function loadDefault() {
+    const {
+        ok,
+        data
+    } = await apiFetch('/admin/commission-setting');
+
+    if (!ok) {
+        showDefaultError('common.error');
+        return;
+    }
+
+    defaultRate.value = Number(data.default_rate);
+    defaultBtn.disabled = false;
+}
+
+defaultForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showDefaultError(null);
+    defaultBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/admin/commission-setting', {
+        method: 'PUT',
+        body: JSON.stringify({
+            default_rate: Number(defaultRate.value)
+        }),
+    });
+
+    defaultBtn.disabled = false;
+
+    if (!ok) {
+        showDefaultError(status === 422 ? 'commissions.invalid' : 'common.error');
+        return;
+    }
+
+    defaultRate.value = Number(data.setting.default_rate);
+    flash('commissions.default.saved');
+});
+
+document.addEventListener('langchange', () => {
+    if (defaultErrorKey) defaultError.textContent = t(defaultErrorKey);
+});
+
+loadDefault();
 
 load(1);
 </script>

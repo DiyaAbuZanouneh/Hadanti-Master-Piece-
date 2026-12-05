@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\Admin\CancellationRequestController as AdminCancell
 use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Api\Admin\CommissionSettingController as AdminCommissionSettingController;
 use App\Http\Controllers\Api\AdminPasswordController;
 
 Route::post('/register', [AuthController::class,'register']);
@@ -55,6 +56,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/bookings', [AdminBookingController::class, 'index']);
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
     Route::patch('/bookings/{booking}/commission', [AdminBookingController::class, 'updateCommission']);
+    Route::get('/commission-setting', [AdminCommissionSettingController::class, 'show']);
+    Route::put('/commission-setting', [AdminCommissionSettingController::class, 'update']);
     Route::get('/payments', [AdminPaymentController::class, 'index']);
     Route::get('/reviews', [AdminReviewController::class, 'index']);
     Route::patch('/reviews/{review}/visibility', [AdminReviewController::class, 'updateVisibility']);
