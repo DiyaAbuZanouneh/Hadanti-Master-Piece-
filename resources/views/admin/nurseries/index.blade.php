@@ -73,8 +73,28 @@
             <div class="modal__actions">
                 <button type="button" id="suspendBtn" class="btn btn--danger" data-i18n="nurseries.suspend"></button>
                 <button type="button" id="activateBtn" class="btn" data-i18n="nurseries.activate"></button>
+                <button type="button" id="licenseBtn" class="btn btn--ghost" data-i18n="nurseries.editLicense"></button>
             </div>
         </div>
+
+        <form id="licenseForm" hidden>
+            <div class="details__section details__section--block" data-i18n="nurseries.editLicense"></div>
+
+            <div class="age-fields">
+                <div class="form-group">
+                    <label for="licenseNumber" data-i18n="nurseries.licenseNumber"></label>
+                    <input type="text" id="licenseNumber" class="input" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="licenseExpiry" data-i18n="nurseries.licenseExpiry"></label>
+                    <input type="date" id="licenseExpiry" class="input" required>
+                </div>
+            </div>
+
+            <div class="modal__actions">
+                <button type="submit" id="saveLicenseBtn" class="btn" data-i18n="common.save"></button>
+            </div>
+        </form>
 
         <div class="alert" id="modalError" hidden></div>
     </div>
@@ -104,6 +124,12 @@ const summaryBox = document.getElementById('summaryBox');
 const relatedBox = document.getElementById('relatedBox');
 const filterForm = document.getElementById('filterForm');
 const searchInput = document.getElementById('searchInput');
+const licenseBtn = document.getElementById('licenseBtn');
+const licenseForm = document.getElementById('licenseForm');
+const licenseNumber = document.getElementById('licenseNumber');
+const licenseExpiry = document.getElementById('licenseExpiry');
+const saveLicenseBtn = document.getElementById('saveLicenseBtn');
+
 
 
 let rows = [];
@@ -476,6 +502,7 @@ async function openModal(id, focusReason = false) {
     selected = data;
     reasonInput.value = '';
     hideModalError();
+    licenseForm.hidden = true;
     renderDetails();
     modal.hidden = false;
 
@@ -579,6 +606,46 @@ approveBtn.addEventListener('click', () => review('approve'));
 rejectBtn.addEventListener('click', () => review('reject'));
 suspendBtn.addEventListener('click', () => changeStatus('suspend'));
 activateBtn.addEventListener('click', () => changeStatus('activate'));
+licenseBtn.addEventListener('click', () => {
+    hideModalError();
+    licenseForm.hidden = !licenseForm.hidden;
+
+    if (!licenseForm.hidden) {
+        licenseNumber.value = selected.license_number ?? '';
+        licenseExpiry.value = selected.license_expiry?.slice(0, 10) ?? '';
+        licenseNumber.focus();
+    }
+});
+
+licenseForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideModalError();
+    saveLicenseBtn.disabled = true;
+
+    const id = selected.id;
+    const {
+        ok,
+        status
+    } = await apiFetch(`/admin/nurseries/${id}/license`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+            license_number: licenseNumber.value.trim(),
+            license_expiry: licenseExpiry.value,
+        }),
+    });
+
+    saveLicenseBtn.disabled = false;
+
+    if (!ok) {
+        if (status === 422) showModalError('nurseries.licenseInvalid');
+        else showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
+        return;
+    }
+
+    flash('flash.licenseUpdated');
+    await openModal(id);
+    load(currentPage);
+});
 document.getElementById('closeModal').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();

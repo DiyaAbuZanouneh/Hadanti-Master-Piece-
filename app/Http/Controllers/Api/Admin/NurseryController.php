@@ -155,6 +155,28 @@ class NurseryController extends Controller
         ]);
     }
 
+    
+    public function updateLicense(Request $request, Nursery $nursery): JsonResponse
+    {
+        $data = $request->validate([
+            'license_number' => ['required', 'string', 'max:100'],
+            'license_expiry' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        if (! in_array($nursery->status, ['approved', 'suspended'], true)) {
+            return response()->json([
+                'message' => 'Only approved or suspended nurseries can be updated',
+            ], 409);
+        }
+
+        $nursery->update($data);
+
+        return response()->json([
+            'message' => 'License updated',
+            'nursery' => $nursery,
+        ]);
+    }
+
     private function notifyOwner(Nursery $nursery, string $event): void
     {
         rescue(fn () => Mail::to($nursery->owner->email)->send(new NurseryStatusChanged($nursery, $event)));
