@@ -1793,3 +1793,48 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .tone--amber { background: rgba(245, 158, 11, 0.14); color: #d97706; }
     .tone--red { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
 }
+
+
+
+/* Profile page */
+@media screen {
+    .profile-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        align-items: start;
+        gap: 1.25rem;
+    }
+
+    .profile-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+    body.admin .profile-avatar {
+        width: 110px;
+        height: 110px;
+        font-size: 2.5rem;
+        font-weight: bold;
+        background-color: var(--hover);
+    }
+
+    .profile-name { margin: 0; font-size: 1.2rem; word-break: break-word; }
+
+    #summaryEmail { word-break: break-all; }
+
+    .profile-security {
+        display: grid;
+        gap: 0.5rem;
+        width: 100%;
+        margin-block-start: 0.75rem;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--border);
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
