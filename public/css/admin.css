@@ -1932,3 +1932,110 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 @media print {
     .flash-box { display: none; }
 }
+
+
+/* Topbar buttons and user menu */
+@media screen {
+    body.admin .topbar__user .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 0.65rem;
+    }
+
+    .usermenu {
+        position: relative;
+        order: 1;
+        padding-inline-start: 0.75rem;
+        border-inline-start: 1px solid var(--border);
+    }
+
+    .usermenu__toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.4rem;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .usermenu__toggle:hover,
+    .usermenu__toggle[aria-expanded="true"] { background: var(--hover); }
+
+    .usermenu__chevron,
+    .usermenu__item svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+
+    .usermenu__chevron { width: 16px; height: 16px; color: var(--muted); transition: transform 0.2s; }
+    .usermenu__toggle[aria-expanded="true"] .usermenu__chevron { transform: rotate(180deg); }
+
+    .usermenu__list {
+        position: absolute;
+        inset-block-start: calc(100% + 8px);
+        inset-inline-end: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        width: 230px;
+        padding: 0.4rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .usermenu__list[hidden] { display: none; }
+
+    .usermenu__head {
+        display: flex;
+        flex-direction: column;
+        padding: 0.45rem 0.6rem 0.6rem;
+        margin-block-end: 0.25rem;
+        border-block-end: 1px solid var(--border);
+        overflow-wrap: anywhere;
+    }
+
+    .usermenu__head strong { font-size: 0.9rem; }
+    .usermenu__head small { color: var(--muted); font-size: 0.8rem; }
+
+    .usermenu__item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.55rem 0.6rem;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: start;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .usermenu__item svg { width: 18px; height: 18px; }
+    .usermenu__item:hover { background: var(--hover); }
+    .usermenu__item--danger { color: #dc2626; }
+    .usermenu__item--danger:hover { background: rgba(220, 38, 38, 0.08); }
+}
+
+@media screen and (max-width: 600px) {
+    body.admin .topbar__user .btn { min-width: 34px; height: 34px; padding: 0 0.45rem; }
+    .usermenu { padding: 0; border: 0; }
+    .usermenu__toggle { gap: 0.2rem; padding: 0.15rem; }
+}

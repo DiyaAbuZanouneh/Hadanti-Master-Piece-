@@ -62,6 +62,8 @@ async function requireAdmin() {
 
 function showAdmin(user) {
     document.getElementById('adminName').textContent = user.name;
+    document.getElementById('adminMenuName').textContent = user.name;
+    document.getElementById('adminEmail').textContent = user.email;
 
     if (user.photo) {
         const avatar = document.getElementById('adminAvatar');
