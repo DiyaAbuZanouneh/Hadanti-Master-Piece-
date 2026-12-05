@@ -4,15 +4,19 @@
 
 @section('content')
 <div class="card">
-    <div class="toolbar">
-        <select id="statusFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="pending" data-i18n="status.pending"></option>
-            <option value="paid" data-i18n="status.paid"></option>
-            <option value="failed" data-i18n="status.failed"></option>
-            <option value="refunded" data-i18n="status.refunded"></option>
-        </select>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="payments.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
+            <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
+            <button type="button" class="tab" data-status="failed" data-i18n="status.failed"></button>
+            <button type="button" class="tab" data-status="refunded" data-i18n="status.refunded"></button>
+        </div>
+    </div>
 
+    <div class="toolbar">
+        <label for="typeFilter" data-i18n="payments.col.type"></label>
         <select id="typeFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="payment" data-i18n="payments.type.payment"></option>
@@ -28,8 +32,7 @@
                 <tr>
                     <th data-i18n="payments.col.id"></th>
                     <th data-i18n="payments.col.booking"></th>
-                    <th data-i18n="payments.col.parent"></th>
-                    <th data-i18n="payments.col.nursery"></th>
+                    <th data-i18n="payments.col.parentNursery"></th>
                     <th data-i18n="payments.col.amount"></th>
                     <th data-i18n="payments.col.type"></th>
                     <th data-i18n="payments.col.status"></th>
@@ -55,7 +58,7 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
-const statusFilter = document.getElementById('statusFilter');
+const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
@@ -63,18 +66,64 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 
 let rows = [];
+let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
+let pageErrorKey = null;
 
-function badge(status) {
-    const span = document.createElement('span');
-    span.className = 'badge badge--' + status;
-    span.textContent = t('status.' + status);
-    return span;
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
+}
+
+function stacked(main, sub) {
+    const box = el('div');
+    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
+    return box;
 }
 
 function formatDate(value) {
     return value ? new Date(value).toLocaleDateString(getLang()) : '-';
+}
+
+function formatTime(value) {
+    return value ? new Date(value).toLocaleTimeString(getLang(), {
+        hour: '2-digit',
+        minute: '2-digit'
+    }) : '';
+}
+
+function amountCell(payment) {
+    const isRefund = payment.type === 'refund';
+    const isSettled = payment.status === (isRefund ? 'refunded' : 'paid');
+    const tone = !isSettled ? 'idle' : (isRefund ? 'out' : 'in');
+
+    const amount = el('strong', 'amount amount--' + tone, (isRefund ? '−' : '+') + payment.amount);
+    amount.dir = 'ltr';
+    return amount;
+}
+
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function hidePageError() {
+    pageErrorKey = null;
+    pageError.hidden = true;
 }
 
 function renderRows() {
@@ -82,33 +131,19 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((p) => {
-        const tr = document.createElement('tr');
+        const ref = p.gateway_ref ? el('code', 'ref-code', p.gateway_ref) : el('span', 'muted', '-');
 
-        [
-            p.id,
-            '#' + p.booking_id,
-            p.booking?.parent?.name ?? '-',
-            p.booking?.nursery?.name ?? '-',
-            p.amount,
-            t('payments.type.' + p.type),
-        ].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(badge(p.status));
-        tr.appendChild(tdStatus);
-
-        const tdRef = document.createElement('td');
-        tdRef.textContent = p.gateway_ref ?? '-';
-        tr.appendChild(tdRef);
-
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(p.created_at);
-        tr.appendChild(tdDate);
-
+        const tr = el('tr');
+        tr.append(
+            cell(p.id),
+            cell('#' + p.booking_id),
+            cell(stacked(p.booking?.parent?.name ?? '-', p.booking?.nursery?.name ?? '-')),
+            cell(amountCell(p)),
+            cell(el('span', 'badge badge--pay-' + p.type, t('payments.type.' + p.type))),
+            cell(el('span', 'badge badge--' + p.status, t('status.' + p.status))),
+            cell(ref),
+            cell(stacked(formatDate(p.created_at), formatTime(p.created_at)))
+        );
         tbody.appendChild(tr);
     });
 }
@@ -120,12 +155,12 @@ function renderPager() {
 }
 
 async function load(page = 1) {
-    pageError.hidden = true;
+    hidePageError();
 
     const query = new URLSearchParams({
         page
     });
-    if (statusFilter.value) query.set('status', statusFilter.value);
+    if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
 
     const {
@@ -134,8 +169,7 @@ async function load(page = 1) {
     } = await apiFetch('/admin/payments?' + query);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -146,12 +180,22 @@ async function load(page = 1) {
     renderPager();
 }
 
-statusFilter.addEventListener('change', () => load(1));
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 typeFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 
-document.addEventListener('langchange', renderRows);
+document.addEventListener('langchange', () => {
+    renderRows();
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
+});
 
 load(1);
 </script>
