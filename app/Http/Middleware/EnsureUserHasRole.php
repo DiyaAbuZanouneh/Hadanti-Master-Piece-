@@ -13,14 +13,24 @@ class EnsureUserHasRole
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next , string ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-        if(!$user || !in_array($user->role, $roles, true)) {
+
+        if ($user && $user->status !== 'active') {
+            $user->tokens()->delete();
+
             return response()->json([
-                'message'=> 'Forbidden',
-            ],403);
+                'message' => 'This account is not active',
+            ], 401);
         }
+
+        if (! $user || ! in_array($user->role, $roles, true)) {
+            return response()->json([
+                'message' => 'Forbidden',
+            ], 403);
+        }
+
         return $next($request);
     }
 }

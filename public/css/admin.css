@@ -1482,8 +1482,19 @@ body.login .field .input:focus { outline: 2px solid var(--accent); border-color:
 
 .field__eye.is-visible .eye-slash { display: none; }
 
-.login__forgot { text-align: end; font-size: 0.85rem; margin-block-end: 1rem; }
-.login__forgot a { color: var(--accent); }
+.login__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+    font-size: 0.85rem;
+}
+
+.login__remember { display: flex; align-items: center; gap: 0.4rem; margin: 0; cursor: pointer; }
+.login__remember input { accent-color: var(--primary); }
+.login__forgot { color: var(--accent); }
 
 body.login .login__submit {
     display: flex;

@@ -70,9 +70,13 @@
                     </div>
                 </div>
 
-                <p class="login__forgot">
-                    <a href="/admin/forgot-password" data-i18n="login.forgot"></a>
-                </p>
+                <div class="login__row">
+                    <label class="login__remember">
+                        <input type="checkbox" id="remember">
+                        <span data-i18n="login.remember"></span>
+                    </label>
+                    <a class="login__forgot" href="/admin/forgot-password" data-i18n="login.forgot"></a>
+                </div>
 
                 <button type="submit" id="submitBtn" class="btn btn--block login__submit">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -144,6 +148,7 @@
                 body: JSON.stringify({
                     email: document.getElementById('email').value,
                     password: document.getElementById('password').value,
+                    remember: document.getElementById('remember').checked,
                 }),
             });
 
@@ -156,7 +161,7 @@
                 return;
             }
 
-            setToken(data.token);
+            setToken(data.token, document.getElementById('remember').checked);
 
             if (data.user.role !== 'admin') {
                 await apiFetch('/logout', {

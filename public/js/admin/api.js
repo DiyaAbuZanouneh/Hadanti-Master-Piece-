@@ -2,15 +2,17 @@ const API = '/api';
 const TOKEN_KEY = 'admin_token';
 
 function getToken() {
-    return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
 }
 
-function setToken(token) {
-    localStorage.setItem(TOKEN_KEY, token);
+function setToken(token, remember = false) {
+    clearToken();
+    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
 }
 
 function clearToken() {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
 }
 
 async function apiFetch(path, options = {}) {
@@ -32,7 +34,8 @@ async function apiFetch(path, options = {}) {
     const res = await fetch(API + path, { ...options, headers });
     const data = await res.json().catch(() => ({}));
 
-    if (res.status === 401 && path !== '/login') {
+        if (res.status === 401 && path !== '/login') {
+        if (getToken()) flashNext('flash.sessionExpired', 'error');
         clearToken();
         location.href = '/admin/login';
     }

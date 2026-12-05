@@ -29,7 +29,7 @@ class AuthController extends Controller
             'role'          => $data['role'],
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $this->issueToken($user);
 
         return response()->json([
             'message' => 'Account created successfully',
@@ -43,6 +43,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            'remember' => ['sometimes', 'boolean'],
         ]);
 
         $user = User::where('email', $data['email'])->first();
@@ -59,7 +60,7 @@ class AuthController extends Controller
             ], 403);
         }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $this->issueToken($user, $request->boolean('remember'));
 
         return response()->json([
             'message' => 'Logged in successfully',
@@ -80,5 +81,12 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Logged out successfully',
         ]);
+    }
+
+    private function issueToken(User $user, bool $remember = false): string
+    {
+        $expiresAt = $remember ? now()->addDays(30) : now()->addHours(8);
+
+        return $user->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
     }
 }
