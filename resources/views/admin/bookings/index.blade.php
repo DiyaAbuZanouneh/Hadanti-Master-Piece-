@@ -17,14 +17,18 @@
         </div>
     </div>
 
-    <div class="toolbar">
+    <form class="toolbar" id="filterForm">
+        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+
         <label for="typeFilter" data-i18n="bookings.col.type"></label>
         <select id="typeFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="daily" data-i18n="bookings.type.daily"></option>
             <option value="monthly" data-i18n="bookings.type.monthly"></option>
         </select>
-    </div>
+
+        <button type="submit" class="btn" data-i18n="common.search"></button>
+    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -79,6 +83,8 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
+const filterForm = document.getElementById('filterForm');
+const searchInput = document.getElementById('searchInput');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
@@ -181,6 +187,11 @@ async function load(page = 1) {
     });
     if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
+
+    if (searchInput.value.trim()) {
+        query.set('search', searchInput.value.trim());
+    }
+
 
     const {
         ok,
@@ -334,12 +345,23 @@ modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
 });
 
+function applySearchPlaceholder() {
+    searchInput.placeholder = t('bookings.search');
+}
+
+filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    load(1);
+});
+
 document.addEventListener('langchange', () => {
+    applySearchPlaceholder();
     renderRows();
     if (selected) renderDetails();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
+applySearchPlaceholder();
 load(1);
 </script>
 @endpush

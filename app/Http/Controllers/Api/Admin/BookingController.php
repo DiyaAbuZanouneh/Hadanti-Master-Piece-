@@ -11,14 +11,25 @@ class BookingController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+
         $request->validate([
             'status' => ['nullable', 'in:pending,accepted,rejected,paid,cancelled,completed'],
             'type'   => ['nullable', 'in:daily,monthly'],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         $bookings = Booking::with('parent:id,name', 'child:id,name', 'nursery:id,name')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
+            ->when($request->search, function ($q, $search) {
+                $match = fn ($related) => $related->where('name', 'like', "%{$search}%");
+
+                $q->where(function ($q) use ($match) {
+                    $q->whereHas('child', $match)
+                      ->orWhereHas('parent', $match)
+                      ->orWhereHas('nursery', $match);
+                });
+            })
             ->latest()
             ->paginate(10);
 
