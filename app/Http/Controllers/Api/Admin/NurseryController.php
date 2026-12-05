@@ -11,26 +11,42 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Mail\NurseryStatusChanged;
 use Illuminate\Support\Facades\Mail;
 
-
 class NurseryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $request->validate([
             'status' => ['nullable', 'in:pending,approved,rejected,suspended'],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         $nurseries = Nursery::with('owner:id,name,email,phone')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+            ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
             ->latest()
             ->paginate(10);
 
         return response()->json($nurseries);
     }
 
-        public function show(Nursery $nursery): JsonResponse
+    public function show(Nursery $nursery): JsonResponse
     {
-        $nursery->load('owner:id,name,email,phone', 'reviewer:id,name', 'images:id,nursery_id,path');
+        $visible = fn ($q) => $q->where('is_hidden', false);
+
+        $nursery->load(
+            'owner:id,name,email,phone',
+            'reviewer:id,name',
+            'images:id,nursery_id,path',
+            'classrooms:id,nursery_id,name,age_group_id,capacity',
+            'classrooms.ageGroup:id,name',
+            'classrooms.teacher:id,user_id,classroom_id',
+            'classrooms.teacher.user:id,name',
+            'teachers:id,user_id,nursery_id,classroom_id,specialization,status',
+            'teachers.user:id,name,phone',
+            'teachers.classroom:id,name'
+        )
+            ->loadCount(['bookings', 'reviews' => $visible])
+            ->loadAvg(['reviews' => $visible], 'stars');
 
         return response()->json($nursery);
     }
@@ -38,6 +54,9 @@ class NurseryController extends Controller
     public function file(Nursery $nursery, string $type): StreamedResponse
     {
         $path = $type === 'license' ? $nursery->license_file : $nursery->cr_file;
+
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+
         $disk = Storage::disk('local');
 
         abort_unless($path && $disk->exists($path), 404, 'File not found');
@@ -50,7 +69,7 @@ class NurseryController extends Controller
         return $disk->response($path);
     }
 
-        public function approve(Request $request, Nursery $nursery): JsonResponse
+    public function approve(Request $request, Nursery $nursery): JsonResponse
     {
         if ($nursery->status !== 'pending') {
             return response()->json([

@@ -15,6 +15,11 @@
         </div>
     </div>
 
+    <form class="toolbar" id="filterForm">
+        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+        <button type="submit" class="btn" data-i18n="common.search"></button>
+    </form>
+
     <div class="alert" id="pageError" hidden></div>
 
     <div class="table-wrap">
@@ -50,7 +55,9 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
+        <div class="money-grid" id="summaryBox" hidden></div>
         <dl class="details" id="details"></dl>
+        <div id="relatedBox"></div>
 
         <div id="reviewArea" hidden>
             <label for="reason" data-i18n="nurseries.reason"></label>
@@ -93,6 +100,11 @@ const modalError = document.getElementById('modalError');
 const statusArea = document.getElementById('statusArea');
 const suspendBtn = document.getElementById('suspendBtn');
 const activateBtn = document.getElementById('activateBtn');
+const summaryBox = document.getElementById('summaryBox');
+const relatedBox = document.getElementById('relatedBox');
+const filterForm = document.getElementById('filterForm');
+const searchInput = document.getElementById('searchInput');
+
 
 let rows = [];
 let currentStatus = 'pending';
@@ -214,6 +226,10 @@ async function load(page = 1) {
     });
     if (currentStatus) query.set('status', currentStatus);
 
+    if (searchInput.value.trim()) {
+        query.set('search', searchInput.value.trim());
+    }
+
     const {
         ok,
         data
@@ -325,6 +341,86 @@ async function openFile(id, type, onError) {
     }
 }
 
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content ?? '-';
+    }
+    return td;
+}
+
+function addTable(titleKey, headKeys, list, toCells) {
+    relatedBox.appendChild(el('div', 'details__section details__section--block', t(titleKey)));
+
+    if (list.length === 0) {
+        relatedBox.appendChild(el('p', 'muted', t('users.noRecords')));
+        return;
+    }
+
+    const head = el('tr');
+    headKeys.forEach((key) => head.appendChild(el('th', '', t(key))));
+    const thead = el('thead');
+    thead.appendChild(head);
+
+    const body = el('tbody');
+    list.forEach((item) => {
+        const tr = el('tr');
+        tr.append(...toCells(item).map(cell));
+        body.appendChild(tr);
+    });
+
+    const table = el('table', 'table');
+    table.append(thead, body);
+
+    const wrap = el('div', 'table-wrap');
+    wrap.appendChild(table);
+    relatedBox.appendChild(wrap);
+}
+
+function summaryItem(labelKey, value) {
+    const item = el('div', 'money-item');
+    item.append(el('span', 'cell-sub', t(labelKey)), el('strong', '', value));
+    return item;
+}
+
+function renderRelated(n) {
+    summaryBox.replaceChildren();
+    relatedBox.replaceChildren();
+
+    const operating = ['approved', 'suspended'].includes(n.status);
+    summaryBox.hidden = !operating;
+
+    if (!operating) return;
+
+    const rating = n.reviews_count > 0 ?
+        Number(n.reviews_avg_stars).toFixed(1) + ' / 5 (' + n.reviews_count + ')' :
+        '-';
+
+    summaryBox.append(
+        summaryItem('nurseries.stats.bookings', n.bookings_count),
+        summaryItem('nurseries.stats.rating', rating),
+        summaryItem('nurseries.stats.classrooms', n.classrooms.length),
+        summaryItem('nurseries.stats.teachers', n.teachers.length)
+    );
+
+    addTable('nurseries.sectionClassrooms',
+        ['nurseries.col.name', 'nurseries.ageGroup', 'nurseries.capacity', 'role.teacher'],
+        n.classrooms,
+        (c) => [c.name, c.age_group?.name, c.capacity, c.teacher?.user?.name]);
+
+    addTable('nurseries.sectionTeachers',
+        ['nurseries.col.name', 'nurseries.col.phone', 'bookings.classroom', 'users.specialization',
+            'nurseries.col.status'
+        ],
+        n.teachers,
+        (item) => [item.user?.name, item.user?.phone, item.classroom?.name, item.specialization,
+            statusBadge(item.status)
+        ]);
+}
+
+
 function renderDetails() {
     details.replaceChildren();
     const n = selected;
@@ -360,6 +456,8 @@ function renderDetails() {
     statusArea.hidden = !['approved', 'suspended'].includes(n.status);
     suspendBtn.hidden = n.status !== 'approved';
     activateBtn.hidden = n.status !== 'suspended';
+    renderRelated(n);
+
 }
 
 async function openModal(id, focusReason = false) {
@@ -486,13 +584,24 @@ modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
 });
 
+function applySearchPlaceholder() {
+    searchInput.placeholder = t('nurseries.search');
+}
+
+filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    load(1);
+});
+
 document.addEventListener('langchange', () => {
+    applySearchPlaceholder();
     renderRows();
     if (selected) renderDetails();
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
+applySearchPlaceholder();
 load(1);
 </script>
 @endpush
