@@ -4,14 +4,18 @@
 
 @section('content')
 <div class="card">
-    <div class="toolbar">
-        <select id="statusFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="open" data-i18n="status.open"></option>
-            <option value="in_progress" data-i18n="status.in_progress"></option>
-            <option value="closed" data-i18n="status.closed"></option>
-        </select>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="tickets.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="open" data-i18n="status.open"></button>
+            <button type="button" class="tab" data-status="in_progress" data-i18n="status.in_progress"></button>
+            <button type="button" class="tab" data-status="closed" data-i18n="status.closed"></button>
+        </div>
+    </div>
 
+    <div class="toolbar">
+        <label for="typeFilter" data-i18n="tickets.col.type"></label>
         <select id="typeFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="complaint" data-i18n="type.complaint"></option>
@@ -27,12 +31,12 @@
             <thead>
                 <tr>
                     <th data-i18n="tickets.col.id"></th>
+                    <th data-i18n="tickets.col.subject"></th>
                     <th data-i18n="tickets.col.user"></th>
                     <th data-i18n="tickets.col.type"></th>
-                    <th data-i18n="tickets.col.category"></th>
                     <th data-i18n="tickets.col.nursery"></th>
-                    <th data-i18n="tickets.col.status"></th>
                     <th data-i18n="tickets.col.date"></th>
+                    <th data-i18n="tickets.col.status"></th>
                     <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
@@ -50,7 +54,7 @@
 </div>
 
 <div class="modal" id="modal" hidden>
-    <div class="modal__box">
+    <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="tickets.details"></h2>
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
@@ -58,25 +62,36 @@
 
         <dl class="details" id="details"></dl>
 
-        <div class="form-group">
-            <label for="statusSelect" data-i18n="tickets.statusLabel"></label>
-            <select id="statusSelect" class="input">
-                <option value="open" data-i18n="status.open"></option>
-                <option value="in_progress" data-i18n="status.in_progress"></option>
-                <option value="closed" data-i18n="status.closed"></option>
-            </select>
+        <p class="ticket-text" id="description"></p>
+
+        <div id="replyArea">
+            <div class="details__section" data-i18n="tickets.sectionReply"></div>
+
+            <div class="form-group">
+                <label for="statusSelect" data-i18n="tickets.statusLabel"></label>
+                <select id="statusSelect" class="input">
+                    <option value="open" data-i18n="status.open"></option>
+                    <option value="in_progress" data-i18n="status.in_progress"></option>
+                    <option value="closed" data-i18n="status.closed"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="noteInput" data-i18n="tickets.adminNote"></label>
+                <textarea id="noteInput" class="input" rows="3" maxlength="2000"></textarea>
+                <small class="cell-sub" data-i18n="tickets.emailHint"></small>
+            </div>
+
+            <div class="modal__actions">
+                <button type="button" id="saveBtn" class="btn" data-i18n="tickets.save"></button>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="noteInput" data-i18n="tickets.adminNote"></label>
-            <textarea id="noteInput" class="input" rows="3" maxlength="2000"></textarea>
-        </div>
+        <p class="modal__actions" id="cancelArea" hidden>
+            <a class="btn btn--link" href="/admin/cancellation-requests" data-i18n="tickets.cancelLink"></a>
+        </p>
 
         <div class="alert" id="modalError" hidden></div>
-
-        <div class="modal__actions">
-            <button type="button" id="saveBtn" class="btn" data-i18n="tickets.save"></button>
-        </div>
     </div>
 </div>
 @endsection
@@ -85,7 +100,7 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
-const statusFilter = document.getElementById('statusFilter');
+const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
@@ -93,26 +108,68 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
 const details = document.getElementById('details');
+const description = document.getElementById('description');
+const replyArea = document.getElementById('replyArea');
+const cancelArea = document.getElementById('cancelArea');
 const statusSelect = document.getElementById('statusSelect');
 const noteInput = document.getElementById('noteInput');
 const saveBtn = document.getElementById('saveBtn');
 const modalError = document.getElementById('modalError');
 
 let rows = [];
+let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
 let modalErrorKey = null;
+let pageErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
 function statusBadge(status) {
-    const span = document.createElement('span');
-    span.className = 'badge badge--' + status;
-    span.textContent = t('status.' + status);
-    return span;
+    return el('span', 'badge badge--' + status, t('status.' + status));
+}
+
+function typeBadge(type) {
+    if (!type) return el('span', '', '-');
+
+    return el('span', 'badge badge--type-' + type, t('type.' + type));
+}
+
+function categoryLabel(category) {
+    if (category === 'cancellation') return t('nav.cancelRequests');
+
+    return category ?? '-';
 }
 
 function formatDate(value) {
     return value ? new Date(value).toLocaleDateString(getLang()) : '-';
+}
+
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function hidePageError() {
+    pageErrorKey = null;
+    pageError.hidden = true;
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
 }
 
 function renderRows() {
@@ -120,37 +177,29 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((tk) => {
-        const tr = document.createElement('tr');
+        const subject = el('div');
+        subject.append(
+            el('strong', '', categoryLabel(tk.category)),
+            el('small', 'cell-sub cell-clip', tk.description)
+        );
 
-        [
-            tk.id,
-            tk.user?.name ?? '-',
-            t('type.' + tk.type),
-            tk.category ?? '-',
-            tk.nursery?.name ?? '-',
-        ].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
+        const isOpen = tk.status !== 'closed';
+        const button = el('button', isOpen ? 'btn' : 'btn btn--ghost', t(isOpen ? 'tickets.handle' :
+            'common.view'));
+        button.type = 'button';
+        button.addEventListener('click', () => openModal(tk.id));
 
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(statusBadge(tk.status));
-        tr.appendChild(tdStatus);
-
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(tk.created_at);
-        tr.appendChild(tdDate);
-
-        const tdActions = document.createElement('td');
-        const viewBtn = document.createElement('button');
-        viewBtn.type = 'button';
-        viewBtn.className = 'btn btn--ghost';
-        viewBtn.textContent = t('common.view');
-        viewBtn.addEventListener('click', () => openModal(tk.id));
-        tdActions.appendChild(viewBtn);
-        tr.appendChild(tdActions);
-
+        const tr = el('tr');
+        tr.append(
+            cell(tk.id),
+            cell(subject),
+            cell(tk.user?.name ?? '-'),
+            cell(typeBadge(tk.type)),
+            cell(tk.nursery?.name ?? '-'),
+            cell(formatDate(tk.created_at)),
+            cell(statusBadge(tk.status)),
+            cell(button)
+        );
         tbody.appendChild(tr);
     });
 }
@@ -162,12 +211,12 @@ function renderPager() {
 }
 
 async function load(page = 1) {
-    pageError.hidden = true;
+    hidePageError();
 
     const query = new URLSearchParams({
         page
     });
-    if (statusFilter.value) query.set('status', statusFilter.value);
+    if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
 
     const {
@@ -176,8 +225,7 @@ async function load(page = 1) {
     } = await apiFetch('/admin/tickets?' + query);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -189,15 +237,13 @@ async function load(page = 1) {
 }
 
 function addDetail(labelKey, value) {
-    const dt = document.createElement('dt');
-    dt.textContent = t(labelKey);
-    const dd = document.createElement('dd');
+    const dd = el('dd');
     if (value instanceof Node) {
         dd.appendChild(value);
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(dt, dd);
+    details.append(el('dt', '', t(labelKey)), dd);
 }
 
 function renderDetails() {
@@ -205,30 +251,36 @@ function renderDetails() {
     const tk = selected;
 
     addDetail('tickets.col.id', tk.id);
+    addDetail('tickets.col.status', statusBadge(tk.status));
     addDetail('tickets.col.user', tk.user?.name);
     addDetail('tickets.email', tk.user?.email);
-    addDetail('tickets.col.type', t('type.' + tk.type));
-    addDetail('tickets.col.category', tk.category);
+    addDetail('tickets.col.type', typeBadge(tk.type));
+    addDetail('tickets.col.category', categoryLabel(tk.category));
     addDetail('tickets.col.nursery', tk.nursery?.name);
     addDetail('tickets.booking', tk.booking_id);
-    addDetail('tickets.description', tk.description);
-    addDetail('tickets.col.status', statusBadge(tk.status));
 
     if (tk.status === 'closed') {
         addDetail('tickets.closedBy', tk.closer?.name);
         addDetail('tickets.closedAt', formatDate(tk.closed_at));
     }
+
+    description.textContent = tk.description;
+
+    const isCancellation = tk.category === 'cancellation';
+    replyArea.hidden = isCancellation;
+    cancelArea.hidden = !isCancellation;
 }
 
 async function openModal(id) {
+    hidePageError();
+
     const {
         ok,
         data
     } = await apiFetch('/admin/tickets/' + id);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -282,7 +334,14 @@ async function save() {
     load(currentPage);
 }
 
-statusFilter.addEventListener('change', () => load(1));
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 typeFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
@@ -296,6 +355,7 @@ document.addEventListener('langchange', () => {
     renderRows();
     if (selected) renderDetails();
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
 load(1);

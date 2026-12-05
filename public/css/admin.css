@@ -1544,3 +1544,37 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     body.admin .status-select--inactive { border-color: var(--border); color: var(--muted); }
     body.admin .status-select--suspended { border-color: #fca5a5; color: #dc2626; }
 }
+
+
+/* Tickets page */
+@media screen {
+    .cell-clip {
+        max-width: 260px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .badge--type-complaint { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+    .badge--type-inquiry { background: rgba(59, 130, 246, 0.14); color: #3b82f6; }
+    .badge--type-suggestion { background: rgba(31, 157, 116, 0.14); color: #1f9d74; }
+
+    .ticket-text {
+        margin-block: 0.75rem;
+        padding: 0.85rem 1rem;
+        background: var(--hover);
+        border-radius: 8px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    #replyArea .details__section { margin-block: 0.75rem; }
+
+    body.admin .btn--link { text-decoration: none; }
+}
+
+
+.modal__actions[hidden] {
+    display: none;
+}
