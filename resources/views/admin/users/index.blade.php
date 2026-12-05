@@ -39,6 +39,7 @@
                     <th data-i18n="users.col.role"></th>
                     <th data-i18n="users.col.date"></th>
                     <th data-i18n="users.col.status"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -51,6 +52,18 @@
         <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
         <span id="pageInfo"></span>
         <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+    <div class="modal__box modal__box--wide">
+        <div class="modal__head">
+            <h2 data-i18n="users.details"></h2>
+            <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <dl class="details" id="details"></dl>
+        <div id="relatedBox"></div>
     </div>
 </div>
 @endsection
@@ -182,13 +195,21 @@ function renderRows() {
         const tdStatus = el('td');
         tdStatus.appendChild(statusSelect(u));
 
+        const view = el('button', 'btn btn--ghost', t('common.view'));
+        view.type = 'button';
+        view.addEventListener('click', () => openModal(u.id));
+
+        const tdActions = el('td');
+        tdActions.appendChild(view);
+
         const tr = el('tr');
         tr.append(
             userCell(u),
             el('td', '', u.phone ?? '-'),
             tdRole,
             el('td', '', formatDate(u.created_at)),
-            tdStatus
+            tdStatus,
+            tdActions
         );
         tbody.appendChild(tr);
     });
@@ -226,6 +247,146 @@ async function load(page = 1) {
     renderPager();
 }
 
+const modal = document.getElementById('modal');
+const details = document.getElementById('details');
+const relatedBox = document.getElementById('relatedBox');
+let selected = null;
+
+function badge(status) {
+    return el('span', 'badge badge--' + status, t('status.' + status));
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content ?? '-';
+    }
+    return td;
+}
+
+function addSection(labelKey) {
+    details.appendChild(el('div', 'details__section', t(labelKey)));
+}
+
+function addDetail(labelKey, value) {
+    const dd = el('dd');
+    if (value instanceof Node) {
+        dd.appendChild(value);
+    } else {
+        dd.textContent = value ?? '-';
+    }
+    details.append(el('dt', '', t(labelKey)), dd);
+}
+
+function addTable(titleKey, headKeys, list, toCells, total) {
+    const title = t(titleKey) + (total === undefined ? '' : ` (${total})`);
+    relatedBox.appendChild(el('div', 'details__section details__section--block', title));
+
+    if (list.length === 0) {
+        relatedBox.appendChild(el('p', 'muted', t('users.noRecords')));
+        return;
+    }
+
+    const head = el('tr');
+    headKeys.forEach((key) => head.appendChild(el('th', '', t(key))));
+    const thead = el('thead');
+    thead.appendChild(head);
+
+    const body = el('tbody');
+    list.forEach((item) => {
+        const tr = el('tr');
+        tr.append(...toCells(item).map(cell));
+        body.appendChild(tr);
+    });
+
+    const table = el('table', 'table');
+    table.append(thead, body);
+
+    const wrap = el('div', 'table-wrap');
+    wrap.appendChild(table);
+    relatedBox.appendChild(wrap);
+}
+
+function renderDetails() {
+    const u = selected;
+    details.replaceChildren();
+    relatedBox.replaceChildren();
+
+    addSection('users.section.account');
+    addDetail('users.col.name', u.name);
+    addDetail('users.col.email', u.email);
+    addDetail('users.col.phone', u.phone);
+    addDetail('users.col.role', t('role.' + u.role));
+    addDetail('users.col.status', badge(u.status));
+    addDetail('users.col.date', formatDate(u.created_at));
+    if (u.work_region) addDetail('users.workRegion', u.work_region);
+    if (u.work_address) addDetail('users.workAddress', u.work_address);
+
+    if (u.role === 'owner') {
+        addSection('users.section.nursery');
+        addDetail('nurseries.col.name', u.nursery?.name);
+        addDetail('nurseries.col.region', u.nursery?.region);
+        addDetail('nurseries.col.status', u.nursery ? badge(u.nursery.status) : null);
+    }
+
+    if (u.role === 'teacher') {
+        addSection('users.section.teacher');
+        addDetail('bookings.col.nursery', u.teacher?.nursery?.name);
+        addDetail('bookings.classroom', u.teacher?.classroom?.name);
+        addDetail('users.specialization', u.teacher?.specialization);
+        addDetail('users.hireDate', formatDate(u.teacher?.hire_date));
+    }
+
+    if (u.role === 'parent') {
+        addTable('users.section.children',
+            ['users.col.name', 'users.birthDate', 'users.gender'],
+            u.children,
+            (c) => [c.name, formatDate(c.birth_date), c.gender ? t('gender.' + c.gender) : '-']);
+
+        addTable('users.section.bookings',
+            ['bookings.col.child', 'bookings.col.nursery', 'bookings.col.type', 'bookings.col.price',
+                'bookings.col.status'
+            ],
+            u.bookings,
+            (b) => [b.child?.name, b.nursery?.name, t('bookings.type.' + b.type), b.price, badge(b.status)],
+            u.bookings_count);
+    }
+
+    if (u.role !== 'admin' || u.tickets_count > 0) {
+        addTable('users.section.tickets',
+            ['tickets.col.id', 'tickets.col.type', 'tickets.col.status', 'tickets.col.date'],
+            u.tickets,
+            (item) => [item.id, t('type.' + item.type), badge(item.status), formatDate(item.created_at)],
+            u.tickets_count);
+    }
+}
+
+async function openModal(id) {
+    hideError();
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/admin/users/' + id);
+
+    if (!ok) {
+        showError('common.error');
+        return;
+    }
+
+    selected = data;
+    renderDetails();
+    modal.hidden = false;
+}
+
+function closeModal() {
+    modal.hidden = true;
+    selected = null;
+}
+
+
 tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
         currentRole = tab.dataset.role;
@@ -242,9 +403,15 @@ statusFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 
+document.getElementById('closeModal').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+});
+
 document.addEventListener('langchange', () => {
     applySearchPlaceholder();
     renderRows();
+    if (selected) renderDetails();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 

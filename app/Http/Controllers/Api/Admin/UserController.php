@@ -32,6 +32,29 @@ class UserController extends Controller
         return response()->json($users);
     }
 
+    
+    public function show(User $user): JsonResponse
+    {
+        $user->load([
+            'children:id,parent_id,name,birth_date,gender',
+            'nursery:id,owner_id,name,region,status',
+            'teacher:id,user_id,nursery_id,classroom_id,specialization,hire_date,status',
+            'teacher.nursery:id,name',
+            'teacher.classroom:id,name',
+            'bookings' => fn ($q) => $q
+                ->select('id', 'parent_id', 'child_id', 'nursery_id', 'type', 'price', 'status', 'created_at')
+                ->with('child:id,name', 'nursery:id,name')
+                ->latest()
+                ->limit(5),
+            'tickets' => fn ($q) => $q
+                ->select('id', 'user_id', 'type', 'status', 'created_at')
+                ->latest()
+                ->limit(5),
+        ])->loadCount('bookings', 'tickets');
+
+        return response()->json($user);
+    }
+
     public function updateStatus(Request $request, User $user): JsonResponse
     {
         $data = $request->validate([
