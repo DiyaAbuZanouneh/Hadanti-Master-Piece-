@@ -3,9 +3,41 @@
 @section('title_key', 'ageGroups.title')
 
 @section('content')
+<div class="stats-grid stats-grid--mini">
+    <div class="stat stat--blue">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-smile)"></span>
+            <span class="stat__label" data-i18n="ageGroups.stats.total"></span>
+        </div>
+        <div class="stat__value" id="statTotal">-</div>
+    </div>
+    <div class="stat stat--green">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
+            <span class="stat__label" data-i18n="ageGroups.stats.active"></span>
+        </div>
+        <div class="stat__value" id="statActive">-</div>
+    </div>
+    <div class="stat stat--amber">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-building)"></span>
+            <span class="stat__label" data-i18n="ageGroups.stats.classrooms"></span>
+        </div>
+        <div class="stat__value" id="statClassrooms">-</div>
+    </div>
+</div>
+
 <div class="card">
-    <div class="toolbar">
-        <button type="button" id="addBtn" class="btn" data-i18n="ageGroups.add"></button>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="ageGroups.listTitle"></h2>
+        <div class="head-actions">
+            <div class="tabs" id="tabs">
+                <button type="button" class="tab is-active" data-filter="" data-i18n="status.all"></button>
+                <button type="button" class="tab" data-filter="active" data-i18n="status.active"></button>
+                <button type="button" class="tab" data-filter="inactive" data-i18n="status.inactive"></button>
+            </div>
+            <button type="button" id="addBtn" class="btn" data-i18n="ageGroups.add"></button>
+        </div>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
@@ -40,14 +72,16 @@
             <input type="text" id="nameInput" class="input" maxlength="100" required>
         </div>
 
-        <div class="form-group">
-            <label for="minInput" data-i18n="ageGroups.min"></label>
-            <input type="number" id="minInput" class="input" min="0" max="240" step="1" required>
-        </div>
+        <div class="age-fields">
+            <div class="form-group">
+                <label for="minInput" data-i18n="ageGroups.min"></label>
+                <input type="number" id="minInput" class="input" min="0" max="240" step="1" required>
+            </div>
 
-        <div class="form-group">
-            <label for="maxInput" data-i18n="ageGroups.max"></label>
-            <input type="number" id="maxInput" class="input" min="0" max="240" step="1" required>
+            <div class="form-group">
+                <label for="maxInput" data-i18n="ageGroups.max"></label>
+                <input type="number" id="maxInput" class="input" min="0" max="240" step="1" required>
+            </div>
         </div>
 
         <div class="form-group form-check">
@@ -70,6 +104,7 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
+const tabs = document.querySelectorAll('#tabs .tab');
 const pageError = document.getElementById('pageError');
 const modal = document.getElementById('modal');
 const form = document.getElementById('form');
@@ -82,9 +117,17 @@ const saveBtn = document.getElementById('saveBtn');
 const modalError = document.getElementById('modalError');
 
 let rows = [];
+let currentFilter = '';
 let editingId = null;
 let pageErrorKey = null;
 let modalErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
 function showPageError(key) {
     pageErrorKey = key;
@@ -109,44 +152,79 @@ function hideModalError() {
 }
 
 function actionButton(textKey, className, handler) {
-    const btn = document.createElement('button');
+    const btn = el('button', className, t(textKey));
     btn.type = 'button';
-    btn.className = className;
-    btn.textContent = t(textKey);
     btn.addEventListener('click', handler);
     return btn;
 }
 
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
+}
+
+function nameBox(group) {
+    const icon = el('span', 'stat__icon age-icon');
+    icon.style.setProperty('--icon', 'var(--i-smile)');
+
+    const box = el('div', 'age-name');
+    box.append(icon, el('strong', '', group.name));
+    return box;
+}
+
+function rangeBox(group, scale) {
+    const text = t('ageGroups.rangeText')
+        .replace('{min}', group.min_months)
+        .replace('{max}', group.max_months);
+
+    const fill = el('span', 'age-bar__fill');
+    fill.style.insetInlineStart = (group.min_months / scale * 100) + '%';
+    fill.style.width = ((group.max_months - group.min_months) / scale * 100) + '%';
+
+    const bar = el('div', 'age-bar');
+    bar.appendChild(fill);
+
+    const box = el('div');
+    box.append(el('span', '', text), bar);
+    return box;
+}
+
+function renderStats() {
+    document.getElementById('statTotal').textContent = rows.length;
+    document.getElementById('statActive').textContent = rows.filter((g) => g.is_active).length;
+    document.getElementById('statClassrooms').textContent =
+        rows.reduce((sum, g) => sum + g.classrooms_count, 0);
+}
+
 function renderRows() {
+    const visible = rows.filter((g) => !currentFilter || g.is_active === (currentFilter === 'active'));
+    const scale = Math.max(1, ...rows.map((g) => g.max_months));
+
     tbody.replaceChildren();
-    emptyMsg.hidden = rows.length > 0;
+    emptyMsg.hidden = visible.length > 0;
 
-    rows.forEach((g) => {
-        const tr = document.createElement('tr');
+    visible.forEach((g) => {
+        const status = g.is_active ? 'active' : 'inactive';
 
-        [g.name, g.min_months + '-' + g.max_months, g.classrooms_count].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const badge = document.createElement('span');
-        badge.className = 'badge badge--' + (g.is_active ? 'active' : 'inactive');
-        badge.textContent = t(g.is_active ? 'status.active' : 'status.inactive');
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(badge);
-        tr.appendChild(tdStatus);
-
-        const actions = document.createElement('div');
-        actions.className = 'actions';
+        const actions = el('div', 'actions');
         actions.append(
             actionButton('common.edit', 'btn btn--ghost', () => openModal(g)),
             actionButton('common.delete', 'btn btn--danger', () => remove(g))
         );
-        const tdActions = document.createElement('td');
-        tdActions.appendChild(actions);
-        tr.appendChild(tdActions);
 
+        const tr = el('tr');
+        tr.append(
+            cell(nameBox(g)),
+            cell(rangeBox(g, scale)),
+            cell(g.classrooms_count),
+            cell(el('span', 'badge badge--' + status, t('status.' + status))),
+            cell(actions)
+        );
         tbody.appendChild(tr);
     });
 }
@@ -163,6 +241,7 @@ async function load() {
     }
 
     rows = data;
+    renderStats();
     renderRows();
 }
 
@@ -244,6 +323,14 @@ form.addEventListener('submit', async (e) => {
 
     closeModal();
     load();
+});
+
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentFilter = tab.dataset.filter;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        renderRows();
+    });
 });
 
 document.getElementById('addBtn').addEventListener('click', () => openModal());
