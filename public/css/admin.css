@@ -1609,3 +1609,26 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     .age-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 }
+
+
+/* Bookings page */
+@media screen {
+    .badge--booking-daily { background: rgba(59, 130, 246, 0.14); color: #3b82f6; }
+    .badge--booking-monthly { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+
+    .details__section--block { margin-block: 1rem 0.75rem; }
+
+    .money-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+        gap: 0.75rem;
+    }
+
+    .money-item {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+    }
+
+    .money-item strong { font-size: 1.25rem; }
+}

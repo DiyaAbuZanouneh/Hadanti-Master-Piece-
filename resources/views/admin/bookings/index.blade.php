@@ -4,17 +4,21 @@
 
 @section('content')
 <div class="card">
-    <div class="toolbar">
-        <select id="statusFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="pending" data-i18n="status.pending"></option>
-            <option value="accepted" data-i18n="status.accepted"></option>
-            <option value="rejected" data-i18n="status.rejected"></option>
-            <option value="paid" data-i18n="status.paid"></option>
-            <option value="cancelled" data-i18n="status.cancelled"></option>
-            <option value="completed" data-i18n="status.completed"></option>
-        </select>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="bookings.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
+            <button type="button" class="tab" data-status="accepted" data-i18n="status.accepted"></button>
+            <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
+            <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
+            <button type="button" class="tab" data-status="cancelled" data-i18n="status.cancelled"></button>
+            <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
+        </div>
+    </div>
 
+    <div class="toolbar">
+        <label for="typeFilter" data-i18n="bookings.col.type"></label>
         <select id="typeFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="daily" data-i18n="bookings.type.daily"></option>
@@ -29,8 +33,7 @@
             <thead>
                 <tr>
                     <th data-i18n="bookings.col.id"></th>
-                    <th data-i18n="bookings.col.parent"></th>
-                    <th data-i18n="bookings.col.child"></th>
+                    <th data-i18n="bookings.col.childParent"></th>
                     <th data-i18n="bookings.col.nursery"></th>
                     <th data-i18n="bookings.col.type"></th>
                     <th data-i18n="bookings.col.period"></th>
@@ -53,7 +56,7 @@
 </div>
 
 <div class="modal" id="modal" hidden>
-    <div class="modal__box">
+    <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="bookings.details"></h2>
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
@@ -61,7 +64,10 @@
 
         <dl class="details" id="details"></dl>
 
-        <h3 class="subtitle" data-i18n="bookings.payments"></h3>
+        <div class="details__section details__section--block" data-i18n="bookings.section.money"></div>
+        <div class="money-grid" id="moneyBox"></div>
+
+        <div class="details__section details__section--block" data-i18n="bookings.payments"></div>
         <div id="paymentsBox"></div>
     </div>
 </div>
@@ -71,7 +77,7 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
-const statusFilter = document.getElementById('statusFilter');
+const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
@@ -79,22 +85,60 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
 const details = document.getElementById('details');
+const moneyBox = document.getElementById('moneyBox');
 const paymentsBox = document.getElementById('paymentsBox');
 
 let rows = [];
+let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
+let pageErrorKey = null;
 
-function badge(status) {
-    const span = document.createElement('span');
-    span.className = 'badge badge--' + status;
-    span.textContent = t('status.' + status);
-    return span;
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
+}
+
+function stacked(main, sub) {
+    const box = el('div');
+    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
+    return box;
+}
+
+function statusBadge(status) {
+    return el('span', 'badge badge--' + status, t('status.' + status));
+}
+
+function typeBadge(type) {
+    return el('span', 'badge badge--booking-' + type, t('bookings.type.' + type));
 }
 
 function formatDate(value) {
     return value ? new Date(value).toLocaleDateString(getLang()) : '-';
+}
+
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function hidePageError() {
+    pageErrorKey = null;
+    pageError.hidden = true;
 }
 
 function renderRows() {
@@ -102,35 +146,23 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((b) => {
-        const tr = document.createElement('tr');
+        const button = el('button', 'btn btn--ghost', t('common.view'));
+        button.type = 'button';
+        button.addEventListener('click', () => openModal(b.id));
 
-        [
-            b.id,
-            b.parent?.name ?? '-',
-            b.child?.name ?? '-',
-            b.nursery?.name ?? '-',
-            t('bookings.type.' + b.type),
-            formatDate(b.start_date) + ' → ' + formatDate(b.end_date),
-            b.price,
-        ].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
+        const until = t('bookings.until').replace('{date}', formatDate(b.end_date));
 
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(badge(b.status));
-        tr.appendChild(tdStatus);
-
-        const viewBtn = document.createElement('button');
-        viewBtn.type = 'button';
-        viewBtn.className = 'btn btn--ghost';
-        viewBtn.textContent = t('common.view');
-        viewBtn.addEventListener('click', () => openModal(b.id));
-        const tdActions = document.createElement('td');
-        tdActions.appendChild(viewBtn);
-        tr.appendChild(tdActions);
-
+        const tr = el('tr');
+        tr.append(
+            cell(b.id),
+            cell(stacked(b.child?.name ?? '-', b.parent?.name ?? '-')),
+            cell(b.nursery?.name ?? '-'),
+            cell(typeBadge(b.type)),
+            cell(stacked(formatDate(b.start_date), until)),
+            cell(el('strong', '', b.price)),
+            cell(statusBadge(b.status)),
+            cell(button)
+        );
         tbody.appendChild(tr);
     });
 }
@@ -142,12 +174,12 @@ function renderPager() {
 }
 
 async function load(page = 1) {
-    pageError.hidden = true;
+    hidePageError();
 
     const query = new URLSearchParams({
         page
     });
-    if (statusFilter.value) query.set('status', statusFilter.value);
+    if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
 
     const {
@@ -156,8 +188,7 @@ async function load(page = 1) {
     } = await apiFetch('/admin/bookings?' + query);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -168,66 +199,57 @@ async function load(page = 1) {
     renderPager();
 }
 
+function addSection(labelKey) {
+    details.appendChild(el('div', 'details__section', t(labelKey)));
+}
+
 function addDetail(labelKey, value) {
-    const dt = document.createElement('dt');
-    dt.textContent = t(labelKey);
-    const dd = document.createElement('dd');
+    const dd = el('dd');
     if (value instanceof Node) {
         dd.appendChild(value);
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(dt, dd);
+    details.append(el('dt', '', t(labelKey)), dd);
+}
+
+function moneyItem(labelKey, value) {
+    const item = el('div', 'money-item');
+    item.append(el('span', 'cell-sub', t(labelKey)), el('strong', '', value));
+    return item;
 }
 
 function renderPayments() {
     const list = selected.payments ?? [];
 
     if (list.length === 0) {
-        const p = document.createElement('p');
-        p.className = 'muted';
-        p.textContent = t('bookings.noPayments');
-        paymentsBox.replaceChildren(p);
+        paymentsBox.replaceChildren(el('p', 'muted', t('bookings.noPayments')));
         return;
     }
 
-    const table = document.createElement('table');
-    table.className = 'table';
-
-    const head = document.createElement('tr');
+    const head = el('tr');
     ['payments.col.amount', 'payments.col.type', 'payments.col.status', 'payments.col.date'].forEach((key) => {
-        const th = document.createElement('th');
-        th.textContent = t(key);
-        head.appendChild(th);
+        head.appendChild(el('th', '', t(key)));
     });
-    const thead = document.createElement('thead');
+    const thead = el('thead');
     thead.appendChild(head);
-    table.appendChild(thead);
 
-    const body = document.createElement('tbody');
+    const body = el('tbody');
     list.forEach((p) => {
-        const tr = document.createElement('tr');
-
-        [p.amount, t('payments.type.' + p.type)].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(badge(p.status));
-        tr.appendChild(tdStatus);
-
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(p.created_at);
-        tr.appendChild(tdDate);
-
+        const tr = el('tr');
+        tr.append(
+            cell(p.amount),
+            cell(t('payments.type.' + p.type)),
+            cell(statusBadge(p.status)),
+            cell(formatDate(p.created_at))
+        );
         body.appendChild(tr);
     });
-    table.appendChild(body);
 
-    const wrap = document.createElement('div');
-    wrap.className = 'table-wrap';
+    const table = el('table', 'table');
+    table.append(thead, body);
+
+    const wrap = el('div', 'table-wrap');
     wrap.appendChild(table);
     paymentsBox.replaceChildren(wrap);
 }
@@ -241,19 +263,15 @@ function renderDetails() {
         b.days_of_week.split(',').map((d) => t('days.' + d)).join('، ') :
         null;
 
+    addSection('bookings.section.booking');
     addDetail('bookings.col.id', b.id);
-    addDetail('bookings.col.status', badge(b.status));
-    addDetail('bookings.col.parent', b.parent?.name);
-    addDetail('bookings.email', b.parent?.email);
-    addDetail('bookings.col.child', b.child?.name);
+    addDetail('bookings.col.status', statusBadge(b.status));
+    addDetail('bookings.col.type', typeBadge(b.type));
     addDetail('bookings.col.nursery', b.nursery?.name);
     addDetail('bookings.classroom', b.classroom?.name);
-    addDetail('bookings.col.type', t('bookings.type.' + b.type));
-    addDetail('bookings.col.period', formatDate(b.start_date) + ' → ' + formatDate(b.end_date));
+    addDetail('bookings.col.period', stacked(formatDate(b.start_date),
+        t('bookings.until').replace('{date}', formatDate(b.end_date))));
     addDetail('bookings.days', days);
-    addDetail('bookings.col.price', b.price);
-    addDetail('bookings.commissionRate', b.commission_rate);
-    addDetail('bookings.commissionAmount', commissionAmount);
     addDetail('bookings.acceptedAt', formatDate(b.accepted_at));
     addDetail('bookings.paidAt', formatDate(b.paid_at));
 
@@ -261,18 +279,32 @@ function renderDetails() {
         addDetail('bookings.rejectReason', b.reject_reason);
     }
 
+    addSection('bookings.section.family');
+    addDetail('bookings.col.child', b.child?.name);
+    addDetail('bookings.birthDate', formatDate(b.child?.birth_date));
+    addDetail('bookings.col.parent', b.parent?.name);
+    addDetail('bookings.email', b.parent?.email);
+    addDetail('bookings.phone', b.parent?.phone);
+
+    moneyBox.replaceChildren(
+        moneyItem('bookings.col.price', b.price),
+        moneyItem('bookings.commissionRate', b.commission_rate),
+        moneyItem('bookings.commissionAmount', commissionAmount)
+    );
+
     renderPayments();
 }
 
 async function openModal(id) {
+    hidePageError();
+
     const {
         ok,
         data
     } = await apiFetch('/admin/bookings/' + id);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -286,7 +318,14 @@ function closeModal() {
     selected = null;
 }
 
-statusFilter.addEventListener('change', () => load(1));
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 typeFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
@@ -298,6 +337,7 @@ modal.addEventListener('click', (e) => {
 document.addEventListener('langchange', () => {
     renderRows();
     if (selected) renderDetails();
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
 load(1);
