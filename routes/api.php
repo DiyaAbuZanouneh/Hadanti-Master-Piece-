@@ -18,6 +18,9 @@ use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Api\Admin\CommissionSettingController as AdminCommissionSettingController;
 use App\Http\Controllers\Api\AdminPasswordController;
+use App\Http\Controllers\Api\Admin\AdminLogController;
+use App\Http\Middleware\LogAdminAction;
+
 
 Route::post('/register', [AuthController::class,'register']);
 Route::post('/login', [AuthController::class,'login'])->middleware('throttle:login');
@@ -31,7 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix('admin')->group(function () {
     Route::get('/nurseries', [AdminNurseryController::class, 'index']);
     Route::get('/nurseries/{nursery}', [AdminNurseryController::class, 'show']);
     Route::get('/nurseries/{nursery}/files/{type}', [AdminNurseryController::class, 'file'])->whereIn('type', ['license', 'cr']);
@@ -73,5 +76,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
+    Route::get('/logs', [AdminLogController::class, 'index']);
+
 
 });

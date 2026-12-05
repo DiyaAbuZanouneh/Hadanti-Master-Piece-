@@ -1146,6 +1146,8 @@ html[data-theme="dark"] .auth .input { background: var(--bg); border-color: var(
     body.admin .sidebar__link[href="/admin/cancellation-policy"] { --icon: var(--i-file); }
     body.admin .sidebar__link[href="/admin/cancellation-requests"] { --icon: var(--i-refresh); }
     body.admin .sidebar__link[href="/admin/profits"] { --icon: var(--i-chart); }
+    body.admin .sidebar__link[href="/admin/logs"] { --icon: var(--i-clipboard); }
+    body.admin .log-details { max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
 
     /* Topbar */
     body.admin .topbar {

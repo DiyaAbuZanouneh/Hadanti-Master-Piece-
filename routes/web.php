@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-
 Route::view('/admin/login', 'admin.login');
 Route::view('/admin', 'admin.dashboard');
 Route::view('/admin/nurseries', 'admin.nurseries.index');
@@ -16,6 +15,7 @@ Route::view('/admin/commissions', 'admin.commissions.index');
 Route::view('/admin/cancellation-policy', 'admin.cancellation-policy.index');
 Route::view('/admin/cancellation-requests', 'admin.cancellation-requests.index');
 Route::view('/admin/profits', 'admin.profits.index');
+Route::view('/admin/logs', 'admin.logs.index');
 Route::view('/admin/profile', 'admin.profile.index');
 Route::view('/admin/notifications', 'admin.notifications.index');
 Route::view('/admin/forgot-password', 'admin.forgot-password');
