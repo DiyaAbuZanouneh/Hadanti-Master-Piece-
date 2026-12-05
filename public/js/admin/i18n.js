@@ -368,6 +368,7 @@ const translations = {
         'profits.empty': 'لا توجد حركات بهذا الشهر',
         'profits.exportCsv': 'تصدير CSV',
         'profits.print': 'طباعة / PDF',
+        'profits.listTitle': 'التفصيل حسب الحضانة',
     },
     en: {
         'nav.home': 'Home',
@@ -738,6 +739,7 @@ const translations = {
         'profits.empty': 'No transactions this month',
         'profits.exportCsv': 'Export CSV',
         'profits.print': 'Print / PDF',
+        'profits.listTitle': 'Breakdown by nursery',
     },
 };
 

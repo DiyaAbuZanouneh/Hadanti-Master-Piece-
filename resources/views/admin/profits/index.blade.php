@@ -3,18 +3,52 @@
 @section('title_key', 'profits.title')
 
 @section('content')
+<div class="stats-grid stats-grid--mini profit-stats">
+    <div class="stat stat--blue">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-card)"></span>
+            <span class="stat__label" data-i18n="profits.paid"></span>
+        </div>
+        <div class="stat__value" id="statPaid">-</div>
+    </div>
+    <div class="stat stat--red">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-refresh)"></span>
+            <span class="stat__label" data-i18n="profits.refunded"></span>
+        </div>
+        <div class="stat__value" id="statRefunded">-</div>
+    </div>
+    <div class="stat stat--amber">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chart)"></span>
+            <span class="stat__label" data-i18n="profits.net"></span>
+        </div>
+        <div class="stat__value" id="statNet">-</div>
+    </div>
+    <div class="stat stat--green">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-percent)"></span>
+            <span class="stat__label" data-i18n="profits.commission"></span>
+        </div>
+        <div class="stat__value" id="statCommission">-</div>
+    </div>
+</div>
+
 <div class="card">
-    <div class="toolbar">
-        <label for="monthInput" data-i18n="profits.month"></label>
-        <input type="month" id="monthInput" class="input input--auto">
-        <button type="button" id="csvBtn" class="btn" data-i18n="profits.exportCsv" disabled></button>
-        <button type="button" id="printBtn" class="btn btn--ghost" data-i18n="profits.print" disabled></button>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="profits.listTitle"></h2>
+        <div class="toolbar toolbar--head">
+            <label for="monthInput" data-i18n="profits.month"></label>
+            <input type="month" id="monthInput" class="input input--auto">
+            <button type="button" id="csvBtn" class="btn" data-i18n="profits.exportCsv" disabled></button>
+            <button type="button" id="printBtn" class="btn btn--ghost" data-i18n="profits.print" disabled></button>
+        </div>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
 
     <div class="table-wrap">
-        <table class="table">
+        <table class="table profit-table">
             <thead>
                 <tr>
                     <th data-i18n="bookings.col.nursery"></th>
@@ -43,29 +77,75 @@ const pageError = document.getElementById('pageError');
 const csvBtn = document.getElementById('csvBtn');
 const printBtn = document.getElementById('printBtn');
 
+const statFields = {
+    paid: document.getElementById('statPaid'),
+    refunded: document.getElementById('statRefunded'),
+    net: document.getElementById('statNet'),
+    commission: document.getElementById('statCommission'),
+};
 
 let report = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
 function money(value) {
     return Number(value).toFixed(3);
 }
 
-function buildRow(name, item) {
-    const tr = document.createElement('tr');
+function moneyNode(value) {
+    const node = el('span', 'num' + (Number(value) < 0 ? ' num--negative' : ''), money(value));
+    node.dir = 'ltr';
+    return node;
+}
 
-    [name, money(item.paid), money(item.refunded), money(item.net), money(item.commission)].forEach((text) => {
-        const td = document.createElement('td');
-        td.textContent = text;
+function shareBar(value, total) {
+    const percent = total > 0 ? Math.min(Math.max(value / total * 100, 0), 100) : 0;
+
+    const fill = el('span', 'share-bar__fill');
+    fill.style.width = percent + '%';
+
+    const bar = el('div', 'share-bar');
+    bar.appendChild(fill);
+    return bar;
+}
+
+function buildRow(name, item) {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', name));
+
+    [item.paid, item.refunded, item.net, item.commission].forEach((value) => {
+        const td = el('td');
+        td.appendChild(moneyNode(value));
         tr.appendChild(td);
     });
 
     return tr;
 }
 
+function renderStats() {
+    Object.entries(statFields).forEach(([key, field]) => {
+        field.replaceChildren(moneyNode(report.totals[key]));
+    });
+}
+
 function render() {
     if (!report) return;
 
-    tbody.replaceChildren(...report.rows.map((row) => buildRow(row.nursery_name, row)));
+    renderStats();
+
+    const positiveTotal = report.rows.reduce((sum, row) => sum + Math.max(row.commission, 0), 0);
+
+    tbody.replaceChildren(...report.rows.map((row) => {
+        const tr = buildRow(row.nursery_name, row);
+        tr.lastElementChild.appendChild(shareBar(row.commission, positiveTotal));
+        return tr;
+    }));
+
     emptyMsg.hidden = report.rows.length > 0;
     csvBtn.disabled = printBtn.disabled = report.rows.length === 0;
 
@@ -74,11 +154,8 @@ function render() {
         return;
     }
 
-    const total = buildRow(t('profits.total'), report.totals);
-    total.style.fontWeight = 'bold';
-    tfoot.replaceChildren(total);
+    tfoot.replaceChildren(buildRow(t('profits.total'), report.totals));
 }
-
 
 function csvText(value) {
     let text = String(value);
@@ -137,8 +214,8 @@ async function load() {
 }
 
 monthInput.addEventListener('change', load);
-document.getElementById('csvBtn').addEventListener('click', exportCsv);
-document.getElementById('printBtn').addEventListener('click', () => window.print());
+csvBtn.addEventListener('click', exportCsv);
+printBtn.addEventListener('click', () => window.print());
 
 document.addEventListener('langchange', () => {
     render();

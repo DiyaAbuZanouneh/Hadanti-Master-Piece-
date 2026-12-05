@@ -1726,3 +1726,39 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     #actionArea .details__section { margin-block: 1rem 0.75rem; }
 }
+
+
+
+/* Profits page */
+@media screen {
+    body.admin .toolbar--head { margin: 0; }
+
+    .num { display: inline-block; }
+    .num--negative { color: #dc2626; }
+
+    .share-bar {
+        max-width: 160px;
+        height: 6px;
+        margin-block-start: 0.4rem;
+        background: var(--hover);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .share-bar__fill {
+        display: block;
+        height: 100%;
+        background: var(--primary);
+        border-radius: 999px;
+    }
+
+    body.admin .profit-table tfoot td {
+        background: var(--hover);
+        font-weight: bold;
+    }
+}
+
+@media print {
+    .profit-stats { display: none; }
+    .profit-table tfoot td { font-weight: bold; }
+}
