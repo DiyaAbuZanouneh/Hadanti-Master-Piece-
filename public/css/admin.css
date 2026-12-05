@@ -1838,3 +1838,20 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 @media screen and (max-width: 800px) {
     .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* 404 page */
+.notfound { text-align: center; }
+
+.notfound__code {
+    font-size: 5.5rem;
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--accent);
+}
+
+.notfound__back {
+    margin-block-start: 1rem;
+    text-align: center;
+    text-decoration: none;
+}
