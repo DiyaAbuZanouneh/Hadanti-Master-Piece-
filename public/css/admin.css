@@ -1653,3 +1653,12 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
         direction: ltr;
     }
 }
+
+/* Reviews page */
+@media screen {
+    .stars { white-space: nowrap; letter-spacing: 1px; }
+    .stars__on { color: #f59e0b; }
+    .stars__off { color: var(--border); }
+
+    .row-muted td:not(:last-child) { opacity: 0.55; }
+}

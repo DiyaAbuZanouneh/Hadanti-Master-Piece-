@@ -4,7 +4,17 @@
 
 @section('content')
 <div class="card">
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="reviews.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-hidden="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-hidden="0" data-i18n="reviews.visible"></button>
+            <button type="button" class="tab" data-hidden="1" data-i18n="reviews.hidden"></button>
+        </div>
+    </div>
+
     <div class="toolbar">
+        <label for="starsFilter" data-i18n="reviews.col.stars"></label>
         <select id="starsFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="5">★ 5</option>
@@ -12,12 +22,6 @@
             <option value="3">★ 3</option>
             <option value="2">★ 2</option>
             <option value="1">★ 1</option>
-        </select>
-
-        <select id="hiddenFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="0" data-i18n="reviews.visible"></option>
-            <option value="1" data-i18n="reviews.hidden"></option>
         </select>
     </div>
 
@@ -28,8 +32,7 @@
             <thead>
                 <tr>
                     <th data-i18n="reviews.col.id"></th>
-                    <th data-i18n="reviews.col.parent"></th>
-                    <th data-i18n="reviews.col.nursery"></th>
+                    <th data-i18n="reviews.col.parentNursery"></th>
                     <th data-i18n="reviews.col.stars"></th>
                     <th data-i18n="reviews.col.comment"></th>
                     <th data-i18n="reviews.col.status"></th>
@@ -51,13 +54,19 @@
 </div>
 
 <div class="modal" id="modal" hidden>
-    <div class="modal__box">
+    <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="reviews.details"></h2>
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
         <dl class="details" id="details"></dl>
+
+        <div class="details__section details__section--block" data-i18n="reviews.comment"></div>
+        <p class="ticket-text" id="comment"></p>
+
+        <div class="details__section details__section--block" data-i18n="reviews.reply"></div>
+        <p class="ticket-text" id="reply"></p>
 
         <div class="alert" id="modalError" hidden></div>
 
@@ -72,24 +81,57 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
+const tabs = document.querySelectorAll('#tabs .tab');
 const starsFilter = document.getElementById('starsFilter');
-const hiddenFilter = document.getElementById('hiddenFilter');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
 const details = document.getElementById('details');
+const comment = document.getElementById('comment');
+const reply = document.getElementById('reply');
 const toggleBtn = document.getElementById('toggleBtn');
 const modalError = document.getElementById('modalError');
 
 let rows = [];
+let currentHidden = '';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
+let pageErrorKey = null;
 
-function starsText(count) {
-    return '★'.repeat(count) + '☆'.repeat(5 - count);
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
+}
+
+function stacked(main, sub) {
+    const box = el('div');
+    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
+    return box;
+}
+
+function starsNode(count) {
+    const box = el('span', 'stars');
+    box.setAttribute('aria-label', count + ' / 5');
+    box.append(
+        el('span', 'stars__on', '★'.repeat(count)),
+        el('span', 'stars__off', '★'.repeat(5 - count))
+    );
+    return box;
 }
 
 function formatDate(value) {
@@ -97,15 +139,22 @@ function formatDate(value) {
 }
 
 function visibilityBadge(review) {
-    const span = document.createElement('span');
-    span.className = 'badge ' + (review.is_hidden ? 'badge--rejected' : 'badge--active');
-    span.textContent = t(review.is_hidden ? 'reviews.hidden' : 'reviews.visible');
-    return span;
+    return el(
+        'span',
+        'badge ' + (review.is_hidden ? 'badge--rejected' : 'badge--active'),
+        t(review.is_hidden ? 'reviews.hidden' : 'reviews.visible')
+    );
 }
 
-function shorten(text) {
-    if (!text) return '-';
-    return text.length > 60 ? text.slice(0, 60) + '…' : text;
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function hidePageError() {
+    pageErrorKey = null;
+    pageError.hidden = true;
 }
 
 function renderRows() {
@@ -113,37 +162,20 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((r) => {
-        const tr = document.createElement('tr');
+        const button = el('button', 'btn btn--ghost', t('common.view'));
+        button.type = 'button';
+        button.addEventListener('click', () => openModal(r));
 
-        [
-            r.id,
-            r.parent?.name ?? '-',
-            r.nursery?.name ?? '-',
-            starsText(r.stars),
-            shorten(r.comment),
-        ].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(visibilityBadge(r));
-        tr.appendChild(tdStatus);
-
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(r.created_at);
-        tr.appendChild(tdDate);
-
-        const viewBtn = document.createElement('button');
-        viewBtn.type = 'button';
-        viewBtn.className = 'btn btn--ghost';
-        viewBtn.textContent = t('common.view');
-        viewBtn.addEventListener('click', () => openModal(r));
-        const tdActions = document.createElement('td');
-        tdActions.appendChild(viewBtn);
-        tr.appendChild(tdActions);
-
+        const tr = el('tr', r.is_hidden ? 'row-muted' : '');
+        tr.append(
+            cell(r.id),
+            cell(stacked(r.parent?.name ?? '-', r.nursery?.name ?? '-')),
+            cell(starsNode(r.stars)),
+            cell(el('div', 'cell-clip', r.comment || '-')),
+            cell(visibilityBadge(r)),
+            cell(formatDate(r.created_at)),
+            cell(button)
+        );
         tbody.appendChild(tr);
     });
 }
@@ -155,13 +187,13 @@ function renderPager() {
 }
 
 async function load(page = 1) {
-    pageError.hidden = true;
+    hidePageError();
 
     const query = new URLSearchParams({
         page
     });
     if (starsFilter.value) query.set('stars', starsFilter.value);
-    if (hiddenFilter.value) query.set('hidden', hiddenFilter.value);
+    if (currentHidden) query.set('hidden', currentHidden);
 
     const {
         ok,
@@ -169,8 +201,7 @@ async function load(page = 1) {
     } = await apiFetch('/admin/reviews?' + query);
 
     if (!ok) {
-        pageError.textContent = t('common.error');
-        pageError.hidden = false;
+        showPageError('common.error');
         return;
     }
 
@@ -182,15 +213,13 @@ async function load(page = 1) {
 }
 
 function addDetail(labelKey, value) {
-    const dt = document.createElement('dt');
-    dt.textContent = t(labelKey);
-    const dd = document.createElement('dd');
+    const dd = el('dd');
     if (value instanceof Node) {
         dd.appendChild(value);
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(dt, dd);
+    details.append(el('dt', '', t(labelKey)), dd);
 }
 
 function renderDetails() {
@@ -200,14 +229,15 @@ function renderDetails() {
     addDetail('reviews.col.id', r.id);
     addDetail('reviews.col.parent', r.parent?.name);
     addDetail('reviews.col.nursery', r.nursery?.name);
-    addDetail('reviews.col.stars', starsText(r.stars));
-    addDetail('reviews.comment', r.comment);
-    addDetail('reviews.reply', r.reply);
+    addDetail('reviews.col.stars', starsNode(r.stars));
     addDetail('reviews.col.status', visibilityBadge(r));
     addDetail('reviews.col.date', formatDate(r.created_at));
 
+    comment.textContent = r.comment || t('reviews.noComment');
+    reply.textContent = r.reply || t('reviews.noReply');
+
     toggleBtn.textContent = t(r.is_hidden ? 'reviews.show' : 'reviews.hide');
-    toggleBtn.className = 'btn ' + (r.is_hidden ? '' : 'btn--danger');
+    toggleBtn.className = 'btn' + (r.is_hidden ? '' : ' btn--danger');
 }
 
 function openModal(review) {
@@ -251,8 +281,15 @@ async function toggleVisibility() {
     load(currentPage);
 }
 
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentHidden = tab.dataset.hidden;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 starsFilter.addEventListener('change', () => load(1));
-hiddenFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 toggleBtn.addEventListener('click', toggleVisibility);
@@ -264,6 +301,7 @@ modal.addEventListener('click', (e) => {
 document.addEventListener('langchange', () => {
     renderRows();
     if (selected) renderDetails();
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (!modalError.hidden) modalError.textContent = t('common.error');
 });
 
