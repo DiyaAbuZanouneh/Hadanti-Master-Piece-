@@ -4,6 +4,21 @@
 
 @section('content')
 <div class="card">
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="commissions.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
+            <button type="button" class="tab" data-status="accepted" data-i18n="status.accepted"></button>
+            <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
+            <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
+            <button type="button" class="tab" data-status="cancelled" data-i18n="status.cancelled"></button>
+            <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
+        </div>
+    </div>
+
+    <p class="info-note" data-i18n="commissions.note"></p>
+
     <div class="alert" id="pageError" hidden></div>
 
     <div class="table-wrap">
@@ -11,8 +26,7 @@
             <thead>
                 <tr>
                     <th data-i18n="bookings.col.id"></th>
-                    <th data-i18n="bookings.col.parent"></th>
-                    <th data-i18n="bookings.col.nursery"></th>
+                    <th data-i18n="payments.col.parentNursery"></th>
                     <th data-i18n="bookings.col.price"></th>
                     <th data-i18n="bookings.col.status"></th>
                     <th data-i18n="bookings.commissionRate"></th>
@@ -38,15 +52,44 @@
 <script>
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
+const tabs = document.querySelectorAll('#tabs .tab');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 
 let rows = [];
+let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
 let pageErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function cell(content) {
+    const td = el('td');
+    if (content instanceof Node) {
+        td.appendChild(content);
+    } else {
+        td.textContent = content;
+    }
+    return td;
+}
+
+function stacked(main, sub) {
+    const box = el('div');
+    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
+    return box;
+}
+
+function commissionOf(price, rate) {
+    return (Number(price) * Number(rate) / 100).toFixed(3);
+}
 
 function showError(key) {
     pageErrorKey = key;
@@ -59,49 +102,44 @@ function hideError() {
     pageError.hidden = true;
 }
 
-function cell(content) {
-    const td = document.createElement('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
-}
-
 function renderRows() {
     tbody.replaceChildren();
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((b) => {
-        const badge = document.createElement('span');
-        badge.className = 'badge badge--' + b.status;
-        badge.textContent = t('status.' + b.status);
-
-        const input = document.createElement('input');
+        const input = el('input', 'input rate-field__input');
         input.type = 'number';
-        input.className = 'input input--auto';
         input.min = '0';
         input.max = '100';
         input.step = '0.01';
         input.value = b.commission_rate;
 
-        const saveBtn = document.createElement('button');
+        const rateField = el('div', 'rate-field');
+        rateField.dir = 'ltr';
+        rateField.append(input, el('span', 'rate-field__unit', '%'));
+
+        const amount = el('strong', '', commissionOf(b.price, b.commission_rate));
+
+        const saveBtn = el('button', 'btn', t('common.save'));
         saveBtn.type = 'button';
-        saveBtn.className = 'btn';
-        saveBtn.textContent = t('common.save');
+        saveBtn.disabled = true;
         saveBtn.addEventListener('click', () => save(b, input, saveBtn));
 
-        const amount = (Number(b.price) * Number(b.commission_rate) / 100).toFixed(3);
+        input.addEventListener('input', () => {
+            const rate = Number(input.value);
+            const valid = input.value !== '' && rate >= 0 && rate <= 100;
 
-        const tr = document.createElement('tr');
+            amount.textContent = valid ? commissionOf(b.price, rate) : '-';
+            saveBtn.disabled = input.value !== '' && rate === Number(b.commission_rate);
+        });
+
+        const tr = el('tr');
         tr.append(
             cell(b.id),
-            cell(b.parent?.name ?? '-'),
-            cell(b.nursery?.name ?? '-'),
+            cell(stacked(b.parent?.name ?? '-', b.nursery?.name ?? '-')),
             cell(b.price),
-            cell(badge),
-            cell(input),
+            cell(el('span', 'badge badge--' + b.status, t('status.' + b.status))),
+            cell(rateField),
             cell(amount),
             cell(saveBtn)
         );
@@ -118,12 +156,15 @@ function renderPager() {
 async function load(page = 1) {
     hideError();
 
+    const query = new URLSearchParams({
+        page
+    });
+    if (currentStatus) query.set('status', currentStatus);
+
     const {
         ok,
         data
-    } = await apiFetch('/admin/bookings?' + new URLSearchParams({
-        page
-    }));
+    } = await apiFetch('/admin/bookings?' + query);
 
     if (!ok) {
         showError('common.error');
@@ -161,9 +202,8 @@ async function save(booking, input, button) {
         }),
     });
 
-    button.disabled = false;
-
     if (!ok) {
+        button.disabled = false;
         showError(status === 422 ? 'commissions.invalid' : 'common.error');
         return;
     }
@@ -171,6 +211,14 @@ async function save(booking, input, button) {
     booking.commission_rate = data.booking.commission_rate;
     renderRows();
 }
+
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
 
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
