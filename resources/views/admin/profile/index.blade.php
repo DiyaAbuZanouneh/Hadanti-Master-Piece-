@@ -32,6 +32,11 @@
                 <input type="email" id="emailInput" class="input" maxlength="190" required>
             </div>
 
+            <div class="form-group" id="currentGroup" hidden>
+                <label for="currentPassword" data-i18n="profile.currentPassword"></label>
+                <input type="password" id="currentPassword" class="input" autocomplete="current-password">
+            </div>
+
             <div class="form-group">
                 <label for="phoneInput" data-i18n="profile.phone"></label>
                 <input type="text" id="phoneInput" class="input" maxlength="20">
@@ -61,6 +66,8 @@ const nameInput = document.getElementById('nameInput');
 const emailInput = document.getElementById('emailInput');
 const phoneInput = document.getElementById('phoneInput');
 const photoInput = document.getElementById('photoInput');
+const currentGroup = document.getElementById('currentGroup');
+const currentPassword = document.getElementById('currentPassword');
 const saveBtn = document.getElementById('saveBtn');
 const pageError = document.getElementById('pageError');
 const preview = document.getElementById('preview');
@@ -130,6 +137,20 @@ async function load() {
     renderSummary();
 }
 
+function emailChanged() {
+    return profile !== null && emailInput.value.trim() !== profile.email;
+}
+
+function toggleCurrentPassword() {
+    const changed = emailChanged();
+
+    currentGroup.hidden = !changed;
+    currentPassword.required = changed;
+    if (!changed) currentPassword.value = '';
+}
+
+emailInput.addEventListener('input', toggleCurrentPassword);
+
 photoInput.addEventListener('change', () => {
     hideError();
     clearPreviewUrl();
@@ -155,6 +176,11 @@ form.addEventListener('submit', async (e) => {
     body.append('name', nameInput.value.trim());
     body.append('email', emailInput.value.trim());
     body.append('phone', phoneInput.value.trim());
+
+    if (emailChanged()) {
+        body.append('current_password', currentPassword.value);
+    }
+
     if (photoInput.files[0]) body.append('photo', photoInput.files[0]);
 
     const {
@@ -169,13 +195,17 @@ form.addEventListener('submit', async (e) => {
     saveBtn.disabled = false;
 
     if (!ok) {
-        showError(status === 422 ? 'profile.invalid' : 'common.error');
+        if (status === 429) showError('login.error.tooMany');
+        else if (status === 422 && data.errors?.current_password) showError('profile.wrongPassword');
+        else if (status === 422) showError(data.errors?.phone ? 'users.phoneInvalid' : 'profile.invalid');
+        else showError('common.error');
         return;
     }
 
     photoInput.value = '';
     clearPreviewUrl();
     profile = data.user;
+    toggleCurrentPassword();
     renderSummary();
     showAdmin(data.user);
     flash('profile.saved');

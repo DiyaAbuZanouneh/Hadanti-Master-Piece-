@@ -114,6 +114,9 @@ function renderRows() {
         input.step = '0.01';
         input.value = b.commission_rate;
 
+        const locked = !['pending', 'accepted'].includes(b.status);
+        input.disabled = locked;
+
         const rateField = el('div', 'rate-field');
         rateField.dir = 'ltr';
         rateField.append(input, el('span', 'rate-field__unit', '%'));
@@ -141,7 +144,7 @@ function renderRows() {
             cell(el('span', 'badge badge--' + b.status, t('status.' + b.status))),
             cell(rateField),
             cell(amount),
-            cell(saveBtn)
+            cell(locked ? el('small', 'cell-sub', t('commissions.locked')) : saveBtn)
         );
         tbody.appendChild(tr);
     });
@@ -204,7 +207,13 @@ async function save(booking, input, button) {
 
     if (!ok) {
         button.disabled = false;
-        showError(status === 422 ? 'commissions.invalid' : 'common.error');
+
+        if (status === 409) {
+            showError('commissions.statusLocked');
+        } else {
+            showError(status === 422 ? 'commissions.invalid' : 'common.error');
+        }
+
         return;
     }
 

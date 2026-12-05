@@ -18,7 +18,7 @@ class CancellationPolicyController extends Controller
     {
         $data = $request->validate([
             'full_refund_days'       => ['required', 'integer', 'between:0,365'],
-            'partial_refund_percent' => ['required', 'numeric', 'between:0,100'],
+            'partial_refund_percent' => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
             'description'            => ['nullable', 'string', 'max:2000'],
         ]);
 

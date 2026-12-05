@@ -307,7 +307,8 @@ form.addEventListener('submit', async (e) => {
 
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(
         editingId ? '/admin/age-groups/' + editingId : '/admin/age-groups', {
             method: editingId ? 'PUT' : 'POST',
@@ -318,7 +319,9 @@ form.addEventListener('submit', async (e) => {
     saveBtn.disabled = false;
 
     if (!ok) {
-        showModalError(status === 422 ? 'ageGroups.invalid' : 'common.error');
+        if (status === 422) showModalError(data.errors?.name ? 'ageGroups.nameInvalid' :
+            'ageGroups.invalid');
+        else showModalError('common.error');
         return;
     }
 

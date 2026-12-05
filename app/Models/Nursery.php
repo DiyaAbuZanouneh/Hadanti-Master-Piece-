@@ -30,6 +30,11 @@ class Nursery extends Model
         ];
     }
 
+    public function hasExpiredLicense(): bool
+    {
+        return (bool) $this->license_expiry?->lt(today());
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');

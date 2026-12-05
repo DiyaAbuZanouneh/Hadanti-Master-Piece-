@@ -78,6 +78,10 @@
                 <label for="editEmail" data-i18n="users.col.email"></label>
                 <input type="email" id="editEmail" class="input" maxlength="190" required>
             </div>
+            <div class="form-group" id="editPasswordGroup" hidden>
+                <label for="editPassword" data-i18n="users.yourPassword"></label>
+                <input type="password" id="editPassword" class="input" autocomplete="current-password">
+            </div>
             <div class="form-group">
                 <label for="editPhone" data-i18n="users.col.phone"></label>
                 <input type="tel" id="editPhone" class="input" maxlength="20">
@@ -114,6 +118,10 @@
             <div class="form-group">
                 <label for="newPhone" data-i18n="users.col.phone"></label>
                 <input type="tel" id="newPhone" class="input" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword" data-i18n="users.yourPassword"></label>
+                <input type="password" id="adminPassword" class="input" required autocomplete="current-password">
             </div>
 
             <div class="modal__actions">
@@ -325,6 +333,10 @@ const newName = document.getElementById('newName');
 const newEmail = document.getElementById('newEmail');
 const newPhone = document.getElementById('newPhone');
 const createAdminBtn = document.getElementById('createAdminBtn');
+const editPasswordGroup = document.getElementById('editPasswordGroup');
+const editPassword = document.getElementById('editPassword');
+const adminPassword = document.getElementById('adminPassword');
+
 
 function badge(status) {
     return el('span', 'badge badge--' + status, t('status.' + status));
@@ -490,6 +502,20 @@ function hideModalError() {
     modalError.hidden = true;
 }
 
+function needsPassword() {
+    return selected !== null && selected.role === 'admin' && editEmail.value.trim() !== selected.email;
+}
+
+function toggleEditPassword() {
+    const needed = needsPassword();
+
+    editPasswordGroup.hidden = !needed;
+    editPassword.required = needed;
+    if (!needed) editPassword.value = '';
+}
+
+editEmail.addEventListener('input', toggleEditPassword);
+
 editBtn.addEventListener('click', () => {
     hideModalError();
     editForm.hidden = !editForm.hidden;
@@ -498,6 +524,8 @@ editBtn.addEventListener('click', () => {
         editName.value = selected.name;
         editEmail.value = selected.email;
         editPhone.value = selected.phone ?? '';
+        editPassword.value = '';
+        toggleEditPassword();
         editName.focus();
     }
 });
@@ -518,14 +546,19 @@ editForm.addEventListener('submit', async (e) => {
             name: editName.value.trim(),
             email: editEmail.value.trim(),
             phone: editPhone.value.trim() || null,
+            current_password: needsPassword() ? editPassword.value : undefined,
         }),
     });
 
     saveUserBtn.disabled = false;
 
     if (!ok) {
-        if (status === 422) showModalError(data.errors?.email ? 'users.emailInvalid' : 'users.invalid');
-        else showModalError('common.error');
+        if (status === 429) showModalError('login.error.tooMany');
+        else if (status === 422) {
+            showModalError(data.errors?.current_password ? 'profile.wrongPassword' :
+                data.errors?.email ? 'users.emailInvalid' :
+                data.errors?.phone ? 'users.phoneInvalid' : 'users.invalid');
+        } else showModalError(status === 403 ? 'users.selfEmail' : 'common.error');
         return;
     }
 
@@ -574,14 +607,19 @@ adminForm.addEventListener('submit', async (e) => {
             name: newName.value.trim(),
             email: newEmail.value.trim(),
             phone: newPhone.value.trim() || null,
+            current_password: adminPassword.value,
         }),
     });
 
     createAdminBtn.disabled = false;
 
     if (!ok) {
-        if (status === 422) showAdminError(data.errors?.email ? 'users.emailInvalid' : 'users.invalid');
-        else showAdminError('common.error');
+        if (status === 429) showAdminError('login.error.tooMany');
+        else if (status === 422) {
+            showAdminError(data.errors?.current_password ? 'profile.wrongPassword' :
+                data.errors?.email ? 'users.emailInvalid' :
+                data.errors?.phone ? 'users.phoneInvalid' : 'users.invalid');
+        } else showAdminError('common.error');
         return;
     }
 

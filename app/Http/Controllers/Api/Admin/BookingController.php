@@ -62,8 +62,15 @@ class BookingController extends Controller
 
     public function updateCommission(Request $request, Booking $booking): JsonResponse
     {
+
+        if (! in_array($booking->status, ['pending', 'accepted'], true)) {
+            return response()->json([
+                'message' => 'The commission can only be changed for pending or accepted bookings',
+            ], 409);
+        }
+
         $data = $request->validate([
-            'commission_rate' => ['required', 'numeric', 'between:0,100'],
+            'commission_rate' => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
         ]);
 
         $booking->update(['commission_rate' => $data['commission_rate']]);

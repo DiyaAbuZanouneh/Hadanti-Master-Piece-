@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Mail\NurseryStatusChanged;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class NurseryController extends Controller
 {
@@ -75,6 +76,10 @@ class NurseryController extends Controller
             return response()->json([
                 'message' => 'Only pending nurseries can be reviewed',
             ], 409);
+        }
+
+        if ($nursery->hasExpiredLicense()) {
+            return $this->licenseExpired();
         }
 
         $nursery->update([
@@ -145,6 +150,10 @@ class NurseryController extends Controller
             ], 409);
         }
 
+        if ($nursery->hasExpiredLicense()) {
+            return $this->licenseExpired();
+        }
+
         $nursery->update(['status' => 'approved']);
 
         $this->notifyOwner($nursery, 'activated');
@@ -155,13 +164,18 @@ class NurseryController extends Controller
         ]);
     }
 
-    
+
     public function updateLicense(Request $request, Nursery $nursery): JsonResponse
     {
+
         $data = $request->validate([
-            'license_number' => ['required', 'string', 'max:100'],
-            'license_expiry' => ['required', 'date_format:Y-m-d'],
+            'license_number' => [
+                'required', 'string', 'max:100',
+                Rule::unique('nurseries', 'license_number')->ignore($nursery->id),
+            ],
+            'license_expiry' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
         ]);
+
 
         if (! in_array($nursery->status, ['approved', 'suspended'], true)) {
             return response()->json([
@@ -175,6 +189,14 @@ class NurseryController extends Controller
             'message' => 'License updated',
             'nursery' => $nursery,
         ]);
+    }
+
+    private function licenseExpired(): JsonResponse
+    {
+        return response()->json([
+            'message' => 'The nursery license has expired',
+            'code'    => 'license_expired',
+        ], 409);
     }
 
     private function notifyOwner(Nursery $nursery, string $event): void

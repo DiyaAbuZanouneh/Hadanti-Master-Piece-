@@ -50,7 +50,7 @@ class AdminPasswordController extends Controller
         $data = $request->validate([
             'email'    => ['required', 'email'],
             'code'     => ['required', 'digits:6'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
         $user = $this->findAdmin($data['email']);

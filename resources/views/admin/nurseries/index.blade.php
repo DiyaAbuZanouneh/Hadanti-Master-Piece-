@@ -281,14 +281,16 @@ async function approveRow(nursery, button) {
 
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(`/admin/nurseries/${nursery.id}/approve`, {
         method: 'POST',
     });
 
     if (!ok) {
         button.disabled = false;
-        showPageError(status === 409 ? 'nurseries.alreadyReviewed' : 'common.error');
+        if (data.code === 'license_expired') showPageError('nurseries.licenseExpired');
+        else showPageError(status === 409 ? 'nurseries.alreadyReviewed' : 'common.error');
         return;
     }
 
@@ -545,7 +547,8 @@ async function review(action) {
 
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(`/admin/nurseries/${selected.id}/${action}`, {
         method: 'POST',
         body,
@@ -555,7 +558,8 @@ async function review(action) {
     rejectBtn.disabled = false;
 
     if (!ok) {
-        showModalError(status === 409 ? 'nurseries.alreadyReviewed' : 'common.error');
+        if (data.code === 'license_expired') showModalError('nurseries.licenseExpired');
+        else showModalError(status === 409 ? 'nurseries.alreadyReviewed' : 'common.error');
         return;
     }
 
@@ -574,7 +578,8 @@ async function changeStatus(action) {
 
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(`/admin/nurseries/${selected.id}/${action}`, {
         method: 'POST',
     });
@@ -583,7 +588,8 @@ async function changeStatus(action) {
     activateBtn.disabled = false;
 
     if (!ok) {
-        showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
+        if (data.code === 'license_expired') showModalError('nurseries.licenseExpired');
+        else showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
         return;
     }
 
@@ -625,7 +631,8 @@ licenseForm.addEventListener('submit', async (e) => {
     const id = selected.id;
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(`/admin/nurseries/${id}/license`, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -637,8 +644,12 @@ licenseForm.addEventListener('submit', async (e) => {
     saveLicenseBtn.disabled = false;
 
     if (!ok) {
-        if (status === 422) showModalError('nurseries.licenseInvalid');
-        else showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
+        if (status === 422) {
+            showModalError(data.errors?.license_expiry ? 'nurseries.licensePast' :
+                'nurseries.licenseInvalid');
+        } else {
+            showModalError(status === 409 ? 'nurseries.statusChanged' : 'common.error');
+        }
         return;
     }
 

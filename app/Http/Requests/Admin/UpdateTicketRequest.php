@@ -15,7 +15,7 @@ class UpdateTicketRequest extends FormRequest
     {
         return [
             'status'     => ['required', 'in:open,in_progress,closed'],
-            'admin_note' => ['nullable', 'string', 'max:2000'],
+            'admin_note' => ['present', 'nullable', 'string', 'max:2000'],
         ];
     }
 }

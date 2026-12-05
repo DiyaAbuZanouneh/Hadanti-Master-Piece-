@@ -19,14 +19,20 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+
+        $emailChanged = $request->input('email') !== $user->email;
+
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'current_password' => $emailChanged
+                ? ['required', 'string', 'current_password:sanctum']
+                : ['exclude'],
         ]);
 
-        unset($data['photo']);
+        unset($data['photo'], $data['current_password']);
 
         if ($request->hasFile('photo')) {
             if ($user->photo) {

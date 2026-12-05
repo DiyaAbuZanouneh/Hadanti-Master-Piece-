@@ -1689,7 +1689,7 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     .rate-field { display: inline-flex; align-items: center; gap: 0.4rem; }
 
-    body.admin .rate-field__input { width: 90px; padding-block: 0.35rem; }
+    body.admin .rate-field__input:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .rate-field__unit { color: var(--muted); font-weight: bold; }
 

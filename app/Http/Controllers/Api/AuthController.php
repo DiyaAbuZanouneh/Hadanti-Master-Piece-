@@ -16,7 +16,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:150'],
             'email'    => ['required', 'email', 'max:190', 'unique:users,email'],
-            'phone'    => ['nullable', 'string', 'max:20'],
+            'phone'    => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'role'     => ['required', 'in:parent,owner'],
         ]);

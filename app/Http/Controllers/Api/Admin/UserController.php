@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
-
 class UserController extends Controller
 {
     public function index(Request $request): JsonResponse
@@ -37,11 +36,15 @@ class UserController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'current_password' => ['required', 'string', 'current_password:sanctum'],
         ]);
+
+        unset($data['current_password']);
 
         // Random password: the new admin sets their own from the forgot password page
         $user = User::create($data + [
@@ -80,11 +83,27 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): JsonResponse
     {
+
+        $needsPassword = $user->role === 'admin'
+            && $user->id !== $request->user()->id
+            && $request->input('email') !== $user->email;
+
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'current_password' => $needsPassword
+                ? ['required', 'string', 'current_password:sanctum']
+                : ['exclude'],
         ]);
+
+        unset($data['current_password']);
+
+        if ($user->id === $request->user()->id && $data['email'] !== $user->email) {
+            return response()->json([
+                'message' => 'Change your own email from the profile page',
+            ], 403);
+        }
 
         $user->update($data);
 

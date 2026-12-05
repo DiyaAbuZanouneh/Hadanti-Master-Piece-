@@ -40,8 +40,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/nurseries/{nursery}/activate', [AdminNurseryController::class, 'activate']);
     Route::patch('/nurseries/{nursery}/license', [AdminNurseryController::class, 'updateLicense']);
     Route::get('/users', [AdminUserController::class, 'index']);
-    Route::post('/users', [AdminUserController::class, 'store']);
-    Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+    Route::post('/users', [AdminUserController::class, 'store'])->middleware('throttle:6,1,admin-users');
+    Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware('throttle:6,1,admin-users');
     Route::get('/users/{user}', [AdminUserController::class, 'show']);
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus']);
     Route::get('/tickets', [AdminTicketController::class, 'index']);
@@ -65,7 +65,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/cancellation-requests/{ticket}/reject', [AdminCancellationRequestController::class, 'reject']);
     Route::get('/profits', [AdminProfitController::class, 'index']);
     Route::get('/profile', [AdminProfileController::class, 'show']);
-    Route::post('/profile', [AdminProfileController::class, 'update']);
+    Route::post('/profile', [AdminProfileController::class, 'update'])->middleware('throttle:6,1');
     Route::get('/notifications', [AdminNotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
