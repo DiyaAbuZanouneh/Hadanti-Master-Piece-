@@ -10,19 +10,33 @@ use Illuminate\Http\Request;
 use App\Mail\TicketReplied;
 use Illuminate\Support\Facades\Mail;
 
-
 class TicketController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+
         $request->validate([
             'status' => ['nullable', 'in:open,in_progress,closed'],
             'type'   => ['nullable', 'in:complaint,inquiry,suggestion'],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         $tickets = Ticket::with('user:id,name,email', 'nursery:id,name')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
+            ->when($request->search, function ($q, $search) {
+                $like = "%{$search}%";
+
+                $q->where(function ($q) use ($like) {
+                    $q->where('description', 'like', $like)
+                      ->orWhereHas('user', function ($user) use ($like) {
+                          $user->where(function ($user) use ($like) {
+                              $user->where('name', 'like', $like)
+                                   ->orWhere('email', 'like', $like);
+                          });
+                      });
+                });
+            })
             ->latest()
             ->paginate(10);
 
