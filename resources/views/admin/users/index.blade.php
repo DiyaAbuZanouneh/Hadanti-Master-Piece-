@@ -4,16 +4,19 @@
 
 @section('content')
 <div class="card">
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input input--auto" maxlength="100">
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="users.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-role="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-role="admin" data-i18n="role.admin"></button>
+            <button type="button" class="tab" data-role="owner" data-i18n="role.owner"></button>
+            <button type="button" class="tab" data-role="teacher" data-i18n="role.teacher"></button>
+            <button type="button" class="tab" data-role="parent" data-i18n="role.parent"></button>
+        </div>
+    </div>
 
-        <select id="roleFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="admin" data-i18n="role.admin"></option>
-            <option value="owner" data-i18n="role.owner"></option>
-            <option value="teacher" data-i18n="role.teacher"></option>
-            <option value="parent" data-i18n="role.parent"></option>
-        </select>
+    <form class="toolbar" id="filterForm">
+        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
 
         <select id="statusFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
@@ -32,11 +35,10 @@
             <thead>
                 <tr>
                     <th data-i18n="users.col.name"></th>
-                    <th data-i18n="users.col.email"></th>
                     <th data-i18n="users.col.phone"></th>
                     <th data-i18n="users.col.role"></th>
-                    <th data-i18n="users.col.status"></th>
                     <th data-i18n="users.col.date"></th>
+                    <th data-i18n="users.col.status"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -59,9 +61,9 @@ const STATUSES = ['active', 'inactive', 'suspended'];
 
 const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
+const tabs = document.querySelectorAll('#tabs .tab');
 const filterForm = document.getElementById('filterForm');
 const searchInput = document.getElementById('searchInput');
-const roleFilter = document.getElementById('roleFilter');
 const statusFilter = document.getElementById('statusFilter');
 const pageError = document.getElementById('pageError');
 const prevBtn = document.getElementById('prevBtn');
@@ -69,9 +71,17 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 
 let rows = [];
+let currentRole = '';
 let currentPage = 1;
 let lastPage = 1;
 let pageErrorKey = null;
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
 function showError(key) {
     pageErrorKey = key;
@@ -92,14 +102,33 @@ function applySearchPlaceholder() {
     searchInput.placeholder = t('users.search');
 }
 
+function userCell(user) {
+    const avatar = el('span', 'avatar user-cell__avatar');
+
+    if (user.photo) {
+        avatar.style.backgroundImage = `url("/storage/${encodeURI(user.photo)}")`;
+    } else {
+        avatar.textContent = user.name.trim().charAt(0).toUpperCase();
+    }
+
+    const info = el('div');
+    info.append(el('strong', '', user.name), el('small', 'cell-sub', user.email));
+
+    const box = el('div', 'user-cell');
+    box.append(avatar, info);
+
+    const td = el('td');
+    td.appendChild(box);
+
+    return td;
+}
+
 function statusSelect(user) {
-    const select = document.createElement('select');
-    select.className = 'input input--auto';
+    const select = el('select', 'input input--auto status-select status-select--' + user.status);
 
     STATUSES.forEach((s) => {
-        const option = document.createElement('option');
+        const option = el('option', '', t('status.' + s));
         option.value = s;
-        option.textContent = t('status.' + s);
         select.appendChild(option);
     });
 
@@ -146,22 +175,20 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((u) => {
-        const tr = document.createElement('tr');
+        const tdRole = el('td');
+        tdRole.appendChild(el('span', 'badge badge--role-' + u.role, t('role.' + u.role)));
 
-        [u.name, u.email, u.phone ?? '-', t('role.' + u.role)].forEach((text) => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-
-        const tdStatus = document.createElement('td');
+        const tdStatus = el('td');
         tdStatus.appendChild(statusSelect(u));
-        tr.appendChild(tdStatus);
 
-        const tdDate = document.createElement('td');
-        tdDate.textContent = formatDate(u.created_at);
-        tr.appendChild(tdDate);
-
+        const tr = el('tr');
+        tr.append(
+            userCell(u),
+            el('td', '', u.phone ?? '-'),
+            tdRole,
+            el('td', '', formatDate(u.created_at)),
+            tdStatus
+        );
         tbody.appendChild(tr);
     });
 }
@@ -177,7 +204,7 @@ async function load(page = 1) {
         page
     });
     if (searchInput.value.trim()) query.set('search', searchInput.value.trim());
-    if (roleFilter.value) query.set('role', roleFilter.value);
+    if (currentRole) query.set('role', currentRole);
     if (statusFilter.value) query.set('status', statusFilter.value);
 
     const {
@@ -198,11 +225,18 @@ async function load(page = 1) {
     renderPager();
 }
 
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentRole = tab.dataset.role;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load(1);
+    });
+});
+
 filterForm.addEventListener('submit', (e) => {
     e.preventDefault();
     load(1);
 });
-roleFilter.addEventListener('change', () => load(1));
 statusFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));

@@ -1514,3 +1514,33 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     color: var(--muted);
     border-block-start: 1px solid var(--border);
 }
+
+
+/* Users page */
+@media screen {
+    body.admin .toolbar__search { flex: 1; min-width: 200px; width: auto; }
+
+    .user-cell { display: flex; align-items: center; gap: 0.65rem; }
+
+    body.admin .user-cell__avatar {
+        flex-shrink: 0;
+        background-color: var(--hover);
+        font-weight: bold;
+    }
+
+    .badge--role-admin { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+    .badge--role-owner { background: rgba(31, 157, 116, 0.14); color: #1f9d74; }
+    .badge--role-teacher { background: rgba(59, 130, 246, 0.14); color: #3b82f6; }
+    .badge--role-parent { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+
+    body.admin .status-select {
+        padding: 0.3rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: bold;
+    }
+
+    body.admin .status-select--active { border-color: #6ee7b7; color: #059669; }
+    body.admin .status-select--inactive { border-color: var(--border); color: var(--muted); }
+    body.admin .status-select--suspended { border-color: #fca5a5; color: #dc2626; }
+}
