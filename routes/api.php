@@ -40,6 +40,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/nurseries/{nursery}/activate', [AdminNurseryController::class, 'activate']);
     Route::patch('/nurseries/{nursery}/license', [AdminNurseryController::class, 'updateLicense']);
     Route::get('/users', [AdminUserController::class, 'index']);
+    Route::patch('/users/{user}', [AdminUserController::class, 'update']);
     Route::get('/users/{user}', [AdminUserController::class, 'show']);
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus']);
     Route::get('/tickets', [AdminTicketController::class, 'index']);

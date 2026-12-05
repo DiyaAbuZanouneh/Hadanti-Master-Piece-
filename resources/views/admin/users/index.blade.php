@@ -63,6 +63,31 @@
         </div>
 
         <dl class="details" id="details"></dl>
+
+        <div class="modal__actions">
+            <button type="button" id="editBtn" class="btn btn--ghost" data-i18n="users.edit"></button>
+        </div>
+
+        <form id="editForm" hidden>
+            <div class="form-group">
+                <label for="editName" data-i18n="users.col.name"></label>
+                <input type="text" id="editName" class="input" maxlength="150" required>
+            </div>
+            <div class="form-group">
+                <label for="editEmail" data-i18n="users.col.email"></label>
+                <input type="email" id="editEmail" class="input" maxlength="190" required>
+            </div>
+            <div class="form-group">
+                <label for="editPhone" data-i18n="users.col.phone"></label>
+                <input type="tel" id="editPhone" class="input" maxlength="20">
+            </div>
+
+            <div class="modal__actions">
+                <button type="submit" id="saveUserBtn" class="btn" data-i18n="common.save"></button>
+            </div>
+        </form>
+
+        <div class="alert" id="modalError" hidden></div>
         <div id="relatedBox"></div>
     </div>
 </div>
@@ -251,6 +276,14 @@ const modal = document.getElementById('modal');
 const details = document.getElementById('details');
 const relatedBox = document.getElementById('relatedBox');
 let selected = null;
+let modalErrorKey = null;
+const modalError = document.getElementById('modalError');
+const editBtn = document.getElementById('editBtn');
+const editForm = document.getElementById('editForm');
+const editName = document.getElementById('editName');
+const editEmail = document.getElementById('editEmail');
+const editPhone = document.getElementById('editPhone');
+const saveUserBtn = document.getElementById('saveUserBtn');
 
 function badge(status) {
     return el('span', 'badge badge--' + status, t('status.' + status));
@@ -377,6 +410,8 @@ async function openModal(id) {
     }
 
     selected = data;
+    editForm.hidden = true;
+    hideModalError();
     renderDetails();
     modal.hidden = false;
 }
@@ -403,6 +438,62 @@ statusFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 
+function showModalError(key) {
+    modalErrorKey = key;
+    modalError.textContent = t(key);
+    modalError.hidden = false;
+}
+
+function hideModalError() {
+    modalErrorKey = null;
+    modalError.hidden = true;
+}
+
+editBtn.addEventListener('click', () => {
+    hideModalError();
+    editForm.hidden = !editForm.hidden;
+
+    if (!editForm.hidden) {
+        editName.value = selected.name;
+        editEmail.value = selected.email;
+        editPhone.value = selected.phone ?? '';
+        editName.focus();
+    }
+});
+
+editForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideModalError();
+    saveUserBtn.disabled = true;
+
+    const id = selected.id;
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/admin/users/' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({
+            name: editName.value.trim(),
+            email: editEmail.value.trim(),
+            phone: editPhone.value.trim() || null,
+        }),
+    });
+
+    saveUserBtn.disabled = false;
+
+    if (!ok) {
+        if (status === 422) showModalError(data.errors?.email ? 'users.emailInvalid' : 'users.invalid');
+        else showModalError('common.error');
+        return;
+    }
+
+    flash('flash.userUpdated');
+    await openModal(id);
+    load(currentPage);
+});
+
+
 document.getElementById('closeModal').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
@@ -412,6 +503,7 @@ document.addEventListener('langchange', () => {
     applySearchPlaceholder();
     renderRows();
     if (selected) renderDetails();
+    if (modalErrorKey) modalError.textContent = t(modalErrorKey);
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 

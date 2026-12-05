@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
 
 class UserController extends Controller
 {
@@ -32,7 +34,7 @@ class UserController extends Controller
         return response()->json($users);
     }
 
-    
+
     public function show(User $user): JsonResponse
     {
         $user->load([
@@ -53,6 +55,22 @@ class UserController extends Controller
         ])->loadCount('bookings', 'tickets');
 
         return response()->json($user);
+    }
+
+    public function update(Request $request, User $user): JsonResponse
+    {
+        $data = $request->validate([
+            'name'  => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $user->update($data);
+
+        return response()->json([
+            'message' => 'User updated',
+            'user'    => $user,
+        ]);
     }
 
     public function updateStatus(Request $request, User $user): JsonResponse
