@@ -1718,3 +1718,11 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .tier--none { border-inline-start-color: #dc2626; }
     .tier--none .tier__value { color: #dc2626; }
 }
+
+/* Cancellation requests page */
+@media screen {
+    .money-item--refund { border-color: #fca5a5; }
+    .money-item--refund strong { color: #dc2626; }
+
+    #actionArea .details__section { margin-block: 1rem 0.75rem; }
+}
