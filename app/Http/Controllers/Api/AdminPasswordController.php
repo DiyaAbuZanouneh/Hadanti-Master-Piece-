@@ -36,7 +36,7 @@ class AdminPasswordController extends Controller
             );
             Cache::forget($this->attemptsKey($user));
 
-            Mail::to($user->email)->send(new AdminPasswordOtp($code, self::EXPIRES_MINUTES));
+            rescue(fn () => Mail::to($user->email)->send(new AdminPasswordOtp($code, self::EXPIRES_MINUTES)));
         }
 
         // Same answer either way, so admin emails cannot be discovered
