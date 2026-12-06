@@ -17,6 +17,7 @@ trait SeedsDemoData
             'password_hash' => 'password',
             'role'          => $role,
             'status'        => $status,
+            'email_verified_at' => now(),
         ]);
         $this->backdate($user, $at);
 

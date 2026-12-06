@@ -17,12 +17,16 @@ use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Api\Admin\CommissionSettingController as AdminCommissionSettingController;
-use App\Http\Controllers\Api\AdminPasswordController;
+use App\Http\Controllers\Api\AdminPasswordController; 
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\Admin\AdminLogController;
 use App\Http\Middleware\LogAdminAction;
 
 
-Route::post('/register', [AuthController::class,'register']);
+
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
+Route::post('/email/verification/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:otp-reset');
 Route::post('/login', [AuthController::class,'login'])->middleware('throttle:login');
 Route::post('/admin/password/otp', [AdminPasswordController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('/admin/password/reset', [AdminPasswordController::class, 'reset'])->middleware('throttle:otp-reset');

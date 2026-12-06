@@ -20,6 +20,7 @@ class AdminSeeder extends Seeder
                 'password_hash'=> 'admin123',
                 'role' => 'admin',
                 'status'=> 'active',
+                'email_verified_at' => now(),
             ]
         );
     }

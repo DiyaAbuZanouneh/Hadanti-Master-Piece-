@@ -1,5 +1,5 @@
 const API = '/api';
-const TOKEN_KEY = 'admin_token';
+const TOKEN_KEY = 'auth_token';
 
 function getToken() {
     return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);

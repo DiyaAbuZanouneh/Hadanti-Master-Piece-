@@ -17,7 +17,7 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $fillable = [
-    'name', 'email', 'phone', 'password_hash', 'role', 'status',
+    'name', 'email', 'email_verified_at', 'phone', 'password_hash', 'role', 'status',
     'must_change_password', 'work_region', 'work_address',
     'work_lat', 'work_lng', 'photo',
     ];
@@ -31,6 +31,7 @@ class User extends Authenticatable
     {
         return [
             'password_hash'        => 'hashed',
+            'email_verified_at'    => 'datetime',
             'must_change_password' => 'boolean',
             'work_lat'             => 'decimal:7',
             'work_lng'             => 'decimal:7',
@@ -46,6 +47,14 @@ class User extends Authenticatable
     {
         return $this->hasOne(Teacher::class);
     }
+
+    public function issueToken(bool $remember = false): string
+    {
+        $expiresAt = $remember ? now()->addDays(30) : now()->addHours(8);
+
+        return $this->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
+    }
+
 
     public function getAuthPassword()
     {

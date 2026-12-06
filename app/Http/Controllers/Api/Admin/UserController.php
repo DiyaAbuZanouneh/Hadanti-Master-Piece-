@@ -48,10 +48,12 @@ class UserController extends Controller
 
         // Random password: the new admin sets their own from the forgot password page
         $user = User::create($data + [
-            'password_hash' => Str::random(40),
-            'role'          => 'admin',
-            'status'        => 'active',
+            'password_hash'     => Str::random(40),
+            'role'              => 'admin',
+            'status'            => 'active',
+            'email_verified_at' => now(),
         ]);
+
 
         return response()->json([
             'message' => 'Admin created',

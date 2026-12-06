@@ -17,7 +17,7 @@ class AuthController extends Controller
             'name'     => ['required', 'string', 'max:150'],
             'email'    => ['required', 'email', 'max:190', 'unique:users,email'],
             'phone'    => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'role'     => ['required', 'in:parent,owner'],
         ]);
 
@@ -29,12 +29,10 @@ class AuthController extends Controller
             'role'          => $data['role'],
         ]);
 
-        $token = $this->issueToken($user);
-
+        // No token yet: the email must be verified first
         return response()->json([
-            'message' => 'Account created successfully',
-            'user'    => $user,
-            'token'   => $token,
+            'message' => 'Account created, verify your email',
+            'email'   => $user->email,
         ], 201);
     }
 
@@ -60,12 +58,17 @@ class AuthController extends Controller
             ], 403);
         }
 
-        $token = $this->issueToken($user, $request->boolean('remember'));
+        if (! $user->email_verified_at) {
+            return response()->json([
+                'message' => 'Email not verified',
+                'code'    => 'email_unverified',
+            ], 403);
+        }
 
         return response()->json([
             'message' => 'Logged in successfully',
             'user'    => $user,
-            'token'   => $token,
+            'token'   => $user->issueToken($request->boolean('remember')),
         ]);
     }
 
@@ -81,12 +84,5 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Logged out successfully',
         ]);
-    }
-
-    private function issueToken(User $user, bool $remember = false): string
-    {
-        $expiresAt = $remember ? now()->addDays(30) : now()->addHours(8);
-
-        return $user->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
     }
 }

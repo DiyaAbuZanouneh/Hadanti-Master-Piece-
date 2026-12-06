@@ -52,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('otp-reset', fn (Request $request) => Limit::perMinute(10)->by('otp-reset:' . $request->ip()));
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by('register:' . $request->ip()));
 
         foreach ([Nursery::class, User::class, Ticket::class, Booking::class, Payment::class, Review::class] as $model) {
             $model::observe(AdminNotificationObserver::class);
