@@ -130,17 +130,6 @@ let selected = null;
 let modalErrorKey = null;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-function statusBadge(status) {
-    return el('span', 'badge badge--' + status, t('status.' + status));
-}
-
 function typeBadge(type) {
     if (!type) return el('span', '', '-');
 
@@ -153,9 +142,6 @@ function categoryLabel(category) {
     return category ?? '-';
 }
 
-function formatDate(value) {
-    return value ? new Date(value).toLocaleDateString(getLang()) : '-';
-}
 
 function showPageError(key) {
     pageErrorKey = key;
@@ -168,15 +154,6 @@ function hidePageError() {
     pageError.hidden = true;
 }
 
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
-}
 
 function renderRows() {
     tbody.replaceChildren();

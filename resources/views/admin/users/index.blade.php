@@ -155,13 +155,6 @@ let currentPage = 1;
 let lastPage = 1;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function showError(key) {
     pageErrorKey = key;
     pageError.textContent = t(key);
@@ -171,10 +164,6 @@ function showError(key) {
 function hideError() {
     pageErrorKey = null;
     pageError.hidden = true;
-}
-
-function formatDate(value) {
-    return value ? new Date(value).toLocaleDateString(getLang()) : '-';
 }
 
 function applySearchPlaceholder() {
@@ -338,20 +327,6 @@ const editPassword = document.getElementById('editPassword');
 const adminPassword = document.getElementById('adminPassword');
 
 
-function badge(status) {
-    return el('span', 'badge badge--' + status, t('status.' + status));
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content ?? '-';
-    }
-    return td;
-}
-
 function addSection(labelKey) {
     details.appendChild(el('div', 'details__section', t(labelKey)));
 }
@@ -405,7 +380,7 @@ function renderDetails() {
     addDetail('users.col.email', u.email);
     addDetail('users.col.phone', u.phone);
     addDetail('users.col.role', t('role.' + u.role));
-    addDetail('users.col.status', badge(u.status));
+    addDetail('users.col.status', statusBadge(u.status));
     addDetail('users.col.date', formatDate(u.created_at));
     if (u.work_region) addDetail('users.workRegion', u.work_region);
     if (u.work_address) addDetail('users.workAddress', u.work_address);
@@ -414,7 +389,7 @@ function renderDetails() {
         addSection('users.section.nursery');
         addDetail('nurseries.col.name', u.nursery?.name);
         addDetail('nurseries.col.region', u.nursery?.region);
-        addDetail('nurseries.col.status', u.nursery ? badge(u.nursery.status) : null);
+        addDetail('nurseries.col.status', u.nursery ? statusBadge(u.nursery.status) : null);
     }
 
     if (u.role === 'teacher') {
@@ -436,7 +411,7 @@ function renderDetails() {
                 'bookings.col.status'
             ],
             u.bookings,
-            (b) => [b.child?.name, b.nursery?.name, t('bookings.type.' + b.type), b.price, badge(b.status)],
+            (b) => [b.child?.name, b.nursery?.name, t('bookings.type.' + b.type), b.price, statusBadge(b.status)],
             u.bookings_count);
     }
 
@@ -444,7 +419,7 @@ function renderDetails() {
         addTable('users.section.tickets',
             ['tickets.col.id', 'tickets.col.type', 'tickets.col.status', 'tickets.col.date'],
             u.tickets,
-            (item) => [item.id, t('type.' + item.type), badge(item.status), formatDate(item.created_at)],
+            (item) => [item.id, t('type.' + item.type), statusBadge(item.status), formatDate(item.created_at)],
             u.tickets_count);
     }
 }

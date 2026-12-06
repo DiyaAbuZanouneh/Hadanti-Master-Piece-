@@ -48,13 +48,6 @@ let rows = [];
 let currentPage = 1;
 let lastPage = 1;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function showError() {
     pageError.textContent = t('common.error');
     pageError.hidden = false;

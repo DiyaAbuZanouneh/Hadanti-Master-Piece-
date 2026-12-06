@@ -51,12 +51,6 @@ const tiers = document.getElementById('tiers');
 
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
 
 function showError(key) {
     pageErrorKey = key;

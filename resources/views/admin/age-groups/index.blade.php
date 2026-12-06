@@ -122,13 +122,6 @@ let editingId = null;
 let pageErrorKey = null;
 let modalErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function showPageError(key) {
     pageErrorKey = key;
     pageError.textContent = t(key);
@@ -156,16 +149,6 @@ function actionButton(textKey, className, handler) {
     btn.type = 'button';
     btn.addEventListener('click', handler);
     return btn;
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
 }
 
 function nameBox(group) {

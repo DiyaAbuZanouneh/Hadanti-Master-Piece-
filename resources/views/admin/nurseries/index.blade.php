@@ -140,26 +140,11 @@ let selected = null;
 let modalErrorKey = null;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function actionButton(className, labelKey, onClick) {
     const button = el('button', className, t(labelKey));
     button.type = 'button';
     button.addEventListener('click', () => onClick(button));
     return button;
-}
-
-function statusBadge(status) {
-    return el('span', 'badge badge--' + status, t('status.' + status));
-}
-
-function formatDate(value) {
-    return value ? new Date(value).toLocaleDateString(getLang()) : '-';
 }
 
 function showPageError(key) {
@@ -367,16 +352,6 @@ async function openFile(id, type, onError) {
         win.close();
         onError('nurseries.fileError');
     }
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content ?? '-';
-    }
-    return td;
 }
 
 function addTable(titleKey, headKeys, list, toCells) {

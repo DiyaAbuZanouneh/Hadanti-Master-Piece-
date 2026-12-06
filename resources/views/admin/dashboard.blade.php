@@ -135,13 +135,6 @@ const pageError = document.getElementById('pageError');
 const charts = {};
 let stats = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function cssVar(name) {
     return getComputedStyle(document.body).getPropertyValue(name).trim();
 }

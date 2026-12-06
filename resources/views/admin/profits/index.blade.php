@@ -86,13 +86,6 @@ const statFields = {
 
 let report = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function money(value) {
     return Number(value).toFixed(3);
 }

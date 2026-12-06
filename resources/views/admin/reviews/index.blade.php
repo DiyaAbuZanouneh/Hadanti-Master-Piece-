@@ -107,29 +107,6 @@ let lastPage = 1;
 let selected = null;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
-}
-
-function stacked(main, sub) {
-    const box = el('div');
-    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
-    return box;
-}
-
 function starsNode(count) {
     const box = el('span', 'stars');
     box.setAttribute('aria-label', count + ' / 5');
@@ -138,10 +115,6 @@ function starsNode(count) {
         el('span', 'stars__off', '★'.repeat(5 - count))
     );
     return box;
-}
-
-function formatDate(value) {
-    return value ? new Date(value).toLocaleDateString(getLang()) : '-';
 }
 
 function visibilityBadge(review) {

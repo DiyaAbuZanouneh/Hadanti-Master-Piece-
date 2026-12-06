@@ -80,29 +80,6 @@ let currentPage = 1;
 let lastPage = 1;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
-}
-
-function stacked(main, sub) {
-    const box = el('div');
-    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
-    return box;
-}
-
 function commissionOf(price, rate) {
     return (Number(price) * Number(rate) / 100).toFixed(3);
 }

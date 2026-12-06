@@ -114,6 +114,7 @@
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
+    <script src="{{ asset('js/admin/helpers.js') }}"></script>
     <script>
     const body = document.body;
     document.getElementById('menuBtn').addEventListener('click', () => body.classList.toggle('menu-open'));

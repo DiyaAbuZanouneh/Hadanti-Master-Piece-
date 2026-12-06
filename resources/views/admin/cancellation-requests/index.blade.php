@@ -103,37 +103,6 @@ let selected = null;
 let modalErrorKey = null;
 let pageErrorKey = null;
 
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-function cell(content) {
-    const td = el('td');
-    if (content instanceof Node) {
-        td.appendChild(content);
-    } else {
-        td.textContent = content;
-    }
-    return td;
-}
-
-function stacked(main, sub) {
-    const box = el('div');
-    box.append(el('strong', '', main), el('small', 'cell-sub', sub));
-    return box;
-}
-
-function statusBadge(status) {
-    return el('span', 'badge badge--' + status, t('status.' + status));
-}
-
-function formatDate(value) {
-    return value ? new Date(value).toLocaleDateString(getLang()) : '-';
-}
-
 function sumPayments(ticket, type, status) {
     return (ticket.booking?.payments ?? [])
         .filter((p) => p.type === type && p.status === status)
