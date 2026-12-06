@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -35,11 +36,19 @@ class ProfileController extends Controller
         unset($data['photo'], $data['current_password']);
 
         if ($request->hasFile('photo')) {
-            if ($user->photo) {
-                Storage::disk('public')->delete($user->photo);
+            try {
+                $upload = Cloudinary::uploadApi()->upload(
+                    $request->file('photo')->getRealPath(),
+                    ['folder' => 'hadanti/admins']
+                );
+            } catch (\Throwable $e) {
+                report($e);
+
+                return response()->json(['message' => 'Photo upload failed, try again'], 502);
             }
 
-            $data['photo'] = $request->file('photo')->store('admins', 'public');
+            $this->deletePhoto($user->photo);
+            $data['photo'] = $upload['secure_url'];
         }
 
         $user->update($data);
@@ -48,5 +57,26 @@ class ProfileController extends Controller
             'message' => 'Profile updated',
             'user'    => $user,
         ]);
+    }
+
+        private function deletePhoto(?string $photo): void
+    {
+        if (! $photo) {
+            return;
+        }
+
+        if (! str_starts_with($photo, 'http')) {
+            Storage::disk('public')->delete($photo);
+
+            return;
+        }
+
+        if (preg_match('#/upload/(?:v\d+/)?(.+)\.[a-z0-9]+$#i', $photo, $m)) {
+            try {
+                Cloudinary::uploadApi()->destroy($m[1]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
     }
 }

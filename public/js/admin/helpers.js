@@ -29,3 +29,8 @@ function formatDate(value) {
 function statusBadge(status) {
     return el('span', 'badge badge--' + status, t('status.' + status));
 }
+
+function photoUrl(photo) {
+    if (!photo) return null;
+    return /^https?:\/\//.test(photo) ? photo : '/storage/' + encodeURI(photo);
+}

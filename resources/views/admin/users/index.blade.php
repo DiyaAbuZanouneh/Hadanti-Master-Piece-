@@ -174,7 +174,7 @@ function userCell(user) {
     const avatar = el('span', 'avatar user-cell__avatar');
 
     if (user.photo) {
-        avatar.style.backgroundImage = `url("/storage/${encodeURI(user.photo)}")`;
+        avatar.style.backgroundImage = `url("${photoUrl(user.photo)}")`;
     } else {
         avatar.textContent = user.name.trim().charAt(0).toUpperCase();
     }

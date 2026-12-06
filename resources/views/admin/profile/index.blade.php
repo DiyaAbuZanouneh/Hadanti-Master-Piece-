@@ -96,7 +96,7 @@ function setPreview(url) {
 }
 
 function savedPhotoUrl() {
-    return profile?.photo ? `/storage/${encodeURI(profile.photo)}` : null;
+    return photoUrl(profile?.photo);
 }
 
 function clearPreviewUrl() {

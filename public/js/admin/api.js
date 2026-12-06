@@ -68,7 +68,7 @@ function showAdmin(user) {
     if (user.photo) {
         const avatar = document.getElementById('adminAvatar');
         avatar.textContent = '';
-        avatar.style.backgroundImage = `url("/storage/${user.photo}")`;
+        avatar.style.backgroundImage = `url("${photoUrl(user.photo)}")`;
     }
 }
 
