@@ -1,0 +1,300 @@
+@extends('owner.layouts.app')
+
+@section('title_key', 'owner.nav.bookings')
+
+@section('content')
+<div class="alert" id="pageError" hidden></div>
+
+<div class="card" id="noNursery" hidden>
+    <p class="muted" data-i18n="owner.bookings.noNursery"></p>
+    <a href="/owner" class="btn" data-i18n="owner.nav.nursery"></a>
+</div>
+
+<div class="card" id="listCard" hidden>
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="owner.bookings.listTitle"></h2>
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
+            <button type="button" class="tab" data-status="accepted" data-i18n="status.accepted"></button>
+            <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
+            <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th data-i18n="owner.bookings.child"></th>
+                    <th data-i18n="owner.bookings.parent"></th>
+                    <th data-i18n="owner.bookings.period"></th>
+                    <th data-i18n="owner.bookings.price"></th>
+                    <th data-i18n="owner.bookings.classroom"></th>
+                    <th data-i18n="ageGroups.col.status"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <p class="muted" id="emptyMsg" data-i18n="owner.bookings.empty" hidden></p>
+
+    <div class="pagination">
+        <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+    <form class="modal__box" id="form">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2>
+            <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p class="muted" id="modalInfo"></p>
+
+        <div class="form-group" id="classroomGroup">
+            <label for="classroomInput" data-i18n="owner.bookings.classroom"></label>
+            <select id="classroomInput" class="input"></select>
+        </div>
+
+        <div class="form-group" id="reasonGroup">
+            <label for="reasonInput" data-i18n="owner.bookings.reason"></label>
+            <textarea id="reasonInput" class="input" rows="3" maxlength="1000"></textarea>
+        </div>
+
+        <div class="alert" id="modalError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="saveBtn" class="btn"></button>
+        </div>
+    </form>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+const pageError = document.getElementById('pageError');
+const noNursery = document.getElementById('noNursery');
+const listCard = document.getElementById('listCard');
+const tbody = document.getElementById('tbody');
+const emptyMsg = document.getElementById('emptyMsg');
+const tabs = document.querySelectorAll('#tabs .tab');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const pageInfo = document.getElementById('pageInfo');
+const modal = document.getElementById('modal');
+const form = document.getElementById('form');
+const classroomInput = document.getElementById('classroomInput');
+const reasonInput = document.getElementById('reasonInput');
+const saveBtn = document.getElementById('saveBtn');
+const modalError = document.getElementById('modalError');
+
+let rows = [];
+let classrooms = [];
+let currentStatus = '';
+let currentPage = 1;
+let lastPage = 1;
+let selected = null;
+let action = null;
+let pageErrorKey = null;
+let modalErrorKey = null;
+
+function showPageError(key) {
+    pageErrorKey = key;
+    pageError.textContent = t(key);
+    pageError.hidden = false;
+}
+
+function showModalError(key) {
+    modalErrorKey = key;
+    modalError.textContent = t(key);
+    modalError.hidden = false;
+}
+
+function hideModalError() {
+    modalErrorKey = null;
+    modalError.hidden = true;
+}
+
+function ageInMonths(birthDate) {
+    const birth = new Date(birthDate);
+    const now = new Date();
+    const months = (now.getFullYear() - birth.getFullYear()) * 12 + now.getMonth() - birth.getMonth();
+    return now.getDate() < birth.getDate() ? months - 1 : months;
+}
+
+function childAge(child) {
+    return t('owner.bookings.age').replace('{months}', ageInMonths(child.birth_date));
+}
+
+function periodText(b) {
+    const start = formatDate(b.start_date);
+    return b.type === 'daily' ? start : `${start} → ${formatDate(b.end_date)}`;
+}
+
+function actionButton(textKey, className, handler) {
+    const btn = el('button', className, t(textKey));
+    btn.type = 'button';
+    btn.addEventListener('click', handler);
+    return btn;
+}
+
+function renderRows() {
+    tbody.replaceChildren();
+    emptyMsg.hidden = rows.length > 0;
+
+    rows.forEach((b) => {
+        const actions = el('div', 'actions');
+
+        if (b.status === 'pending') {
+            actions.append(
+                actionButton('owner.bookings.accept', 'btn', () => openModal(b, 'accept')),
+                actionButton('owner.bookings.reject', 'btn btn--danger', () => openModal(b, 'reject'))
+            );
+        }
+
+        const tr = el('tr');
+        tr.append(
+            cell(stacked(b.child.name, childAge(b.child))),
+            cell(stacked(b.parent.name, b.parent.phone ?? '-')),
+            cell(stacked(t('bookings.type.' + b.type), periodText(b))),
+            cell(b.price),
+            cell(b.classroom?.name),
+            cell(statusBadge(b.status)),
+            cell(actions)
+        );
+        tbody.appendChild(tr);
+    });
+
+    pageInfo.textContent = currentPage + ' / ' + lastPage;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= lastPage;
+}
+
+async function load(page = 1) {
+    const params = new URLSearchParams({
+        page
+    });
+    if (currentStatus) params.set('status', currentStatus);
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/owner/bookings?' + params);
+
+    if (!ok) {
+        showPageError('common.error');
+        return;
+    }
+
+    noNursery.hidden = data.has_nursery;
+    listCard.hidden = !data.has_nursery;
+    if (!data.has_nursery) return;
+
+    rows = data.bookings.data;
+    currentPage = data.bookings.current_page;
+    lastPage = data.bookings.last_page;
+    classrooms = data.classrooms;
+    renderRows();
+}
+
+function setModalTexts() {
+    const accept = action === 'accept';
+    const info = [selected.child.name, childAge(selected.child), selected.child.notes];
+
+    document.getElementById('modalTitle').textContent =
+        t(accept ? 'owner.bookings.acceptTitle' : 'owner.bookings.rejectTitle');
+    document.getElementById('modalInfo').textContent = info.filter(Boolean).join(' · ');
+    saveBtn.textContent = t(accept ? 'owner.bookings.accept' : 'owner.bookings.reject');
+}
+
+function openModal(booking, type) {
+    selected = booking;
+    action = type;
+
+    const accept = type === 'accept';
+    document.getElementById('classroomGroup').hidden = !accept;
+    document.getElementById('reasonGroup').hidden = accept;
+    classroomInput.required = accept;
+    reasonInput.required = !accept;
+    saveBtn.className = accept ? 'btn' : 'btn btn--danger';
+
+    classroomInput.replaceChildren(
+        ...classrooms.map((c) => new Option(`${c.name} (${c.capacity})`, c.id))
+    );
+    reasonInput.value = '';
+
+    hideModalError();
+    if (accept && !classrooms.length) showModalError('owner.bookings.noClassrooms');
+    setModalTexts();
+    modal.hidden = false;
+}
+
+function closeModal() {
+    modal.hidden = true;
+}
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideModalError();
+    saveBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch(`/owner/bookings/${selected.id}/${action}`, {
+        method: 'POST',
+        body: JSON.stringify(action === 'accept' ?
+            {
+                classroom_id: Number(classroomInput.value)
+            } :
+            {
+                reason: reasonInput.value.trim()
+            }),
+    });
+
+    saveBtn.disabled = false;
+
+    if (!ok) {
+        if (data.code === 'classroom_full') showModalError('owner.error.classroomFull');
+        else if (data.code === 'not_pending') showModalError('owner.error.notPending');
+        else showModalError(status === 422 ? 'owner.error.validation' : 'common.error');
+        return;
+    }
+
+    flash(action === 'accept' ? 'owner.flash.bookingAccepted' : 'owner.flash.bookingRejected');
+    closeModal();
+    load(currentPage);
+});
+
+tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+        currentStatus = tab.dataset.status;
+        tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+        load();
+    });
+});
+
+prevBtn.addEventListener('click', () => load(currentPage - 1));
+nextBtn.addEventListener('click', () => load(currentPage + 1));
+document.getElementById('closeModal').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+});
+
+document.addEventListener('langchange', () => {
+    renderRows();
+    if (!modal.hidden) setModalTexts();
+    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
+    if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+});
+
+load();
+</script>
+@endpush

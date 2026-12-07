@@ -26,7 +26,9 @@
             <a href="/owner/classrooms" class="sidebar__link {{ request()->is('owner/classrooms') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.classrooms">الصفوف</a>
             <a href="/owner/teachers" class="sidebar__link {{ request()->is('owner/teachers') ? 'is-active' : '' }}"
-                data-i18n="owner.nav.teachers">المعلمات</a>
+                data-i18n="owner.nav.teachers">المعلمات</a> <a href="/owner/bookings"
+                class="sidebar__link {{ request()->is('owner/bookings') ? 'is-active' : '' }}"
+                data-i18n="owner.nav.bookings">الحجوزات</a>
         </nav>
     </aside>
 
