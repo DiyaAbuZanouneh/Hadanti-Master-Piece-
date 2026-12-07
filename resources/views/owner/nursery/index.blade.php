@@ -13,6 +13,44 @@
     <dl class="details" id="details"></dl>
 </div>
 
+
+<div class="card card--section" id="scheduleCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.schedule.title"></h2>
+
+    <form id="scheduleForm">
+        <div class="form-group">
+            <label for="periodName" data-i18n="owner.schedule.periodName"></label>
+            <input type="text" id="periodName" class="input" maxlength="50">
+        </div>
+
+        <div class="form-group">
+            <label for="scheduleStart" data-i18n="owner.field.start"></label>
+            <input type="time" id="scheduleStart" class="input" required>
+        </div>
+
+        <div class="form-group">
+            <label for="scheduleEnd" data-i18n="owner.field.end"></label>
+            <input type="time" id="scheduleEnd" class="input" required>
+        </div>
+
+        <div class="form-group">
+            <label for="dailyPrice" data-i18n="owner.schedule.daily"></label>
+            <input type="number" id="dailyPrice" class="input" min="0.001" step="0.001" required>
+        </div>
+
+        <div class="form-group">
+            <label for="monthlyPrice" data-i18n="owner.schedule.monthly"></label>
+            <input type="number" id="monthlyPrice" class="input" min="0.001" step="0.001" required>
+        </div>
+
+        <div class="alert" id="scheduleError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="scheduleBtn" class="btn" data-i18n="common.save"></button>
+        </div>
+    </form>
+</div>
+
 <div class="card" id="formCard" hidden>
     <h2 class="chart__title" id="formTitle"></h2>
     <p class="muted" id="formHint"></p>
@@ -153,6 +191,8 @@ function render() {
     // Files are only required the first time
     licenseFile.required = !nursery;
     crFile.required = !nursery;
+    // A rejected application edits its hours in the resubmit form
+    document.getElementById('scheduleCard').hidden = !nursery || resubmit;
 }
 
 function fillForm() {
@@ -185,6 +225,7 @@ async function loadNursery() {
     nursery = data.nursery;
     fillForm();
     render();
+    fillSchedule();
 }
 
 function errorKeyFor(status, data) {
@@ -269,6 +310,77 @@ form.addEventListener('submit', async (e) => {
 document.addEventListener('langchange', () => {
     render();
     if (errorKey) pageError.textContent = t(errorKey);
+});
+
+
+
+const scheduleForm = document.getElementById('scheduleForm');
+const scheduleError = document.getElementById('scheduleError');
+const scheduleBtn = document.getElementById('scheduleBtn');
+
+let scheduleErrorKey = null;
+
+function showScheduleError(key) {
+    scheduleErrorKey = key;
+    scheduleError.textContent = t(key);
+    scheduleError.hidden = false;
+}
+
+function fillSchedule() {
+    if (!nursery) return;
+
+    document.getElementById('periodName').value = nursery.period_name ?? '';
+    document.getElementById('scheduleStart').value = nursery.start_time.slice(0, 5);
+    document.getElementById('scheduleEnd').value = nursery.end_time.slice(0, 5);
+    document.getElementById('dailyPrice').value = nursery.daily_price ?? '';
+    document.getElementById('monthlyPrice').value = nursery.monthly_price ?? '';
+}
+
+scheduleForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    scheduleErrorKey = null;
+    scheduleError.hidden = true;
+
+    const start = document.getElementById('scheduleStart').value;
+    const end = document.getElementById('scheduleEnd').value;
+
+    if (end <= start) {
+        showScheduleError('owner.error.hours');
+        return;
+    }
+
+    scheduleBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/owner/nursery/schedule', {
+        method: 'PUT',
+        body: JSON.stringify({
+            period_name: document.getElementById('periodName').value.trim() || null,
+            start_time: start,
+            end_time: end,
+            daily_price: document.getElementById('dailyPrice').value,
+            monthly_price: document.getElementById('monthlyPrice').value,
+        }),
+    });
+
+    scheduleBtn.disabled = false;
+
+    if (!ok) {
+        const priceError = data.errors?.daily_price || data.errors?.monthly_price;
+        if (status !== 422) showScheduleError('common.error');
+        else showScheduleError(priceError ? 'owner.error.price' : 'owner.error.validation');
+        return;
+    }
+
+    flash('owner.flash.scheduleSaved');
+    loadNursery();
+});
+
+document.addEventListener('langchange', () => {
+    if (scheduleErrorKey) scheduleError.textContent = t(scheduleErrorKey);
 });
 
 loadNursery();

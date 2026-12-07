@@ -674,6 +674,12 @@ const translations = {
         'owner.teachers.noCv': 'لسا ما انرفعت',
         'owner.teachers.certificates': 'الشهادات',
         'owner.teachers.noCertificates': 'ما في شهادات لسا',
+        'owner.schedule.title': 'ساعات الدوام والأسعار',
+        'owner.schedule.periodName': 'اسم الفترة (اختياري)',
+        'owner.schedule.daily': 'السعر اليومي (دينار)',
+        'owner.schedule.monthly': 'السعر الشهري (دينار)',
+        'owner.flash.scheduleSaved': 'تم حفظ الدوام والأسعار',
+        'owner.error.price': 'السعر لازم أكبر من صفر وبحد أقصى 3 خانات عشرية',
     },
     en: {
         'nav.home': 'Home',
@@ -1350,6 +1356,12 @@ const translations = {
         'owner.teachers.noCv': 'Not uploaded yet',
         'owner.teachers.certificates': 'Certificates',
         'owner.teachers.noCertificates': 'No certificates yet',
+        'owner.schedule.title': 'Working hours and prices',
+        'owner.schedule.periodName': 'Period name (optional)',
+        'owner.schedule.daily': 'Daily price (JOD)',
+        'owner.schedule.monthly': 'Monthly price (JOD)',
+        'owner.flash.scheduleSaved': 'Hours and prices saved',
+        'owner.error.price': 'The price must be greater than zero, with up to 3 decimals',
     },
 };
 

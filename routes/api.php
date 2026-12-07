@@ -92,6 +92,7 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/nursery', [OwnerNurseryController::class, 'show']);
     Route::post('/nursery', [OwnerNurseryController::class, 'store'])->middleware('throttle:6,1,owner-nursery');
     Route::post('/nursery/resubmit', [OwnerNurseryController::class, 'resubmit'])->middleware('throttle:6,1,owner-nursery');
+    Route::put('/nursery/schedule', [OwnerNurseryController::class, 'updateSchedule']);
     Route::get('/classrooms', [OwnerClassroomController::class, 'index']);
     Route::post('/classrooms', [OwnerClassroomController::class, 'store']);
     Route::put('/classrooms/{classroom}', [OwnerClassroomController::class, 'update']);

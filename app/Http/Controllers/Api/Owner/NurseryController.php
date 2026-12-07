@@ -71,6 +71,31 @@ class NurseryController extends Controller
         ]);
     }
 
+
+    public function updateSchedule(Request $request): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        $price = ['required', 'numeric', 'decimal:0,3', 'gt:0', 'max:9999999'];
+
+        $nursery->update($request->validate([
+            'period_name'   => ['nullable', 'string', 'max:50'],
+            'start_time'    => ['required', 'date_format:H:i'],
+            'end_time'      => ['required', 'date_format:H:i', 'after:start_time'],
+            'daily_price'   => $price,
+            'monthly_price' => $price,
+        ]));
+
+        return response()->json([
+            'message' => 'Schedule and prices saved',
+            'nursery' => $this->present($nursery->fresh()),
+        ]);
+    }
+
     private function rules(?Nursery $nursery, bool $filesRequired): array
     {
         $file = ['file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'];
