@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\Owner\NurseryController as OwnerNurseryController;
 use App\Http\Controllers\Api\Owner\ClassroomController as OwnerClassroomController;
 use App\Http\Controllers\Api\Owner\TeacherController as OwnerTeacherController;
 use App\Http\Controllers\Api\Owner\BookingController as OwnerBookingController;
+use App\Http\Controllers\Api\Owner\ReviewController as OwnerReviewController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -106,5 +107,7 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::post('/bookings/{booking}/reject', [OwnerBookingController::class, 'reject']);
     Route::get('/teachers/{teacher}/cv', [OwnerTeacherController::class, 'cv']);
     Route::get('/teachers/{teacher}/certificates/{certificate}/file', [OwnerTeacherController::class, 'certificate']);
+    Route::get('/reviews', [OwnerReviewController::class, 'index']);
+    Route::post('/reviews/{review}/reply', [OwnerReviewController::class, 'reply']);
 
 });

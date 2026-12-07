@@ -29,6 +29,8 @@
                 data-i18n="owner.nav.teachers">المعلمات</a> <a href="/owner/bookings"
                 class="sidebar__link {{ request()->is('owner/bookings') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.bookings">الحجوزات</a>
+            <a href="/owner/reviews" class="sidebar__link {{ request()->is('owner/reviews') ? 'is-active' : '' }}"
+                data-i18n="owner.nav.reviews">المراجعات</a>
         </nav>
     </aside>
 
