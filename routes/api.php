@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\Admin\AdminLogController;
 use App\Http\Middleware\LogAdminAction;
 use App\Http\Controllers\Api\Owner\NurseryController as OwnerNurseryController;
 use App\Http\Controllers\Api\Owner\ClassroomController as OwnerClassroomController;
+use App\Http\Controllers\Api\Owner\TeacherController as OwnerTeacherController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -94,5 +95,8 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/classrooms', [OwnerClassroomController::class, 'index']);
     Route::post('/classrooms', [OwnerClassroomController::class, 'store']);
     Route::put('/classrooms/{classroom}', [OwnerClassroomController::class, 'update']);
+    Route::get('/teachers', [OwnerTeacherController::class, 'index']);
+    Route::post('/teachers', [OwnerTeacherController::class, 'store']);
+    Route::patch('/teachers/{teacher}/classroom', [OwnerTeacherController::class, 'updateClassroom']);
 
 });

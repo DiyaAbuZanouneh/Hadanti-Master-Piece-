@@ -8,6 +8,7 @@ Route::view('/register', 'auth.register');
 Route::view('/verify-email', 'auth.verify-email');
 Route::view('/owner', 'owner.nursery.index');
 Route::view('/owner/classrooms', 'owner.classrooms.index');
+Route::view('/owner/teachers', 'owner.teachers.index');
 Route::view('/admin/login', 'admin.login');
 Route::view('/admin', 'admin.dashboard');
 Route::view('/admin/nurseries', 'admin.nurseries.index');
