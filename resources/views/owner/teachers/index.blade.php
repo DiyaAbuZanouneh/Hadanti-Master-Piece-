@@ -24,6 +24,7 @@
                     <th data-i18n="owner.teachers.email"></th>
                     <th data-i18n="owner.teachers.phone"></th>
                     <th data-i18n="owner.teachers.classroom"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -72,6 +73,21 @@
             <button type="submit" id="saveBtn" class="btn" data-i18n="common.save"></button>
         </div>
     </form>
+</div>
+
+<div class="modal" id="viewModal" hidden>
+    <div class="modal__box">
+        <div class="modal__head">
+            <h2 id="viewTitle"></h2>
+            <button type="button" id="closeView" class="btn btn--ghost">✕</button>
+        </div>
+
+        <div class="alert" id="viewError" hidden></div>
+        <dl class="details" id="viewDetails"></dl>
+
+        <h3 data-i18n="owner.teachers.certificates"></h3>
+        <div id="viewCerts"></div>
+    </div>
 </div>
 @endsection
 
@@ -155,12 +171,17 @@ function renderRows() {
         fillClassrooms(select, teacher);
         select.addEventListener('change', () => assign(teacher, select));
 
+        const view = el('button', 'btn btn--ghost', t('common.view'));
+        view.type = 'button';
+        view.addEventListener('click', () => viewTeacher(teacher));
+
         const tr = el('tr');
         tr.append(
             cell(teacher.user.name),
             cell(teacher.user.email),
             cell(teacher.user.phone),
-            cell(select)
+            cell(select),
+            cell(view)
         );
         tbody.appendChild(tr);
     });
@@ -245,9 +266,112 @@ modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
 });
 
+const viewModal = document.getElementById('viewModal');
+const viewDetails = document.getElementById('viewDetails');
+const viewCerts = document.getElementById('viewCerts');
+const viewError = document.getElementById('viewError');
+
+let viewed = null;
+
+// The files are private, so they are fetched with the token then opened
+async function openFile(path) {
+    viewError.hidden = true;
+    const tab = window.open('', '_blank');
+
+    try {
+        const res = await fetch(API + path, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + getToken()
+            },
+        });
+
+        if (!res.ok) throw new Error();
+
+        const url = URL.createObjectURL(await res.blob());
+        if (tab) tab.location = url;
+        else location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+        tab?.close();
+        viewError.textContent = t('common.error');
+        viewError.hidden = false;
+    }
+}
+
+function fileButton(path) {
+    const btn = el('button', 'btn btn--ghost', t('nurseries.openFile'));
+    btn.type = 'button';
+    btn.addEventListener('click', () => openFile(path));
+    return btn;
+}
+
+function renderView() {
+    const {
+        id,
+        data
+    } = viewed;
+
+    document.getElementById('viewTitle').textContent = data.name;
+    viewDetails.replaceChildren();
+
+    [
+        ['owner.teachers.specialization', data.specialization],
+        ['owner.teachers.qualification', data.qualification],
+        ['owner.teachers.experience', data.years_experience],
+        ['owner.teachers.bio', data.bio],
+    ].forEach(([key, value]) => {
+        viewDetails.append(el('dt', '', t(key)), el('dd', '', value ?? '-'));
+    });
+
+    const cv = el('dd');
+    cv.append(data.has_cv ? fileButton(`/owner/teachers/${id}/cv`) : t('owner.teachers.noCv'));
+    viewDetails.append(el('dt', '', t('owner.teachers.cv')), cv);
+
+    const certs = data.certificates.map((c) => {
+        const dates = `${formatDate(c.issue_date)} → ${formatDate(c.expiry_date)}`;
+        const row = el('div', 'form-group');
+        row.append(
+            stacked(c.title, [c.issuer, dates].filter(Boolean).join(' · ')),
+            fileButton(`/owner/teachers/${id}/certificates/${c.id}/file`)
+        );
+        return row;
+    });
+
+    viewCerts.replaceChildren(...(certs.length ? certs : [el('p', 'muted', t('owner.teachers.noCertificates'))]));
+}
+
+async function viewTeacher(teacher) {
+    hidePageError();
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/owner/teachers/' + teacher.id);
+
+    if (!ok) {
+        showPageError('common.error');
+        return;
+    }
+
+    viewed = {
+        id: teacher.id,
+        data
+    };
+    viewError.hidden = true;
+    renderView();
+    viewModal.hidden = false;
+}
+
+document.getElementById('closeView').addEventListener('click', () => viewModal.hidden = true);
+viewModal.addEventListener('click', (e) => {
+    if (e.target === viewModal) viewModal.hidden = true;
+});
+
 document.addEventListener('langchange', () => {
     renderRows();
     if (!modal.hidden) classroomInput.options[0].textContent = t('owner.teachers.noClassroom');
+    if (!viewModal.hidden) renderView();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
 });

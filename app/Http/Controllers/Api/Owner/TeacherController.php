@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use App\Models\TeacherCertificate;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TeacherController extends Controller
 {
@@ -95,6 +98,57 @@ class TeacherController extends Controller
             'teacher' => $teacher->load('classroom:id,name'),
         ]);
     }
+
+    public function show(Request $request, Teacher $teacher): JsonResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        $teacher->load('user:id,name', 'certificates');
+
+        // File paths stay on the server
+        return response()->json([
+            'name'             => $teacher->user->name,
+            'specialization'   => $teacher->specialization,
+            'qualification'    => $teacher->qualification,
+            'years_experience' => $teacher->years_experience,
+            'bio'              => $teacher->bio,
+            'has_cv'           => (bool) $teacher->cv_file,
+            'certificates'     => $teacher->certificates->map->only(
+                ['id', 'title', 'issuer', 'issue_date', 'expiry_date']
+            ),
+        ]);
+    }
+
+    public function cv(Request $request, Teacher $teacher): StreamedResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        return $this->privateFile($teacher->cv_file);
+    }
+
+    public function certificate(Request $request, Teacher $teacher, TeacherCertificate $certificate): StreamedResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+        abort_unless($certificate->teacher_id === $teacher->id, 404);
+
+        return $this->privateFile($certificate->file);
+    }
+
+    private function privateFile(?string $path): StreamedResponse
+    {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk(config('filesystems.private_disk'));
+
+        abort_unless($path && $disk->exists($path), 404, 'File not found');
+        abort_unless(
+            in_array($disk->mimeType($path), ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true),
+            415,
+            'Unsupported file type'
+        );
+
+        return $disk->response($path);
+    }
+
 
     // Own classroom only, and one teacher per classroom
     private function classroomRules(Nursery $nursery, ?Teacher $teacher = null): array

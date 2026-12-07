@@ -98,5 +98,8 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/teachers', [OwnerTeacherController::class, 'index']);
     Route::post('/teachers', [OwnerTeacherController::class, 'store']);
     Route::patch('/teachers/{teacher}/classroom', [OwnerTeacherController::class, 'updateClassroom']);
+    Route::get('/teachers/{teacher}', [OwnerTeacherController::class, 'show']);
+    Route::get('/teachers/{teacher}/cv', [OwnerTeacherController::class, 'cv']);
+    Route::get('/teachers/{teacher}/certificates/{certificate}/file', [OwnerTeacherController::class, 'certificate']);
 
 });
