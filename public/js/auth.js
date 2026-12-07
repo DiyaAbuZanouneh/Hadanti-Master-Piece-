@@ -1,6 +1,7 @@
 const ROLE_HOME = { admin: '/admin', owner: '/owner' };
 
-function homeFor(role) {
+function homeFor(role, mustChangePassword = false) {
+    if (role === 'teacher' && mustChangePassword) return '/teacher/password';
     return ROLE_HOME[role] ?? '/';
 }
 
@@ -19,7 +20,7 @@ async function redirectIfLoggedIn() {
     }
 
     const user = await res.json();
-    location.href = homeFor(user.role);
+    location.href = homeFor(user.role, user.must_change_password);
 }
 
 const errorBox = document.getElementById('errorBox');

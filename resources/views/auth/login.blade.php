@@ -147,7 +147,7 @@
 
             // Only pages that load api.js can show the stored flash
             if (ROLE_HOME[data.user.role]) flashNext('flash.loggedIn');
-            location.href = homeFor(data.user.role);
+            location.href = homeFor(data.user.role, data.user.must_change_password);
         } catch (err) {
             showFormError('login.error.generic');
         } finally {
