@@ -755,6 +755,12 @@ const translations = {
         'teacher.profile.addCert': 'إضافة شهادة',
         'teacher.flash.profileSaved': 'تم حفظ الملف الشخصي',
         'teacher.flash.certificateAdded': 'تمت إضافة الشهادة',
+        'teacher.attendance.title': 'الحضور',
+        'teacher.attendance.checkIn': 'حضر',
+        'teacher.attendance.checkOut': 'غادر',
+        'teacher.attendance.undo': 'إلغاء',
+        'teacher.attendance.in': 'دخول',
+        'teacher.attendance.out': 'خروج',
     },
     en: {
         'nav.home': 'Home',
@@ -1512,6 +1518,12 @@ const translations = {
         'teacher.profile.addCert': 'Add certificate',
         'teacher.flash.profileSaved': 'Profile saved',
         'teacher.flash.certificateAdded': 'Certificate added',
+        'teacher.attendance.title': 'Attendance',
+        'teacher.attendance.checkIn': 'Arrived',
+        'teacher.attendance.checkOut': 'Left',
+        'teacher.attendance.undo': 'Undo',
+        'teacher.attendance.in': 'In',
+        'teacher.attendance.out': 'Out',
     },
 };
 

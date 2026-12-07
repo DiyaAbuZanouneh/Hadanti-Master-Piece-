@@ -21,6 +21,7 @@
                 <tr>
                     <th data-i18n="teacher.today.child"></th>
                     <th data-i18n="teacher.today.notes"></th>
+                    <th data-i18n="teacher.attendance.title"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -75,7 +76,8 @@ function render() {
         const tr = el('tr');
         tr.append(
             cell(stacked(child.name, ageText(child.birth_date))),
-            cell(child.notes)
+            cell(child.notes),
+            cell(attendanceCell(child))
         );
         tbody.appendChild(tr);
     });
@@ -95,6 +97,62 @@ async function load() {
 
     today = data;
     render();
+}
+
+
+function actionButton(textKey, className, handler) {
+    const btn = el('button', className, t(textKey));
+    btn.type = 'button';
+    btn.addEventListener('click', handler);
+    return btn;
+}
+
+// The three attendance calls all return the whole class again
+async function mark(childId, path, method, button) {
+    pageErrorKey = null;
+    pageError.hidden = true;
+    button.disabled = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/teacher/attendance/${childId}${path}`, {
+        method
+    });
+
+    if (!ok) {
+        showPageError('common.error');
+        load();
+        return;
+    }
+
+    today = data;
+    render();
+}
+
+function attendanceCell(child) {
+    const record = child.attendance;
+    const actions = el('div', 'actions');
+
+    if (!record) {
+        actions.appendChild(actionButton('teacher.attendance.checkIn', 'btn',
+            (e) => mark(child.id, '/check-in', 'POST', e.currentTarget)));
+        return actions;
+    }
+
+    const times = [`${t('teacher.attendance.in')} ${record.check_in.slice(0, 5)}`];
+    if (record.check_out) times.push(`${t('teacher.attendance.out')} ${record.check_out.slice(0, 5)}`);
+    actions.appendChild(el('span', '', times.join(' · ')));
+
+    if (!record.check_out) {
+        actions.appendChild(actionButton('teacher.attendance.checkOut', 'btn',
+            (e) => mark(child.id, '/check-out', 'POST', e.currentTarget)));
+    }
+
+    actions.appendChild(actionButton('teacher.attendance.undo', 'btn btn--ghost',
+        (e) => mark(child.id, '', 'DELETE', e.currentTarget)));
+
+    return actions;
 }
 
 document.addEventListener('langchange', () => {

@@ -130,5 +130,9 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::get('/profile', [TeacherProfileController::class, 'show']);
         Route::post('/profile', [TeacherProfileController::class, 'update'])->middleware('throttle:10,1,teacher-profile');
         Route::post('/certificates', [TeacherProfileController::class, 'storeCertificate'])->middleware('throttle:10,1,teacher-profile');
+        Route::post('/attendance/{child}/check-in', [TeacherClassController::class, 'checkIn']);
+        Route::post('/attendance/{child}/check-out', [TeacherClassController::class, 'checkOut']);
+        Route::delete('/attendance/{child}', [TeacherClassController::class, 'undo']);
+
     });
 });
