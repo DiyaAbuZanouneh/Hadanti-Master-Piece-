@@ -727,6 +727,7 @@ const translations = {
         'owner.classrooms.confirmDelete': 'بدك تحذف هالصف؟ المعلمة المعينة عليه بتصير بدون صف.',
         'owner.flash.classroomDeleted': 'تم حذف الصف',
         'owner.error.classroomInUse': 'الصف فيه حجوزات مقبولة أو مدفوعة لسا ما خلصت',
+        'owner.error.ageMismatch': 'عمر الطفل ما بيناسب الفئة العمرية لهالصف',
     },
     en: {
         'nav.home': 'Home',
@@ -1456,6 +1457,7 @@ const translations = {
         'owner.classrooms.confirmDelete': 'Delete this classroom? Its teacher will be left without a classroom.',
         'owner.flash.classroomDeleted': 'Classroom deleted',
         'owner.error.classroomInUse': 'This classroom still has accepted or paid bookings that have not ended',
+        'owner.error.ageMismatch': 'The child age does not fit the age group of this classroom',
     },
 };
 

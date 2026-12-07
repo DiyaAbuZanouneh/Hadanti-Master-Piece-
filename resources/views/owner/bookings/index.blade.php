@@ -250,23 +250,28 @@ form.addEventListener('submit', async (e) => {
         data
     } = await apiFetch(`/owner/bookings/${selected.id}/${action}`, {
         method: 'POST',
-        body: JSON.stringify(action === 'accept' ?
-            {
-                classroom_id: Number(classroomInput.value)
-            } :
-            {
-                reason: reasonInput.value.trim()
-            }),
+        body: JSON.stringify(action === 'accept' ? {
+            classroom_id: Number(classroomInput.value)
+        } : {
+            reason: reasonInput.value.trim()
+        }),
     });
 
     saveBtn.disabled = false;
 
+
     if (!ok) {
-        if (data.code === 'classroom_full') showModalError('owner.error.classroomFull');
-        else if (data.code === 'not_pending') showModalError('owner.error.notPending');
-        else showModalError(status === 422 ? 'owner.error.validation' : 'common.error');
+        const codeKeys = {
+            age_mismatch: 'owner.error.ageMismatch',
+            classroom_full: 'owner.error.classroomFull',
+            not_pending: 'owner.error.notPending',
+        };
+        const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
+
+        showModalError(codeKeys[data.code] ?? fallback);
         return;
     }
+
 
     flash(action === 'accept' ? 'owner.flash.bookingAccepted' : 'owner.flash.bookingRejected');
     closeModal();

@@ -60,6 +60,13 @@ class BookingController extends Controller
                 return $this->notPending();
             }
 
+            if (! $this->fitsAgeGroup($classroom, $booking)) {
+                return response()->json([
+                    'message' => 'The child age does not fit this classroom',
+                    'code'    => 'age_mismatch',
+                ], 409);
+            }
+
             if ($this->isFull($classroom, $booking)) {
                 return response()->json([
                     'message' => 'The classroom is full',
@@ -102,6 +109,14 @@ class BookingController extends Controller
             'message' => 'Booking rejected',
             'booking' => $booking,
         ]);
+    }
+
+    private function fitsAgeGroup(Classroom $classroom, Booking $booking): bool
+    {
+        $months = (int) $booking->child->birth_date->diffInMonths($booking->start_date);
+        $group = $classroom->ageGroup;
+
+        return $months >= $group->min_months && $months <= $group->max_months;
     }
 
     private function notPending(): JsonResponse
