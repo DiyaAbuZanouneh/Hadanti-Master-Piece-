@@ -25,6 +25,8 @@
                 data-i18n="teacher.nav.today">صفي اليوم</a>
             <a href="/teacher/profile" class="sidebar__link {{ request()->is('teacher/profile') ? 'is-active' : '' }}"
                 data-i18n="teacher.nav.profile">ملفي</a>
+            <a href="/teacher/report" class="sidebar__link {{ request()->is('teacher/report') ? 'is-active' : '' }}"
+                data-i18n="teacher.nav.report">تقرير اليوم</a>
         </nav>
     </aside>
 

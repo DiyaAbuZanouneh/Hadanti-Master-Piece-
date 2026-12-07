@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\Teacher\PasswordController as TeacherPasswordContro
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
+use App\Http\Controllers\Api\Teacher\ReportController as TeacherReportController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -133,6 +134,8 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::post('/attendance/{child}/check-in', [TeacherClassController::class, 'checkIn']);
         Route::post('/attendance/{child}/check-out', [TeacherClassController::class, 'checkOut']);
         Route::delete('/attendance/{child}', [TeacherClassController::class, 'undo']);
+        Route::get('/report', [TeacherReportController::class, 'show']);
+        Route::put('/report', [TeacherReportController::class, 'save']);
 
     });
 });
