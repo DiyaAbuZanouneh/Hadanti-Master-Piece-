@@ -7,6 +7,7 @@ use App\Models\AgeGroup;
 use App\Models\Classroom;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ClassroomController extends Controller
@@ -56,6 +57,30 @@ class ClassroomController extends Controller
             'message'   => 'Classroom updated',
             'classroom' => $classroom,
         ]);
+    }
+
+    public function destroy(Request $request, Classroom $classroom): JsonResponse
+    {
+        abort_unless($classroom->nursery_id === $request->user()->nursery?->id, 404);
+
+        return DB::transaction(function () use ($classroom) {
+            // Same lock as accepting a booking, so the two cannot overlap
+            $classroom = Classroom::lockForUpdate()->findOrFail($classroom->id);
+
+            $hasChildren = $classroom->bookings()
+                ->whereIn('status', ['accepted', 'paid'])
+                ->whereDate('end_date', '>=', today('Asia/Amman')->toDateString())
+                ->exists();
+
+            if ($hasChildren) {
+                return response()->json(['message' => 'The classroom still has bookings'], 409);
+            }
+
+            $classroom->teacher()->update(['classroom_id' => null]);
+            $classroom->delete();
+
+            return response()->json(['message' => 'Classroom deleted']);
+        });
     }
 
     private function rules(?Classroom $classroom = null): array

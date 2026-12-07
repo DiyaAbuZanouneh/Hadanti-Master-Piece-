@@ -47,7 +47,7 @@ class Booking extends Model
 
     public function classroom(): BelongsTo
     {
-        return $this->belongsTo(Classroom::class);
+        return $this->belongsTo(Classroom::class)->withTrashed();
     }
 
     public function renewedFrom(): BelongsTo

@@ -724,6 +724,9 @@ const translations = {
         'owner.earnings.price': 'السعر',
         'owner.earnings.empty': 'ما في حجوزات مكتملة لسا',
         'owner.earnings.noNursery': 'سجّل حضانتك أولاً.',
+        'owner.classrooms.confirmDelete': 'بدك تحذف هالصف؟ المعلمة المعينة عليه بتصير بدون صف.',
+        'owner.flash.classroomDeleted': 'تم حذف الصف',
+        'owner.error.classroomInUse': 'الصف فيه حجوزات مقبولة أو مدفوعة لسا ما خلصت',
     },
     en: {
         'nav.home': 'Home',
@@ -1450,6 +1453,9 @@ const translations = {
         'owner.earnings.price': 'Price',
         'owner.earnings.empty': 'No completed bookings yet',
         'owner.earnings.noNursery': 'Register your nursery first.',
+        'owner.classrooms.confirmDelete': 'Delete this classroom? Its teacher will be left without a classroom.',
+        'owner.flash.classroomDeleted': 'Classroom deleted',
+        'owner.error.classroomInUse': 'This classroom still has accepted or paid bookings that have not ended',
     },
 };
 

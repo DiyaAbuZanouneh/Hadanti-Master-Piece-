@@ -38,7 +38,7 @@ class AgeGroupController extends Controller
 
     public function destroy(AgeGroup $ageGroup): JsonResponse
     {
-        if ($ageGroup->classrooms()->exists()) {
+         if ($ageGroup->classrooms()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'This age group is used by classrooms, deactivate it instead',
             ], 409);

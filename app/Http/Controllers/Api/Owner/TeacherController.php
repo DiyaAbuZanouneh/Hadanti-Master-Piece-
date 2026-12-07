@@ -155,7 +155,7 @@ class TeacherController extends Controller
     {
         return [
             'nullable', 'integer',
-            Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id),
+            Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id)->whereNull('deleted_at'),
             Rule::unique('teachers', 'classroom_id')->ignore($teacher?->id),
         ];
     }

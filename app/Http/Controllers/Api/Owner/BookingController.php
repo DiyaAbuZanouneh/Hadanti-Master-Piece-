@@ -47,7 +47,7 @@ class BookingController extends Controller
         $data = $request->validate([
             'classroom_id' => [
                 'required', 'integer',
-                Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id),
+                    Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id)->whereNull('deleted_at'),
             ],
         ]);
 

@@ -104,6 +104,29 @@ function hideModalError() {
     modalError.hidden = true;
 }
 
+
+async function remove(classroom) {
+    if (!await confirmAction('owner.classrooms.confirmDelete', true)) return;
+
+    pageErrorKey = null;
+    pageError.hidden = true;
+
+    const {
+        ok,
+        status
+    } = await apiFetch('/owner/classrooms/' + classroom.id, {
+        method: 'DELETE',
+    });
+
+    if (!ok) {
+        showPageError(status === 409 ? 'owner.error.classroomInUse' : 'common.error');
+        return;
+    }
+
+    flash('owner.flash.classroomDeleted');
+    load();
+}
+
 function renderRows() {
     tbody.replaceChildren();
     emptyMsg.hidden = classrooms.length > 0;
@@ -113,13 +136,20 @@ function renderRows() {
         edit.type = 'button';
         edit.addEventListener('click', () => openModal(c));
 
+        const del = el('button', 'btn btn--danger', t('common.delete'));
+        del.type = 'button';
+        del.addEventListener('click', () => remove(c));
+
+        const actions = el('div', 'actions');
+        actions.append(edit, del);
+
         const tr = el('tr');
         tr.append(
             cell(c.name),
             cell(c.age_group?.name),
             cell(c.capacity),
             cell(c.teacher?.user?.name),
-            cell(edit)
+            cell(actions)
         );
         tbody.appendChild(tr);
     });
