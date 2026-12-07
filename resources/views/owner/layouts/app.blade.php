@@ -30,7 +30,9 @@
                 class="sidebar__link {{ request()->is('owner/bookings') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.bookings">الحجوزات</a>
             <a href="/owner/reviews" class="sidebar__link {{ request()->is('owner/reviews') ? 'is-active' : '' }}"
-                data-i18n="owner.nav.reviews">المراجعات</a>
+                data-i18n="owner.nav.reviews">المراجعات</a> <a href="/owner/earnings"
+                class="sidebar__link {{ request()->is('owner/earnings') ? 'is-active' : '' }}"
+                data-i18n="owner.nav.earnings">الأرباح</a>
         </nav>
     </aside>
 

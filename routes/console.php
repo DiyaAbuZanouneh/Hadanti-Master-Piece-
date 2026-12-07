@@ -11,5 +11,10 @@ Artisan::command('inspire', function () {
 Schedule::command('nurseries:license-reminders')
     ->dailyAt('09:00')
     ->timezone('Asia/Amman');
-    
+
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+
+Schedule::command('bookings:complete')
+    ->dailyAt('00:10')
+    ->timezone('Asia/Amman');
