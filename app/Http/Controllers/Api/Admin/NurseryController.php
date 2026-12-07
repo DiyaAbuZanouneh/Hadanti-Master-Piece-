@@ -58,7 +58,8 @@ class NurseryController extends Controller
 
         /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
 
-        $disk = Storage::disk('local');
+
+        $disk = Storage::disk(config('filesystems.private_disk'));
 
         abort_unless($path && $disk->exists($path), 404, 'File not found');
         abort_unless(

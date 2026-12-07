@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\AdminPasswordController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\Admin\AdminLogController;
 use App\Http\Middleware\LogAdminAction;
+use App\Http\Controllers\Api\Owner\NurseryController as OwnerNurseryController;
+
 
 
 
@@ -83,4 +85,12 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::get('/logs', [AdminLogController::class, 'index']);
 
 
+});
+
+
+
+Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(function () {
+    Route::get('/nursery', [OwnerNurseryController::class, 'show']);
+    Route::post('/nursery', [OwnerNurseryController::class, 'store'])->middleware('throttle:6,1,owner-nursery');
+    Route::post('/nursery/resubmit', [OwnerNurseryController::class, 'resubmit'])->middleware('throttle:6,1,owner-nursery');
 });

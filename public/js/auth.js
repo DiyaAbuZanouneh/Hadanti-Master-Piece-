@@ -1,4 +1,4 @@
-const ROLE_HOME = { admin: '/admin' };
+const ROLE_HOME = { admin: '/admin', owner: '/owner' };
 
 function homeFor(role) {
     return ROLE_HOME[role] ?? '/';

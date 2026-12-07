@@ -15,6 +15,12 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+        /*
+    | Disk for private files (licenses, commercial registrations, CVs).
+    | local in development; set PRIVATE_DISK=s3 in production.
+    */
+    'private_disk' => env('PRIVATE_DISK', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

@@ -1,5 +1,7 @@
 const API = '/api';
 const TOKEN_KEY = 'auth_token';
+// Admin pages sign in at /admin/login, every other role at /login
+const LOGIN_URL = location.pathname.startsWith('/admin') ? '/admin/login' : '/login';
 
 function getToken() {
     return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
@@ -37,27 +39,31 @@ async function apiFetch(path, options = {}) {
         if (res.status === 401 && path !== '/login') {
         if (getToken()) flashNext('flash.sessionExpired', 'error');
         clearToken();
-        location.href = '/admin/login';
+            location.href = LOGIN_URL;
     }
 
     return { ok: res.ok, status: res.status, data };
 }
 
-async function requireAdmin() {
+async function requireRole(role) {
     if (!getToken()) {
-        location.href = '/admin/login';
+        location.href = LOGIN_URL;
         return;
     }
 
     const { ok, data } = await apiFetch('/me');
 
-    if (!ok || data.role !== 'admin') {
+    if (!ok || data.role !== role) {
         clearToken();
-        location.href = '/admin/login';
+        location.href = LOGIN_URL;
         return;
     }
 
-        showAdmin(data);
+    showAdmin(data);
+}
+
+function requireAdmin() {
+    return requireRole('admin');
 }
 
 function showAdmin(user) {
@@ -76,7 +82,7 @@ async function logout() {
     await apiFetch('/logout', { method: 'POST' });
     clearToken();
     flashNext('flash.loggedOut');
-    location.href = '/admin/login';
+    location.href = LOGIN_URL;
 }
 
 async function refreshUnreadCount() {

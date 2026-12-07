@@ -6,6 +6,7 @@ Route::view('/', 'landing');
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/register', 'auth.register');
 Route::view('/verify-email', 'auth.verify-email');
+Route::view('/owner', 'owner.nursery.index');
 Route::view('/admin/login', 'admin.login');
 Route::view('/admin', 'admin.dashboard');
 Route::view('/admin/nurseries', 'admin.nurseries.index');
