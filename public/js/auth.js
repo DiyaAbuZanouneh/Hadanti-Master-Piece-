@@ -1,4 +1,4 @@
-const ROLE_HOME = { admin: '/admin', owner: '/owner' };
+const ROLE_HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher' };
 
 function homeFor(role, mustChangePassword = false) {
     if (role === 'teacher' && mustChangePassword) return '/teacher/password';

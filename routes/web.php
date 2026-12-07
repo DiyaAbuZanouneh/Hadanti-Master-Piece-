@@ -13,6 +13,7 @@ Route::view('/owner/bookings', 'owner.bookings.index');
 Route::view('/owner/reviews', 'owner.reviews.index');
 Route::view('/owner/earnings', 'owner.earnings.index');
 Route::view('/teacher/password', 'teacher.password');
+Route::view('/teacher', 'teacher.index');
 Route::view('/admin/login', 'admin.login');
 Route::view('/admin', 'admin.dashboard');
 Route::view('/admin/nurseries', 'admin.nurseries.index');
