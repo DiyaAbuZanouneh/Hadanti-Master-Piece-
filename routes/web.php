@@ -23,6 +23,7 @@ Route::view('/admin/age-groups', 'admin.age-groups.index');
 Route::view('/admin/bookings', 'admin.bookings.index');
 Route::view('/admin/payments', 'admin.payments.index');
 Route::view('/admin/reviews', 'admin.reviews.index');
+Route::view('/teacher/profile', 'teacher.profile');
 Route::view('/admin/commissions', 'admin.commissions.index');
 Route::view('/admin/cancellation-policy', 'admin.cancellation-policy.index');
 Route::view('/admin/cancellation-requests', 'admin.cancellation-requests.index');

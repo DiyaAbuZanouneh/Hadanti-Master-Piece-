@@ -23,6 +23,8 @@
         <nav class="sidebar__nav">
             <a href="/teacher" class="sidebar__link {{ request()->is('teacher') ? 'is-active' : '' }}"
                 data-i18n="teacher.nav.today">صفي اليوم</a>
+            <a href="/teacher/profile" class="sidebar__link {{ request()->is('teacher/profile') ? 'is-active' : '' }}"
+                data-i18n="teacher.nav.profile">ملفي</a>
         </nav>
     </aside>
 

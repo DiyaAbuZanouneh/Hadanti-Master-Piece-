@@ -30,7 +30,7 @@ use App\Http\Controllers\Api\Owner\EarningController as OwnerEarningController;
 use App\Http\Controllers\Api\Teacher\PasswordController as TeacherPasswordController;
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Middleware\EnsurePasswordChanged;
-
+use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -120,11 +120,15 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
 });
 
 
+
 Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(function () {
     Route::post('/password', [TeacherPasswordController::class, 'update'])->middleware('throttle:6,1,teacher-password');
 
     // Everything else waits until the temporary password is replaced
     Route::middleware(EnsurePasswordChanged::class)->group(function () {
         Route::get('/class', [TeacherClassController::class, 'today']);
+        Route::get('/profile', [TeacherProfileController::class, 'show']);
+        Route::post('/profile', [TeacherProfileController::class, 'update'])->middleware('throttle:10,1,teacher-profile');
+        Route::post('/certificates', [TeacherProfileController::class, 'storeCertificate'])->middleware('throttle:10,1,teacher-profile');
     });
 });
