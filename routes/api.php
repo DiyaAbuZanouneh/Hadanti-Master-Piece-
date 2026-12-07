@@ -17,14 +17,12 @@ use App\Http\Controllers\Api\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Api\Admin\CommissionSettingController as AdminCommissionSettingController;
-use App\Http\Controllers\Api\AdminPasswordController; 
+use App\Http\Controllers\Api\AdminPasswordController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\Admin\AdminLogController;
 use App\Http\Middleware\LogAdminAction;
 use App\Http\Controllers\Api\Owner\NurseryController as OwnerNurseryController;
-
-
-
+use App\Http\Controllers\Api\Owner\ClassroomController as OwnerClassroomController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -93,4 +91,8 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/nursery', [OwnerNurseryController::class, 'show']);
     Route::post('/nursery', [OwnerNurseryController::class, 'store'])->middleware('throttle:6,1,owner-nursery');
     Route::post('/nursery/resubmit', [OwnerNurseryController::class, 'resubmit'])->middleware('throttle:6,1,owner-nursery');
+    Route::get('/classrooms', [OwnerClassroomController::class, 'index']);
+    Route::post('/classrooms', [OwnerClassroomController::class, 'store']);
+    Route::put('/classrooms/{classroom}', [OwnerClassroomController::class, 'update']);
+
 });

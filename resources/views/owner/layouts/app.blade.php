@@ -23,6 +23,8 @@
         <nav class="sidebar__nav">
             <a href="/owner" class="sidebar__link {{ request()->is('owner') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.nursery">حضانتي</a>
+            <a href="/owner/classrooms" class="sidebar__link {{ request()->is('owner/classrooms') ? 'is-active' : '' }}"
+                data-i18n="owner.nav.classrooms">الصفوف</a>
         </nav>
     </aside>
 
