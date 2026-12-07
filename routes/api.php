@@ -136,6 +136,8 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::delete('/attendance/{child}', [TeacherClassController::class, 'undo']);
         Route::get('/report', [TeacherReportController::class, 'show']);
         Route::put('/report', [TeacherReportController::class, 'save']);
+        Route::put('/report/children/{child}', [TeacherReportController::class, 'saveChild']); 
+        Route::post('/alerts/{child}', [TeacherClassController::class, 'alert']);
 
     });
 });

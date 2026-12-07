@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Child;
 use App\Models\Classroom;
+use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
 
 class ClassController extends Controller
 {
@@ -87,6 +90,39 @@ class ClassController extends Controller
         }
 
         return $this->today($request);
+    }
+
+
+    public function alert(Request $request, Child $child): JsonResponse
+    {
+        // 404 unless the child was checked in to this class today
+        $this->record($request, $child);
+
+        $data = $request->validate([
+            'kind'    => ['required', 'in:fever,fall,other'],
+            'details' => ['required_if:kind,other', 'nullable', 'string', 'max:500'],
+        ]);
+
+        $titles = ['fever' => 'Fever', 'fall' => 'Fall', 'other' => 'Health alert'];
+
+        DB::transaction(function () use ($request, $child, $data, $titles) {
+            $child->reportExceptions()->create([
+                'teacher_id' => $request->user()->teacher->id,
+                'date'       => today('Asia/Amman')->toDateString(),
+                'type'       => 'health',
+                'value'      => $data['kind'],
+                'text'       => $data['details'] ?? null,
+            ]);
+
+            Notification::create([
+                'user_id' => $child->parent_id,
+                'type'    => 'child_alert',
+                'title'   => $titles[$data['kind']],
+                'body'    => implode(' - ', array_filter([$child->name, $data['details'] ?? null])),
+            ]);
+        });
+
+        return response()->json(['message' => 'Alert sent'], 201);
     }
 
     private function record(Request $request, Child $child): Attendance
