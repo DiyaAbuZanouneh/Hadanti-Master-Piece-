@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Parents;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Attendance;
 use App\Models\ClassDailyReport;
 use Illuminate\Http\JsonResponse;
@@ -31,12 +32,23 @@ class ReportController extends Controller
             'date'       => $date,
             'attendance' => $attendance?->only('check_in', 'check_out'),
             'report'     => $attendance ? $this->merged($attendance, $exceptions, $date) : null,
+            'activities' => $attendance ? $this->doneActivities($attendance, $date) : [],
             'alerts'     => $exceptions->where('type', 'health')->values()->map(fn ($alert) => [
                 'kind' => $alert->value,
                 'text' => $alert->text,
                 'time' => $alert->created_at->timezone('Asia/Amman')->format('H:i'),
             ]),
         ]);
+    }
+
+    // What the class actually did that day; steps and ratings stay with the teacher
+    private function doneActivities(Attendance $attendance, string $date): Collection
+    {
+        return Activity::where('classroom_id', $attendance->classroom_id)
+            ->where('status', 'done')
+            ->whereDate('scheduled_date', $date)
+            ->orderBy('done_at')
+            ->get(['title', 'skill', 'duration']);
     }
 
     // The class report, with the child's own values on top of it

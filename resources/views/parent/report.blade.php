@@ -25,6 +25,11 @@
     <p id="attendanceText"></p>
     <p class="muted" id="noReport" data-i18n="parent.report.none" hidden></p>
     <dl class="details" id="details"></dl>
+
+    <div id="activitiesBox" hidden>
+        <h3 class="chart__title" data-i18n="parent.report.doneActivities"></h3>
+        <ul id="activities"></ul>
+    </div>
 </div>
 @endsection
 
@@ -78,10 +83,20 @@ function renderAlerts() {
     });
 }
 
+function renderActivities() {
+    document.getElementById('activitiesBox').hidden = day.activities.length === 0;
+
+    document.getElementById('activities').replaceChildren(...day.activities.map((activity) => {
+        const minutes = t('activities.minutes').replace('{minutes}', activity.duration);
+        return el('li', '', [activity.title, activity.skill, minutes].filter(Boolean).join(' · '));
+    }));
+}
+
 function render() {
     if (!day) return;
 
     renderAlerts();
+    renderActivities();
     reportCard.hidden = false;
     document.getElementById('attendanceText').textContent = attendanceText(day.attendance);
     document.getElementById('noReport').hidden = !day.attendance || Boolean(day.report);
