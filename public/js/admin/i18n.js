@@ -842,6 +842,9 @@ const translations = {
         'parent.error.ageMismatch': 'ما في صف بهاي الحضانة بيناسب عمر طفلك',
         'parent.error.alreadyBooked': 'طفلك عنده حجز بنفس اليوم',
         'parent.flash.booked': 'انبعت طلب الحجز، بانتظار رد الحضانة',
+        'parent.nav.bookings': 'حجوزاتي',
+        'parent.bookings.status': 'الحالة',
+        'parent.bookings.empty': 'ما عندك حجوزات لسا',
     },
     en: {
         'nav.home': 'Home',
@@ -1686,6 +1689,9 @@ const translations = {
         'parent.error.ageMismatch': 'No classroom there fits your child\'s age',
         'parent.error.alreadyBooked': 'Your child already has a booking on that day',
         'parent.flash.booked': 'Booking request sent, waiting for the nursery',
+        'parent.nav.bookings': 'My bookings',
+        'parent.bookings.status': 'Status',
+        'parent.bookings.empty': 'You have no bookings yet',
     },
 };
 
