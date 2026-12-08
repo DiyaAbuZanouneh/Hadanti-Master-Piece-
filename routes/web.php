@@ -16,6 +16,7 @@ Route::view('/owner/notifications', 'owner.notifications.index');
 Route::view('/teacher/password', 'teacher.password');
 Route::view('/teacher', 'teacher.index');
 Route::view('/teacher/report', 'teacher.report');
+Route::view('/teacher/activities', 'teacher.activities');
 Route::view('/parent/workplace', 'parent.workplace');
 Route::view('/admin/login', 'admin.login');
 Route::view('/admin', 'admin.dashboard');

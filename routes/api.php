@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\Owner\ReviewController as OwnerReviewController;
 use App\Http\Controllers\Api\Owner\EarningController as OwnerEarningController;
 use App\Http\Controllers\Api\Teacher\PasswordController as TeacherPasswordController;
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
+use App\Http\Controllers\Api\Teacher\ActivityController as TeacherActivityController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\Teacher\ReportController as TeacherReportController;
@@ -152,6 +153,11 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::put('/report', [TeacherReportController::class, 'save']);
         Route::put('/report/children/{child}', [TeacherReportController::class, 'saveChild']);
         Route::post('/alerts/{child}', [TeacherClassController::class, 'alert']);
+        Route::get('/activities', [TeacherActivityController::class, 'index']);
+        Route::post('/activities/generate', [TeacherActivityController::class, 'generate'])->middleware('throttle:4,1,teacher-ai');
+        Route::patch('/activities/{activity}/schedule', [TeacherActivityController::class, 'schedule']);
+        Route::patch('/activities/{activity}/status', [TeacherActivityController::class, 'status']);
+        Route::patch('/activities/{activity}/rating', [TeacherActivityController::class, 'rating']);
 
     });
 });
