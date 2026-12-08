@@ -31,6 +31,10 @@
 const TYPE_KEYS = {
     booking_accepted: 'parent.notif.accepted',
     booking_rejected: 'parent.notif.rejected',
+    payment_received: 'parent.notif.paid',
+    booking_cancelled: 'parent.notif.cancelled',
+    booking_refunded: 'parent.notif.refunded',
+    cancellation_rejected: 'parent.notif.cancelRejected',
 };
 
 const ALERT_KEYS = {

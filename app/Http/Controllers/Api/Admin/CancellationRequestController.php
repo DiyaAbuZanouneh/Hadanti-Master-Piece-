@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\CancellationPolicy;
+use App\Models\Notification;
 use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,13 @@ class CancellationRequestController extends Controller
             $booking->update(['status' => 'cancelled']);
             $this->closeTicket($ticket, $request, $data['admin_note'] ?? null);
 
+            if ($refund['amount'] > 0) {
+                $amount = number_format($refund['amount'], 3, '.', '');
+                $this->notifyParent($booking, 'booking_refunded', 'Booking cancelled, refund recorded', "{$amount} JOD");
+            } else {
+                $this->notifyParent($booking, 'booking_cancelled', 'Booking cancelled');
+            }
+
             return $refund;
         });
 
@@ -95,7 +104,9 @@ class CancellationRequestController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $ticket, $data) {
-            $this->closeTicket($this->lockOpenRequest($ticket), $request, $data['admin_note']);
+            $locked = $this->lockOpenRequest($ticket);
+            $this->closeTicket($locked, $request, $data['admin_note']);
+            $this->notifyParent($locked->booking, 'cancellation_rejected', 'Cancellation request rejected');
         });
 
         $this->sendDecision($ticket, 'rejected');
@@ -110,6 +121,17 @@ class CancellationRequestController extends Controller
         $ticket->refresh();
 
         rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket, $decision, $refund)));
+    }
+
+    private function notifyParent(Booking $booking, string $type, string $title, ?string $detail = null): void
+    {
+        Notification::create([
+            'user_id' => $booking->parent_id,
+            'type'    => $type,
+            'title'   => $title,
+            'body'    => implode(' - ', array_filter(["#{$booking->id}", $booking->nursery->name, $detail])),
+            'link'    => '/parent/bookings',
+        ]);
     }
 
     private function lockOpenRequest(Ticket $ticket): Ticket

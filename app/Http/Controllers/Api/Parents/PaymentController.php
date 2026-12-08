@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Parents;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Notification;
 use App\Models\Payment;
 use App\Observers\AdminNotificationObserver;
 use Illuminate\Http\Client\PendingRequest;
@@ -108,6 +109,15 @@ class PaymentController extends Controller
 
             // The admin is told only once the money is really paid
             app(AdminNotificationObserver::class)->created($payment);
+
+            // The parent's receipt; the check above keeps it to one per payment
+            Notification::create([
+                'user_id' => $booking->parent_id,
+                'type'    => 'payment_received',
+                'title'   => 'Payment received',
+                'body'    => "#{$booking->id} - {$booking->nursery->name} - {$payment->amount} JOD",
+                'link'    => '/parent/bookings',
+            ]);
         });
 
         return true;
