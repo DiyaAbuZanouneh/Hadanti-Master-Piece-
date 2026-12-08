@@ -23,6 +23,38 @@
 
     <p class="muted" id="emptyMsg" data-i18n="parent.bookings.empty" hidden></p>
 </div>
+<div class="modal" id="reviewModal" hidden>
+    <form class="modal__box" id="reviewForm">
+        <div class="modal__head">
+            <h2 data-i18n="parent.review.title"></h2>
+            <button type="button" id="closeReview" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p><strong id="reviewNursery"></strong></p>
+
+        <div class="form-group">
+            <label for="reviewStars" data-i18n="parent.review.stars"></label>
+            <select id="reviewStars" class="input">
+                <option value="5">★★★★★</option>
+                <option value="4">★★★★</option>
+                <option value="3">★★★</option>
+                <option value="2">★★</option>
+                <option value="1">★</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="reviewComment" data-i18n="parent.review.comment"></label>
+            <textarea id="reviewComment" class="input" rows="3" maxlength="1000"></textarea>
+        </div>
+
+        <div class="alert" id="reviewError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="reviewBtn" class="btn" data-i18n="parent.review.send"></button>
+        </div>
+    </form>
+</div>
 @endsection
 
 @push('scripts')
@@ -89,6 +121,19 @@ function statusCell(booking) {
         const btn = el('button', 'btn', t('parent.pay.button'));
         btn.type = 'button';
         btn.addEventListener('click', () => pay(booking.id, btn));
+        box.appendChild(btn);
+    }
+
+    if (booking.review) {
+        box.appendChild(el('small', 'cell-sub', '★'.repeat(booking.review.stars)));
+
+        if (booking.review.reply) {
+            box.appendChild(el('small', 'cell-sub', `${t('parent.review.reply')}: ${booking.review.reply}`));
+        }
+    } else if (booking.status === 'completed') {
+        const btn = el('button', 'btn btn--ghost', t('parent.review.button'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => openReview(booking));
         box.appendChild(btn);
     }
 
@@ -159,6 +204,76 @@ async function confirmPayment() {
     if (data.paid) flash('parent.flash.paid');
     else showPageError('parent.error.notPaid');
 }
+
+const reviewModal = document.getElementById('reviewModal');
+const reviewForm = document.getElementById('reviewForm');
+const reviewError = document.getElementById('reviewError');
+const reviewBtn = document.getElementById('reviewBtn');
+
+let reviewBookingId = null;
+let reviewErrorKey = null;
+
+function showReviewError(key) {
+    reviewErrorKey = key;
+    reviewError.textContent = t(key);
+    reviewError.hidden = false;
+}
+
+function openReview(booking) {
+    reviewBookingId = booking.id;
+    reviewForm.reset();
+    reviewErrorKey = null;
+    reviewError.hidden = true;
+    document.getElementById('reviewNursery').textContent = booking.nursery?.name ?? '';
+    reviewModal.hidden = false;
+}
+
+function closeReview() {
+    reviewModal.hidden = true;
+}
+
+reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    reviewError.hidden = true;
+    reviewBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch(`/parent/bookings/${reviewBookingId}/review`, {
+        method: 'POST',
+        body: JSON.stringify({
+            stars: Number(document.getElementById('reviewStars').value),
+            comment: document.getElementById('reviewComment').value.trim() || null,
+        }),
+    });
+
+    reviewBtn.disabled = false;
+
+    if (!ok) {
+        const codeKeys = {
+            not_completed: 'parent.error.notCompleted',
+            already_reviewed: 'parent.error.alreadyReviewed',
+        };
+        const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
+        showReviewError(codeKeys[data.code] ?? fallback);
+        return;
+    }
+
+    closeReview();
+    flash('parent.flash.reviewed');
+    load();
+});
+
+document.getElementById('closeReview').addEventListener('click', closeReview);
+reviewModal.addEventListener('click', (e) => {
+    if (e.target === reviewModal) closeReview();
+});
+
+document.addEventListener('langchange', () => {
+    if (reviewErrorKey) reviewError.textContent = t(reviewErrorKey);
+});
 
 confirmPayment().then(load);
 </script>

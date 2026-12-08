@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\Parents\NurseryController as ParentNurseryControlle
 use App\Http\Controllers\Api\Parents\BookingController as ParentBookingController;
 use App\Http\Controllers\Api\Parents\PaymentController as ParentPaymentController;
 use App\Http\Controllers\Api\Parents\ReportController as ParentReportController;
+use App\Http\Controllers\Api\Parents\ReviewController as ParentReviewController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -167,5 +168,6 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
+    Route::post('/bookings/{booking}/review', [ParentReviewController::class, 'store']);
 
 });

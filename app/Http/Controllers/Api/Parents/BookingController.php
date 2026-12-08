@@ -18,7 +18,7 @@ class BookingController extends Controller
     public function index(Request $request): JsonResponse
     {
         $bookings = $request->user()->bookings()
-            ->with(['child:id,name', 'nursery:id,name'])
+            ->with(['child:id,name', 'nursery:id,name', 'review:id,booking_id,stars,comment,reply'])
             ->latest()
             ->get()
             ->makeHidden('commission_rate');
