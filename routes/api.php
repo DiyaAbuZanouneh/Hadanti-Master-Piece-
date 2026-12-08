@@ -32,6 +32,8 @@ use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\Teacher\ReportController as TeacherReportController;
+use App\Http\Controllers\Api\Parents\WorkplaceController as ParentWorkplaceController;
+
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -140,4 +142,11 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::post('/alerts/{child}', [TeacherClassController::class, 'alert']);
 
     });
+});
+
+
+
+Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(function () {
+    Route::get('/workplace', [ParentWorkplaceController::class, 'show']);
+    Route::put('/workplace', [ParentWorkplaceController::class, 'update']);
 });

@@ -798,6 +798,13 @@ const translations = {
         'teacher.alert.send': 'إرسال التنبيه',
         'teacher.error.alertDetails': 'اكتبي التفاصيل',
         'teacher.flash.alertSent': 'انبعت التنبيه لولي الأمر',
+        'parent.panel': 'لوحة ولي الأمر',
+        'parent.nav.workplace': 'موقع عملي',
+        'parent.workplace.region': 'منطقة العمل',
+        'parent.workplace.address': 'عنوان العمل',
+        'parent.workplace.map': 'الموقع على الخريطة',
+        'parent.workplace.mapHint': 'اضغط على الخريطة عند مكان عملك',
+        'parent.flash.workplaceSaved': 'تم حفظ موقع العمل',
     },
     en: {
         'nav.home': 'Home',
@@ -1598,6 +1605,13 @@ const translations = {
         'teacher.alert.send': 'Send alert',
         'teacher.error.alertDetails': 'Write the details',
         'teacher.flash.alertSent': 'Alert sent to the parent',
+        'parent.panel': 'Parent panel',
+        'parent.nav.workplace': 'My workplace',
+        'parent.workplace.region': 'Work area',
+        'parent.workplace.address': 'Work address',
+        'parent.workplace.map': 'Location on the map',
+        'parent.workplace.mapHint': 'Click on the map at your workplace',
+        'parent.flash.workplaceSaved': 'Workplace saved',
     },
 };
 
