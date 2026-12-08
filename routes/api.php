@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\Parents\BookingController as ParentBookingControlle
 use App\Http\Controllers\Api\Parents\PaymentController as ParentPaymentController;
 use App\Http\Controllers\Api\Parents\ReportController as ParentReportController;
 use App\Http\Controllers\Api\Parents\ReviewController as ParentReviewController;
+use App\Http\Controllers\Api\Parents\TicketController as ParentTicketController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -169,5 +170,7 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
     Route::post('/bookings/{booking}/review', [ParentReviewController::class, 'store']);
+    Route::get('/tickets', [ParentTicketController::class, 'index']);
+    Route::post('/tickets', [ParentTicketController::class, 'store']);
 
 });

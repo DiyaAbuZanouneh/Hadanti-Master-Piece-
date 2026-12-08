@@ -36,6 +36,8 @@
                 <span data-i18n="parent.nav.notifications">الإشعارات</span>
                 <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
             </a>
+            <a href="/parent/tickets" class="sidebar__link {{ request()->is('parent/tickets') ? 'is-active' : '' }}"
+                data-i18n="parent.nav.tickets">الشكاوى والإلغاء</a>
         </nav>
     </aside>
 

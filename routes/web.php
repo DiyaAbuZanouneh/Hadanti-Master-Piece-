@@ -28,6 +28,7 @@ Route::view('/parent/nurseries', 'parent.nurseries');
 Route::view('/parent/bookings', 'parent.bookings');
 Route::view('/parent/report', 'parent.report');
 Route::view('/parent/notifications', 'parent.notifications');
+Route::view('/parent/tickets', 'parent.tickets');
 Route::view('/admin/payments', 'admin.payments.index');
 Route::view('/admin/reviews', 'admin.reviews.index');
 Route::view('/teacher/profile', 'teacher.profile');
