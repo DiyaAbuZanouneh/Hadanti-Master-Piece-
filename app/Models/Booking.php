@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Models\Child;
 use App\Models\Classroom;
 use App\Models\Nursery;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -65,6 +67,25 @@ class Booking extends Model
         $timeout = $this->accepted_at?->copy()->addHours($timeoutHours);
 
         return $timeout && $timeout->lt($firstDay) ? $timeout : $firstDay;
+    }
+
+    // Booked days in the period; with $after, only the days that come after it
+    public function countDays(?CarbonInterface $after = null): int
+    {
+        $weekdays = $this->days_of_week ? explode(',', $this->days_of_week) : null;
+        $count = 0;
+
+        foreach (CarbonPeriod::create($this->start_date, $this->end_date) as $date) {
+            if ($weekdays && ! in_array(strtolower($date->format('D')), $weekdays, true)) {
+                continue;
+            }
+
+            if (! $after || $date->toDateString() > $after->toDateString()) {
+                $count++;
+            }
+        }
+
+        return $count;
     }
 
     public function parent(): BelongsTo

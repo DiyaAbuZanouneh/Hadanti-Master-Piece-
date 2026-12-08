@@ -109,6 +109,16 @@ function sumPayments(ticket, type, status) {
         .reduce((sum, p) => sum + Number(p.amount), 0);
 }
 
+// A started subscription is refunded for its remaining days, anything else from what was paid
+function refundBasis(preview) {
+    const key = preview.total_days === null ? 'cancelReq.percentOfPaid' : 'cancelReq.percentOfRemaining';
+
+    return t(key)
+        .replace('{percent}', preview.percent)
+        .replace('{remaining}', preview.remaining_days)
+        .replace('{total}', preview.total_days);
+}
+
 // Open requests show the expected refund, closed ones show what was recorded
 function refundAmount(ticket) {
     const amount = ticket.refund_preview ?
@@ -151,9 +161,7 @@ function renderRows() {
         button.type = 'button';
         button.addEventListener('click', () => openModal(tk));
 
-        const percent = tk.refund_preview ?
-            t('cancelReq.percentOfPaid').replace('{percent}', tk.refund_preview.percent) :
-            '';
+        const percent = tk.refund_preview ? refundBasis(tk.refund_preview) : '';
 
         const tr = el('tr');
         tr.append(
@@ -247,7 +255,7 @@ function renderDetails() {
 
     const paid = preview ? preview.paid : sumPayments(tk, 'payment', 'paid');
     const refundLabel = preview ?
-        t('cancelReq.refund') + ' (' + preview.percent + '%)' :
+        t('cancelReq.refund') + ' (' + refundBasis(preview) + ')' :
         t('cancelReq.refund');
 
     moneyBox.replaceChildren(

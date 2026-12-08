@@ -63,11 +63,11 @@ function hideError() {
     pageError.hidden = true;
 }
 
-function tierItem(tone, labelKey, days, percent) {
+function tierItem(tone, labelKey, days, percent, noteKey = 'cancellation.tier.refund') {
     const info = el('div');
     info.append(
         el('strong', '', t(labelKey).replace('{days}', days)),
-        el('small', 'cell-sub', t('cancellation.tier.refund'))
+        el('small', 'cell-sub', t(noteKey))
     );
 
     const value = el('span', 'tier__value', percent === '-' ? '-' : percent + '%');
@@ -89,6 +89,7 @@ function renderPreview() {
     }
 
     items.push(tierItem('none', 'cancellation.tier.none', days, 0));
+    items.push(tierItem('partial', 'cancellation.tier.monthly', days, percent, 'cancellation.tier.remaining'));
     tiers.replaceChildren(...items);
 }
 
