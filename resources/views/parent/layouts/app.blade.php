@@ -29,6 +29,8 @@
                 data-i18n="parent.nav.search">البحث عن حضانة</a>
             <a href="/parent/bookings" class="sidebar__link {{ request()->is('parent/bookings') ? 'is-active' : '' }}"
                 data-i18n="parent.nav.bookings">حجوزاتي</a>
+            <a href="/parent/report" class="sidebar__link {{ request()->is('parent/report') ? 'is-active' : '' }}"
+                data-i18n="parent.nav.report">تقرير طفلي</a>
         </nav>
     </aside>
 
