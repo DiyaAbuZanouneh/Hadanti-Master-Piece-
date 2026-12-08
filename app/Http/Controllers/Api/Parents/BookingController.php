@@ -23,6 +23,12 @@ class BookingController extends Controller
             ->get()
             ->makeHidden('commission_rate');
 
+        $hours = CommissionSetting::current()->payment_timeout_hours;
+
+        $bookings->where('status', 'accepted')->each(
+            fn (Booking $booking) => $booking->setAttribute('pay_before', $booking->paymentDeadline($hours))
+        );
+
         return response()->json(['bookings' => $bookings]);
     }
 

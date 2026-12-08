@@ -13,6 +13,10 @@
                 required>
             <span class="rate-field__unit">%</span>
         </div>
+        <label for="paymentDays" data-i18n="commissions.paymentDays"></label>
+        <div class="rate-field">
+            <input type="number" id="paymentDays" class="input rate-field__input" min="1" max="30" step="1" required>
+        </div>
         <button type="submit" id="defaultBtn" class="btn" data-i18n="common.save" disabled></button>
     </form>
 
@@ -30,6 +34,7 @@
             <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
             <button type="button" class="tab" data-status="cancelled" data-i18n="status.cancelled"></button>
             <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
+            <button type="button" class="tab" data-status="expired" data-i18n="status.expired"></button>
         </div>
     </div>
 
@@ -233,6 +238,7 @@ document.addEventListener('langchange', () => {
 
 const defaultForm = document.getElementById('defaultForm');
 const defaultRate = document.getElementById('defaultRate');
+const paymentDays = document.getElementById('paymentDays');
 const defaultBtn = document.getElementById('defaultBtn');
 const defaultError = document.getElementById('defaultError');
 let defaultErrorKey = null;
@@ -255,6 +261,7 @@ async function loadDefault() {
     }
 
     defaultRate.value = Number(data.default_rate);
+    paymentDays.value = Math.round(data.payment_timeout_hours / 24);
     defaultBtn.disabled = false;
 }
 
@@ -270,7 +277,8 @@ defaultForm.addEventListener('submit', async (e) => {
     } = await apiFetch('/admin/commission-setting', {
         method: 'PUT',
         body: JSON.stringify({
-            default_rate: Number(defaultRate.value)
+            default_rate: Number(defaultRate.value),
+            payment_timeout_hours: Number(paymentDays.value) * 24
         }),
     });
 

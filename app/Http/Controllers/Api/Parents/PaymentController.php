@@ -3,53 +3,48 @@
 namespace App\Http\Controllers\Api\Parents;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
-use App\Models\Notification;
+use App\Models\CommissionSetting;
 use App\Models\Nursery;
 use App\Models\Payment;
-use App\Observers\AdminNotificationObserver;
-use Illuminate\Http\Client\PendingRequest;
+use App\Services\StripeCheckout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 
 class PaymentController extends Controller
 {
     // The dinar is pegged to the dollar
     private const USD_PER_JOD = 1.41044;
 
+    public function __construct(private StripeCheckout $stripe)
+    {
+    }
+
     public function checkout(Request $request, int $booking): JsonResponse
     {
         $record = $request->user()->bookings()->with('nursery:id,name')->findOrFail($booking);
 
-        if ($record->status !== 'accepted' || $record->end_date->toDateString() < today('Asia/Amman')->toDateString()) {
+        if ($record->status !== 'accepted') {
             return $this->refuse('not_payable', 'This booking cannot be paid');
         }
 
         // Older attempts: settle one that was paid, close the rest, so nobody pays twice
-        $attempts = $record->payments()->where('status', 'pending')->where('gateway_ref', 'like', 'cs_%')->get();
-
-        foreach ($attempts as $attempt) {
-            if ($this->settle($attempt)) {
-                return $this->refuse('already_paid', 'This booking is already paid');
-            }
-
-            $this->stripe()->post("checkout/sessions/{$attempt->gateway_ref}/expire");
-            $attempt->update(['status' => 'failed']);
+        if ($this->stripe->closeOpen($record)) {
+            return $this->refuse('already_paid', 'This booking is already paid');
         }
 
-        // Checked after the older attempts, so money already taken is still recorded
+        // Both checked after the older attempts, so money already taken is still recorded
+        if ($record->paymentDeadline(CommissionSetting::current()->payment_timeout_hours)->isPast()) {
+            return $this->refuse('not_payable', 'The time to pay this booking is over');
+        }
+
         if (! Nursery::bookable()->whereKey($record->nursery_id)->exists()) {
             return $this->refuse('nursery_unavailable', 'This nursery cannot take payments now');
         }
 
-
         // The Stripe account does not take JOD: charge the same value in US cents
         $cents = (int) round((float) $record->price * self::USD_PER_JOD * 100);
 
-
-        $session = $this->stripe()->post('checkout/sessions', [
+        $session = $this->stripe->client()->post('checkout/sessions', [
             'mode'       => 'payment',
             'line_items' => [[
                 'quantity'   => 1,
@@ -85,56 +80,7 @@ class PaymentController extends Controller
             ->whereHas('booking', fn ($query) => $query->where('parent_id', $request->user()->id))
             ->firstOrFail();
 
-        return response()->json(['paid' => $this->settle($payment)]);
-    }
-
-    private function settle(Payment $payment): bool
-    {
-        $session = $this->stripe()->get("checkout/sessions/{$payment->gateway_ref}")->throw()->json();
-
-        if (($session['payment_status'] ?? null) !== 'paid') {
-            return false;
-        }
-
-        DB::transaction(function () use ($payment, $session) {
-            $booking = Booking::lockForUpdate()->find($payment->booking_id);
-            $payment->refresh();
-
-            if ($payment->status === 'paid') {
-                return;
-            }
-
-            $payment->update([
-                'status'       => 'paid',
-                'gateway_data' => ['payment_intent' => $session['payment_intent'] ?? null],
-            ]);
-
-            if ($booking->status === 'accepted') {
-                $booking->update(['status' => 'paid', 'paid_at' => now()]);
-            }
-
-            // The admin is told only once the money is really paid
-            app(AdminNotificationObserver::class)->created($payment);
-
-            // The parent's receipt; the check above keeps it to one per payment
-            Notification::create([
-                'user_id' => $booking->parent_id,
-                'type'    => 'payment_received',
-                'title'   => 'Payment received',
-                'body'    => "#{$booking->id} - {$booking->nursery->name} - {$payment->amount} JOD",
-                'link'    => '/parent/bookings',
-            ]);
-        });
-
-        return true;
-    }
-
-    private function stripe(): PendingRequest
-    {
-        return Http::baseUrl('https://api.stripe.com/v1')
-            ->withToken(config('services.stripe.secret'))
-            ->asForm()
-            ->timeout(20);
+        return response()->json(['paid' => $this->stripe->settle($payment)]);
     }
 
     private function refuse(string $code, string $message): JsonResponse

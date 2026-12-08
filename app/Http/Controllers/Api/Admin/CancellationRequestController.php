@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\CancellationPolicy;
 use App\Models\Notification;
 use App\Models\Ticket;
+use App\Services\StripeCheckout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,11 +49,16 @@ class CancellationRequestController extends Controller
         return response()->json($tickets);
     }
 
-    public function approve(Request $request, Ticket $ticket): JsonResponse
+    public function approve(Request $request, Ticket $ticket, StripeCheckout $checkout): JsonResponse
     {
         $data = $request->validate([
             'admin_note' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        // Nobody can pay a cancelled booking; a payment already made is recorded before the refund
+        if ($ticket->category === 'cancellation' && $ticket->status !== 'closed' && $ticket->booking) {
+            $checkout->closeOpen($ticket->booking);
+        }
 
         $refund = DB::transaction(function () use ($request, $ticket, $data) {
             $ticket = $this->lockOpenRequest($ticket);

@@ -17,14 +17,15 @@ class CommissionSettingController extends Controller
     public function update(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'default_rate' => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
+            'default_rate'          => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
+            'payment_timeout_hours' => ['required', 'integer', 'between:24,720'],
         ]);
 
         $setting = CommissionSetting::current();
         $setting->update($data);
 
         return response()->json([
-            'message' => 'Default commission updated',
+            'message' => 'Settings updated',
             'setting' => $setting,
         ]);
     }

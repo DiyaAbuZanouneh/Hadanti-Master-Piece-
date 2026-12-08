@@ -15,6 +15,8 @@ Schedule::command('nurseries:license-reminders')
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 
+Schedule::command('bookings:expire')->hourly()->withoutOverlapping();
+
 Schedule::command('bookings:complete')
     ->dailyAt('00:10')
     ->timezone('Asia/Amman');

@@ -19,6 +19,7 @@
             <button type="button" class="tab" data-status="accepted" data-i18n="status.accepted"></button>
             <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
             <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
+            <button type="button" class="tab" data-status="expired" data-i18n="status.expired"></button>
         </div>
     </div>
 

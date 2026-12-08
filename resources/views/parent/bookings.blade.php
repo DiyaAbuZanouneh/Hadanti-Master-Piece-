@@ -116,9 +116,14 @@ function statusCell(booking) {
     }
 
 
-    const today = new Date().toLocaleDateString('en-CA');
+    // The server sends pay_before for accepted bookings only
+    if (booking.pay_before && new Date(booking.pay_before) > new Date()) {
+        const deadline = new Date(booking.pay_before).toLocaleString(getLang(), {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+        });
+        box.appendChild(el('small', 'cell-sub', `${t('parent.pay.before')}: ${deadline}`));
 
-    if (booking.status === 'accepted' && booking.end_date.slice(0, 10) >= today) {
         const btn = el('button', 'btn', t('parent.pay.button'));
         btn.type = 'button';
         btn.addEventListener('click', () => pay(booking.id, btn));

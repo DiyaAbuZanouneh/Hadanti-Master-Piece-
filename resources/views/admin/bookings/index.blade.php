@@ -45,6 +45,7 @@
             <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
             <button type="button" class="tab" data-status="cancelled" data-i18n="status.cancelled"></button>
             <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
+            <button type="button" class="tab" data-status="expired" data-i18n="status.expired"></button>
         </div>
     </div>
 

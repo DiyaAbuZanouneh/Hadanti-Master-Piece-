@@ -13,7 +13,7 @@ class BookingController extends Controller
     {
 
         $request->validate([
-            'status' => ['nullable', 'in:pending,accepted,rejected,paid,cancelled,completed'],
+            'status' => ['nullable', 'in:pending,accepted,rejected,paid,cancelled,completed,expired'],
             'type'   => ['nullable', 'in:daily,monthly'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);

@@ -46,7 +46,7 @@ class StatsController extends Controller
             'bookings_by_status' => $this->groupCount(
                 Booking::class,
                 'status',
-                ['pending', 'accepted', 'rejected', 'paid', 'cancelled', 'completed']
+                ['pending', 'accepted', 'rejected', 'paid', 'cancelled', 'completed', 'expired']
             ),
             'bookings_by_type' => $this->groupCount(
                 Booking::class,

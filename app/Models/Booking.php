@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class Booking extends Model
 {
@@ -55,6 +56,15 @@ class Booking extends Model
                 ->orWhere(fn ($q) => $q
                     ->where('bookings.status', 'cancelled')
                     ->whereRaw('money.paid > money.refunded')));
+    }
+
+    // An accepted booking must be paid within the timeout, and no later than its first day
+    public function paymentDeadline(int $timeoutHours): Carbon
+    {
+        $firstDay = Carbon::parse($this->start_date->toDateString(), 'Asia/Amman')->endOfDay()->utc();
+        $timeout = $this->accepted_at?->copy()->addHours($timeoutHours);
+
+        return $timeout && $timeout->lt($firstDay) ? $timeout : $firstDay;
     }
 
     public function parent(): BelongsTo
