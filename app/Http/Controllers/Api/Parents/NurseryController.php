@@ -72,12 +72,34 @@ class NurseryController extends Controller
         ]);
     }
 
+    public function teachers(int $nursery): JsonResponse
+    {
+        $teachers = $this->listed($nursery)->teachers()
+            ->where('status', 'active')
+            ->whereHas('user', fn ($user) => $user->where('status', 'active'))
+            ->whereHas('classroom')
+            ->with('user:id,name', 'classroom.ageGroup', 'certificates')
+            ->get()
+            // Background only: no contact details and no files
+            ->map(fn ($teacher) => [
+                'name'             => Str::before(trim($teacher->user->name), ' '),
+                'classroom'        => $teacher->classroom->name,
+                'age_group'        => $teacher->classroom->ageGroup->name,
+                'specialization'   => $teacher->specialization,
+                'qualification'    => $teacher->qualification,
+                'years_experience' => $teacher->years_experience,
+                'bio'              => $teacher->bio,
+                'certificates'     => $teacher->certificates->map->only(['title', 'issuer']),
+            ])
+            ->sortBy('classroom')
+            ->values();
+
+        return response()->json(['teachers' => $teachers]);
+    }
+
     public function reviews(int $nursery): JsonResponse
     {
-        // Same nurseries the search shows, any other gives 404
-        $record = Nursery::where('status', 'approved')
-            ->whereDate('license_expiry', '>=', today('Asia/Amman')->toDateString())
-            ->findOrFail($nursery);
+        $record = $this->listed($nursery);
 
         $reviews = $record->reviews()
             ->where('is_hidden', false)
@@ -95,6 +117,14 @@ class NurseryController extends Controller
             ]);
 
         return response()->json($reviews);
+    }
+
+    // Same nurseries the search shows, any other gives 404
+    private function listed(int $id): Nursery
+    {
+        return Nursery::where('status', 'approved')
+            ->whereDate('license_expiry', '>=', today('Asia/Amman')->toDateString())
+            ->findOrFail($id);
     }
 
     // Straight-line distance between the workplace and the nursery (haversine)

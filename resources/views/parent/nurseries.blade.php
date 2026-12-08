@@ -127,6 +127,21 @@
     </div>
 </div>
 
+<div class="modal" id="teachersModal" hidden>
+    <div class="modal__box">
+        <div class="modal__head">
+            <h2 data-i18n="parent.teachers.title"></h2>
+            <button type="button" id="closeTeachers" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p><strong id="teachersNursery"></strong></p>
+
+        <div class="alert" id="teachersError" data-i18n="common.error" hidden></div>
+        <p class="muted" id="noTeachers" data-i18n="parent.teachers.empty" hidden></p>
+        <div id="teachersList"></div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -172,6 +187,18 @@ function bookButton(nursery) {
     return btn;
 }
 
+function actionsCell(nursery) {
+    const teachers = el('button', 'btn btn--ghost', t('parent.teachers.button'));
+    teachers.type = 'button';
+    teachers.addEventListener('click', () => openTeachers(nursery));
+
+    const book = bookButton(nursery);
+    const box = el('div', 'actions');
+    box.appendChild(teachers);
+    if (book instanceof Node) box.appendChild(book);
+    return box;
+}
+
 function ratingCell(nursery) {
     if (!nursery.reviews_count) return t('parent.reviews.none');
 
@@ -209,7 +236,7 @@ function render() {
             cell(nursery.monthly_price),
             cell(distance),
             cell(ratingCell(nursery)),
-            cell(bookButton(nursery))
+            cell(actionsCell(nursery))
         );
         tbody.appendChild(tr);
     });
@@ -445,9 +472,79 @@ reviewsModal.addEventListener('click', (e) => {
     if (e.target === reviewsModal) closeReviews();
 });
 
+const teachersModal = document.getElementById('teachersModal');
+const teachersList = document.getElementById('teachersList');
+const teachersError = document.getElementById('teachersError');
+const noTeachers = document.getElementById('noTeachers');
+
+let teachersNurseryId = null;
+let teachers = null;
+
+function teacherBox(teacher) {
+    const box = el('div', 'form-group');
+    box.appendChild(stacked(teacher.name, `${teacher.classroom} · ${teacher.age_group}`));
+
+    const years = teacher.years_experience === null ?
+        null :
+        t('parent.teachers.years').replace('{years}', teacher.years_experience);
+    const background = [teacher.specialization, teacher.qualification, years].filter(Boolean).join(' · ');
+
+    if (background) box.appendChild(el('p', '', background));
+    if (teacher.bio) box.appendChild(el('p', '', teacher.bio));
+
+    if (teacher.certificates.length) {
+        const list = teacher.certificates
+            .map((certificate) => [certificate.title, certificate.issuer].filter(Boolean).join(' - '))
+            .join('، ');
+        box.appendChild(el('small', 'cell-sub', `${t('parent.teachers.certificates')}: ${list}`));
+    }
+
+    return box;
+}
+
+function renderTeachers() {
+    noTeachers.hidden = !teachers || teachers.length > 0;
+    teachersList.replaceChildren(...(teachers ?? []).map(teacherBox));
+}
+
+async function openTeachers(nursery) {
+    teachersNurseryId = nursery.id;
+    teachers = null;
+    teachersError.hidden = true;
+    renderTeachers();
+    document.getElementById('teachersNursery').textContent = nursery.name;
+    teachersModal.hidden = false;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/parent/nurseries/${nursery.id}/teachers`);
+
+    // another nursery was opened while this one was loading
+    if (nursery.id !== teachersNurseryId) return;
+
+    if (!ok) {
+        teachersError.hidden = false;
+        return;
+    }
+
+    teachers = data.teachers;
+    renderTeachers();
+}
+
+function closeTeachers() {
+    teachersModal.hidden = true;
+}
+
+document.getElementById('closeTeachers').addEventListener('click', closeTeachers);
+teachersModal.addEventListener('click', (e) => {
+    if (e.target === teachersModal) closeTeachers();
+});
+
 document.addEventListener('langchange', () => {
     render();
     renderReviews();
+    renderTeachers();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (bookErrorKey) bookError.textContent = t(bookErrorKey);
 });
