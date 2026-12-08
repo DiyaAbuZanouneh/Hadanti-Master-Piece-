@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Classroom;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +29,14 @@ class Nursery extends Model
             'license_expiry' => 'date',
             'reviewed_at'    => 'datetime',
         ];
+    }
+
+    // Nurseries parents may see, book and pay: approved, licensed until the given date, owner not blocked
+    public function scopeBookable(Builder $query, ?string $until = null): void
+    {
+        $query->where('status', 'approved')
+            ->whereDate('license_expiry', '>=', $until ?? today('Asia/Amman')->toDateString())
+            ->whereHas('owner', fn ($owner) => $owner->where('status', 'active'));
     }
 
     public function hasExpiredLicense(): bool

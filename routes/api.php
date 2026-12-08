@@ -126,6 +126,10 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/reviews', [OwnerReviewController::class, 'index']);
     Route::post('/reviews/{review}/reply', [OwnerReviewController::class, 'reply']);
     Route::get('/earnings', [OwnerEarningController::class, 'index']);
+    Route::get('/notifications', [AdminNotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
 
 });
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Child;
 use App\Models\Classroom;
 use App\Models\Nursery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,16 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
+    // Earnings are defined here once, for the owner and the admin alike (use with earned()).
+    // A completed booking earns its price; a cancelled one earns what was not refunded.
+    public const GROSS_SQL = "(CASE WHEN bookings.status = 'completed' THEN bookings.price ELSE money.paid END)";
+    public const REFUNDED_SQL = "(CASE WHEN bookings.status = 'completed' THEN 0 ELSE money.refunded END)";
+    public const NET_SQL = '(' . self::GROSS_SQL . ' - ' . self::REFUNDED_SQL . ')';
+    public const COMMISSION_SQL = 'ROUND(' . self::NET_SQL . ' * bookings.commission_rate / 100, 3)';
+
+    // The month it counts in: the end date, or the day it was cancelled
+    public const EARNED_ON_SQL = "(CASE WHEN bookings.status = 'completed' THEN bookings.end_date ELSE DATE(bookings.updated_at) END)";
+
     protected $fillable = [
         'parent_id', 'child_id', 'nursery_id', 'classroom_id', 'type',
         'start_date', 'end_date', 'days_of_week', 'price', 'commission_rate',
@@ -28,6 +39,22 @@ class Booking extends Model
             'accepted_at'     => 'datetime',
             'paid_at'         => 'datetime',
         ];
+    }
+
+    public function scopeEarned(Builder $query): void
+    {
+        $money = Payment::settled()
+            ->groupBy('booking_id')
+            ->selectRaw("booking_id,
+                SUM(CASE WHEN type = 'payment' THEN amount ELSE 0 END) AS paid,
+                SUM(CASE WHEN type = 'refund' THEN amount ELSE 0 END) AS refunded");
+
+        $query->leftJoinSub($money, 'money', 'money.booking_id', '=', 'bookings.id')
+            ->where(fn ($q) => $q
+                ->where('bookings.status', 'completed')
+                ->orWhere(fn ($q) => $q
+                    ->where('bookings.status', 'cancelled')
+                    ->whereRaw('money.paid > money.refunded')));
     }
 
     public function parent(): BelongsTo

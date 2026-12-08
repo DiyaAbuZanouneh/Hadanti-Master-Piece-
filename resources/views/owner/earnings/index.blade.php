@@ -106,10 +106,14 @@ function renderRows() {
 
     rows.forEach((b) => {
         const tr = el('tr');
+        const period = stacked(t('bookings.type.' + b.type), periodText(b));
+        // a cancelled booking is listed for the money that was not refunded
+        if (b.status === 'cancelled') period.appendChild(statusBadge(b.status));
+
         tr.append(
             cell(b.child.name),
-            cell(stacked(t('bookings.type.' + b.type), periodText(b))),
-            cell(b.price),
+            cell(period),
+            cell(b.amount),
             cell(stacked(b.commission, `${Number(b.commission_rate)}%`)),
             cell(b.net)
         );

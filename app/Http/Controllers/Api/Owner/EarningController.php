@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,13 +17,13 @@ class EarningController extends Controller
             return response()->json(['has_nursery' => false]);
         }
 
-        // Only completed bookings count as earnings
-        $completed = $nursery->bookings()->where('status', 'completed');
+        // Completed bookings, and cancelled ones that kept some money
+        $earned = $nursery->bookings()->earned();
 
-        $totals = (clone $completed)
-            ->selectRaw('COUNT(*) as count')
-            ->selectRaw('COALESCE(SUM(price), 0) as total')
-            ->selectRaw('COALESCE(SUM(ROUND(price * commission_rate / 100, 3)), 0) as commission')
+        $totals = (clone $earned)
+            ->selectRaw("COUNT(CASE WHEN bookings.status = 'completed' THEN 1 END) as count")
+            ->selectRaw('COALESCE(SUM(' . Booking::NET_SQL . '), 0) as total')
+            ->selectRaw('COALESCE(SUM(' . Booking::COMMISSION_SQL . '), 0) as commission')
             ->toBase()
             ->first();
 
@@ -34,12 +35,17 @@ class EarningController extends Controller
                 'commission' => number_format((float) $totals->commission, 3, '.', ''),
                 'net'        => number_format($totals->total - $totals->commission, 3, '.', ''),
             ],
-            'bookings'    => $completed
-                ->select('id', 'child_id', 'type', 'start_date', 'end_date', 'price', 'commission_rate')
-                ->selectRaw('ROUND(price * commission_rate / 100, 3) as commission')
-                ->selectRaw('price - ROUND(price * commission_rate / 100, 3) as net')
+            'bookings'    => $earned
+                ->select(
+                    'bookings.id', 'bookings.child_id', 'bookings.type', 'bookings.status',
+                    'bookings.start_date', 'bookings.end_date', 'bookings.commission_rate'
+                )
+                ->selectRaw(Booking::NET_SQL . ' as amount')
+                ->selectRaw(Booking::COMMISSION_SQL . ' as commission')
+                ->selectRaw(Booking::NET_SQL . ' - ' . Booking::COMMISSION_SQL . ' as net')
                 ->with('child:id,name')
-                ->latest('end_date')
+                ->orderByRaw(Booking::EARNED_ON_SQL . ' DESC')
+                ->orderByDesc('bookings.id')
                 ->paginate(10),
         ]);
     }

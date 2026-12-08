@@ -33,6 +33,11 @@
                 data-i18n="owner.nav.reviews">المراجعات</a> <a href="/owner/earnings"
                 class="sidebar__link {{ request()->is('owner/earnings') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.earnings">الأرباح</a>
+            <a href="/owner/notifications"
+                class="sidebar__link {{ request()->is('owner/notifications') ? 'is-active' : '' }}">
+                <span data-i18n="owner.nav.notifications">الإشعارات</span>
+                <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
+            </a>
         </nav>
     </aside>
 
@@ -116,6 +121,27 @@
     });
 
     requireRole('owner');
+
+    const notifCount = document.getElementById('notifCount');
+    let unread = null;
+
+    async function refreshUnread() {
+        const {
+            ok,
+            data
+        } = await apiFetch('/owner/notifications/unread-count');
+        if (!ok) return;
+
+        // something new arrived since the last check
+        if (unread !== null && data.count > unread) flash('parent.flash.newNotification');
+
+        unread = data.count;
+        notifCount.textContent = unread;
+        notifCount.style.display = unread ? '' : 'none';
+    }
+
+    refreshUnread();
+    setInterval(refreshUnread, 30000);
     </script>
     @stack('scripts')
 </body>

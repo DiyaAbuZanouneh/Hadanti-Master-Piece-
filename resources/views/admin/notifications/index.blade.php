@@ -34,6 +34,7 @@ const TYPE_STYLES = {
     new_payment: ['--i-card', 'green'],
     new_review: ['--i-star', 'amber'],
     license_expiring: ['--i-file', 'red'],
+    license_expired: ['--i-file', 'red'],
 };
 
 const list = document.getElementById('list');

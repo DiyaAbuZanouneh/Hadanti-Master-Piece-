@@ -95,6 +95,7 @@ async function pay(bookingId, button) {
         const codeKeys = {
             not_payable: 'parent.error.notPayable',
             already_paid: 'parent.error.alreadyPaid',
+            nursery_unavailable: 'parent.error.nurseryUnavailable',
         };
         showPageError(codeKeys[data.code] ?? 'parent.error.payment');
         load();

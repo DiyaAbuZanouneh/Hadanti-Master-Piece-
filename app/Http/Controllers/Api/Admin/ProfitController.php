@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
+use App\Models\Booking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ProfitController extends Controller
 {
@@ -19,18 +20,21 @@ class ProfitController extends Controller
         $month = $request->input('month') ?? now()->format('Y-m');
         $start = Carbon::createFromFormat('!Y-m', $month);
 
-        $rows = Payment::settled()
-            ->join('bookings', 'bookings.id', '=', 'payments.booking_id')
+        // The same earnings the owner sees, grouped by nursery
+        $rows = Booking::earned()
             ->join('nurseries', 'nurseries.id', '=', 'bookings.nursery_id')
-            ->whereBetween('payments.created_at', [$start, $start->copy()->endOfMonth()])
+            ->whereBetween(DB::raw(Booking::EARNED_ON_SQL), [
+                $start->toDateString(),
+                $start->copy()->endOfMonth()->toDateString(),
+            ])
             ->groupBy('nurseries.id', 'nurseries.name')
-            ->selectRaw("
+            ->selectRaw('
                 nurseries.id AS nursery_id,
                 nurseries.name AS nursery_name,
-                SUM(CASE WHEN payments.type = 'payment' THEN payments.amount ELSE 0 END) AS paid,
-                SUM(CASE WHEN payments.type = 'refund' THEN payments.amount ELSE 0 END) AS refunded,
-                SUM(" . Payment::COMMISSION_SQL . ") AS commission
-            ")
+                SUM(' . Booking::GROSS_SQL . ') AS paid,
+                SUM(' . Booking::REFUNDED_SQL . ') AS refunded,
+                SUM(' . Booking::COMMISSION_SQL . ') AS commission
+            ')
             ->orderByDesc('commission')
             ->toBase()
             ->get()

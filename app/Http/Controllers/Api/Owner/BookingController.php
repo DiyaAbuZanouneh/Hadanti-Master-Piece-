@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Classroom;
 use App\Models\Notification;
+use App\Models\Nursery;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,14 @@ class BookingController extends Controller
                     Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id)->whereNull('deleted_at'),
             ],
         ]);
+
+        // A suspended or unlicensed nursery may still reject, but not accept
+        if (! Nursery::bookable()->whereKey($nursery->id)->exists()) {
+            return response()->json([
+                'message' => 'Your nursery cannot accept bookings now',
+                'code'    => 'nursery_inactive',
+            ], 409);
+        }
 
         // Locks stop two accepts from taking the same last seat
         return DB::transaction(function () use ($booking, $data) {

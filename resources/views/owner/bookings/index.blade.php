@@ -265,6 +265,7 @@ form.addEventListener('submit', async (e) => {
             age_mismatch: 'owner.error.ageMismatch',
             classroom_full: 'owner.error.classroomFull',
             not_pending: 'owner.error.notPending',
+            nursery_inactive: 'owner.error.nurseryInactive',
         };
         const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
 

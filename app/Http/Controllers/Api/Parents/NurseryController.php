@@ -23,9 +23,7 @@ class NurseryController extends Controller
         $user = $request->user();
         $today = today('Asia/Amman')->toDateString();
 
-        $query = Nursery::query()
-            ->where('status', 'approved')
-            ->whereDate('license_expiry', '>=', $today);
+        $query = Nursery::query()->bookable($today);
 
         if (! empty($filters['child_id'])) {
             $child = $user->children()->findOrFail($filters['child_id']);
@@ -122,9 +120,7 @@ class NurseryController extends Controller
     // Same nurseries the search shows, any other gives 404
     private function listed(int $id): Nursery
     {
-        return Nursery::where('status', 'approved')
-            ->whereDate('license_expiry', '>=', today('Asia/Amman')->toDateString())
-            ->findOrFail($id);
+        return Nursery::bookable()->findOrFail($id);
     }
 
     // Straight-line distance between the workplace and the nursery (haversine)

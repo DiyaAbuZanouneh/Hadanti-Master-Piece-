@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Parents;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Notification;
+use App\Models\Nursery;
 use App\Models\Payment;
 use App\Observers\AdminNotificationObserver;
 use Illuminate\Http\Client\PendingRequest;
@@ -36,6 +37,11 @@ class PaymentController extends Controller
 
             $this->stripe()->post("checkout/sessions/{$attempt->gateway_ref}/expire");
             $attempt->update(['status' => 'failed']);
+        }
+
+        // Checked after the older attempts, so money already taken is still recorded
+        if (! Nursery::bookable()->whereKey($record->nursery_id)->exists()) {
+            return $this->refuse('nursery_unavailable', 'This nursery cannot take payments now');
         }
 
 

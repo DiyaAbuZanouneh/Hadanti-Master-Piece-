@@ -44,9 +44,7 @@ class BookingController extends Controller
         $start = Carbon::parse($data['date']);
         $end = $monthly ? $start->copy()->addMonthNoOverflow()->subDay() : $start->copy();
 
-        $nursery = Nursery::where('status', 'approved')
-            ->whereDate('license_expiry', '>=', $end->toDateString())
-            ->find($data['nursery_id']);
+        $nursery = Nursery::bookable($end->toDateString())->find($data['nursery_id']);
 
         $price = $monthly ? $nursery?->monthly_price : $nursery?->daily_price;
 
