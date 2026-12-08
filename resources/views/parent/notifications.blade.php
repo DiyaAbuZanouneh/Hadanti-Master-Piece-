@@ -35,6 +35,9 @@ const TYPE_KEYS = {
     booking_cancelled: 'parent.notif.cancelled',
     booking_refunded: 'parent.notif.refunded',
     booking_expired: 'parent.notif.expired',
+    booking_renewed: 'parent.notif.renewed',
+    renewal_failed: 'parent.notif.renewalFailed',
+    subscription_suspended: 'parent.notif.suspended',
     cancellation_rejected: 'parent.notif.cancelRejected',
 };
 

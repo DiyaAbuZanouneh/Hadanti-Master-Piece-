@@ -61,10 +61,13 @@ class ExpireUnpaidBookings extends Command
 
     private function notify(Booking $booking, int $userId, string $link): void
     {
+        // An unpaid renewal does not just end: the child is suspended
+        $renewal = $booking->renewed_from_id !== null;
+
         Notification::create([
             'user_id' => $userId,
-            'type'    => 'booking_expired',
-            'title'   => 'Booking expired',
+            'type'    => $renewal ? 'subscription_suspended' : 'booking_expired',
+            'title'   => $renewal ? 'Subscription suspended' : 'Booking expired',
             'body'    => "#{$booking->id} - {$booking->nursery->name}",
             'link'    => $link,
         ]);

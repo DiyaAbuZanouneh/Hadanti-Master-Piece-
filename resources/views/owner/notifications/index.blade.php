@@ -32,6 +32,8 @@ const TYPE_KEYS = {
     license_expiring: 'owner.notif.licenseExpiring',
     license_expired: 'owner.notif.licenseExpired',
     booking_expired: 'owner.notif.bookingExpired',
+    booking_renewed: 'owner.notif.renewed',
+    subscription_suspended: 'owner.notif.suspended',
 };
 
 const pageError = document.getElementById('pageError');

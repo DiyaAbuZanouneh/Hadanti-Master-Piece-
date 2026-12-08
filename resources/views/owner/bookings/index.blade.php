@@ -49,6 +49,26 @@
     </div>
 </div>
 
+<div class="card" id="suspendedCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.suspended.title"></h2>
+    <p class="info-note" data-i18n="owner.suspended.note"></p>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th data-i18n="owner.bookings.child"></th>
+                    <th data-i18n="owner.bookings.parent"></th>
+                    <th data-i18n="owner.bookings.classroom"></th>
+                    <th data-i18n="owner.suspended.since"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
+                </tr>
+            </thead>
+            <tbody id="suspendedBody"></tbody>
+        </table>
+    </div>
+</div>
+
 <div class="modal" id="modal" hidden>
     <form class="modal__box" id="form">
         <div class="modal__head">
@@ -96,6 +116,7 @@ const saveBtn = document.getElementById('saveBtn');
 const modalError = document.getElementById('modalError');
 
 let rows = [];
+let suspended = [];
 let classrooms = [];
 let currentStatus = '';
 let currentPage = 1;
@@ -177,6 +198,37 @@ function renderRows() {
     nextBtn.disabled = currentPage >= lastPage;
 }
 
+function renderSuspended() {
+    document.getElementById('suspendedCard').hidden = suspended.length === 0;
+
+    document.getElementById('suspendedBody').replaceChildren(...suspended.map((b) => {
+        const tr = el('tr');
+        tr.append(
+            cell(b.child.name),
+            cell(stacked(b.parent.name, b.parent.phone ?? '-')),
+            cell(b.classroom?.name),
+            cell(formatDate(b.updated_at)),
+            cell(actionButton('owner.suspended.remove', 'btn btn--danger', () => removeChild(b)))
+        );
+        return tr;
+    }));
+}
+
+async function removeChild(booking) {
+    if (!await confirmAction('owner.suspended.confirm', true)) return;
+
+    const {
+        ok
+    } = await apiFetch(`/owner/bookings/${booking.id}/remove`, {
+        method: 'POST'
+    });
+
+    if (ok) flash('owner.suspended.removed');
+    else showPageError('common.error');
+
+    load(currentPage);
+}
+
 async function load(page = 1) {
     const params = new URLSearchParams({
         page
@@ -201,7 +253,9 @@ async function load(page = 1) {
     currentPage = data.bookings.current_page;
     lastPage = data.bookings.last_page;
     classrooms = data.classrooms;
+    suspended = data.suspended;
     renderRows();
+    renderSuspended();
 }
 
 function setModalTexts() {
@@ -297,6 +351,7 @@ modal.addEventListener('click', (e) => {
 
 document.addEventListener('langchange', () => {
     renderRows();
+    renderSuspended();
     if (!modal.hidden) setModalTexts();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);

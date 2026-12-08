@@ -107,9 +107,50 @@ async function pay(bookingId, button) {
 }
 
 
+// A new month from today, then straight to the payment page
+async function resume(bookingId, button) {
+    if (!await confirmAction('parent.resume.confirm')) return;
+
+    pageErrorKey = null;
+    pageError.hidden = true;
+    button.disabled = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/parent/bookings/${bookingId}/resume`, {
+        method: 'POST'
+    });
+
+    if (!ok) {
+        const codeKeys = {
+            nursery_unavailable: 'parent.error.nurseryUnavailable',
+            classroom_gone: 'parent.error.resumeNoSeat',
+            classroom_full: 'parent.error.resumeNoSeat',
+            age_mismatch: 'parent.error.resumeAge',
+            already_booked: 'parent.error.resumeBusy',
+        };
+        showPageError(codeKeys[data.code] ?? 'common.error');
+        load();
+        return;
+    }
+
+    pay(bookingId, button);
+}
+
 function statusCell(booking) {
     const box = el('div');
-    box.appendChild(statusBadge(booking.status));
+
+    if (booking.is_suspended) {
+        box.appendChild(el('span', 'badge badge--suspended', t('parent.resume.badge')));
+
+        const btn = el('button', 'btn', t('parent.resume.button'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => resume(booking.id, btn));
+        box.appendChild(btn);
+    } else {
+        box.appendChild(statusBadge(booking.status));
+    }
 
     if (booking.status === 'rejected' && booking.reject_reason) {
         box.appendChild(el('small', 'cell-sub', booking.reject_reason));

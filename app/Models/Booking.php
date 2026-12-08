@@ -8,6 +8,7 @@ use App\Models\Nursery;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +31,7 @@ class Booking extends Model
         'parent_id', 'child_id', 'nursery_id', 'classroom_id', 'type',
         'start_date', 'end_date', 'days_of_week', 'price', 'commission_rate',
         'status', 'reject_reason', 'renewed_from_id', 'accepted_at', 'paid_at',
+        'removed_at',
     ];
 
     protected function casts(): array
@@ -41,6 +43,7 @@ class Booking extends Model
             'commission_rate' => 'decimal:2',
             'accepted_at'     => 'datetime',
             'paid_at'         => 'datetime',
+            'removed_at'      => 'datetime',
         ];
     }
 
@@ -69,23 +72,92 @@ class Booking extends Model
         return $timeout && $timeout->lt($firstDay) ? $timeout : $firstDay;
     }
 
+    // A subscription whose renewal was not paid: the child stays listed, without a seat,
+    // until the owner removes them or the child gets another booking in this nursery
+    public function scopeSuspended(Builder $query): void
+    {
+        $query->where('bookings.status', 'expired')
+            ->whereNotNull('bookings.renewed_from_id')
+            ->whereNull('bookings.removed_at')
+            ->whereNotExists(fn ($other) => $other->from('bookings as other')
+                ->whereColumn('other.child_id', 'bookings.child_id')
+                ->whereColumn('other.nursery_id', 'bookings.nursery_id')
+                ->where(fn ($q) => $q
+                    ->whereIn('other.status', ['pending', 'accepted', 'paid'])
+                    ->orWhere(fn ($q) => $q
+                        ->where('other.status', 'completed')
+                        ->whereColumn('other.id', '>', 'bookings.id'))));
+    }
+
+    // days_of_week is a MySQL SET such as "sun,mon"; empty means every day in the range
+    public function covers(CarbonInterface $date): bool
+    {
+        $days = $this->days_of_week;
+
+        return $date->betweenIncluded($this->start_date, $this->end_date)
+            && (! $days || in_array(strtolower($date->format('D')), explode(',', $days), true));
+    }
+
     // Booked days in the period; with $after, only the days that come after it
     public function countDays(?CarbonInterface $after = null): int
     {
-        $weekdays = $this->days_of_week ? explode(',', $this->days_of_week) : null;
         $count = 0;
 
         foreach (CarbonPeriod::create($this->start_date, $this->end_date) as $date) {
-            if ($weekdays && ! in_array(strtolower($date->format('D')), $weekdays, true)) {
-                continue;
-            }
-
-            if (! $after || $date->toDateString() > $after->toDateString()) {
+            if ($this->covers($date) && (! $after || $date->toDateString() > $after->toDateString())) {
                 $count++;
             }
         }
 
         return $count;
+    }
+
+    public function fitsAgeGroup(Classroom $classroom): bool
+    {
+        $months = (int) $this->child->birth_date->diffInMonths($this->start_date);
+        $group = $classroom->ageGroup;
+
+        return $months >= $group->min_months && $months <= $group->max_months;
+    }
+
+    // Full means some day of this booking already has as many children as seats
+    public function isClassroomFull(Classroom $classroom): bool
+    {
+        $others = $this->activeDuringThisPeriod($classroom->bookings()->getQuery(), ['accepted', 'paid']);
+
+        foreach (CarbonPeriod::create($this->start_date, $this->end_date) as $date) {
+            if ($this->covers($date) && $others->filter(fn ($other) => $other->covers($date))->count() >= $classroom->capacity) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // True when the child already has an active booking on one of these days
+    public function childIsBusy(): bool
+    {
+        $others = $this->activeDuringThisPeriod(
+            static::where('child_id', $this->child_id),
+            ['pending', 'accepted', 'paid']
+        );
+
+        foreach (CarbonPeriod::create($this->start_date, $this->end_date) as $date) {
+            if ($this->covers($date) && $others->contains(fn ($other) => $other->covers($date))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function activeDuringThisPeriod(Builder $query, array $statuses): Collection
+    {
+        return $query->whereIn('status', $statuses)
+            ->when($this->id, fn ($q, $id) => $q->whereKeyNot($id))
+            ->whereDate('start_date', '<=', $this->end_date)
+            ->whereDate('end_date', '>=', $this->start_date)
+            ->get();
     }
 
     public function parent(): BelongsTo

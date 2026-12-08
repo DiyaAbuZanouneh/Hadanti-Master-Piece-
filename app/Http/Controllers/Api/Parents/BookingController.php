@@ -6,9 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\CommissionSetting;
 use App\Models\Nursery;
+use App\Services\Subscriptions;
 use Carbon\Carbon;
-use Carbon\CarbonInterface;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +26,12 @@ class BookingController extends Controller
 
         $bookings->where('status', 'accepted')->each(
             fn (Booking $booking) => $booking->setAttribute('pay_before', $booking->paymentDeadline($hours))
+        );
+
+        $suspended = $request->user()->bookings()->suspended()->pluck('bookings.id');
+
+        $bookings->whereIn('id', $suspended)->each(
+            fn (Booking $booking) => $booking->setAttribute('is_suspended', true)
         );
 
         return response()->json(['bookings' => $bookings]);
@@ -85,7 +90,7 @@ class BookingController extends Controller
             // Locks the child, so a double click cannot create two bookings
             $user->children()->whereKey($child->id)->lockForUpdate()->first();
 
-            if ($this->overlaps($booking)) {
+            if ($booking->childIsBusy()) {
                 return $this->refuse('already_booked', 'The child already has a booking on one of these days');
             }
 
@@ -97,31 +102,29 @@ class BookingController extends Controller
         });
     }
 
-    // True when the child already has an active booking on one of the new days
-    private function overlaps(Booking $booking): bool
+    // A suspended child comes back: a new month from today, to be paid the same day
+    public function resume(Request $request, int $booking, Subscriptions $subscriptions): JsonResponse
     {
-        $others = Booking::where('child_id', $booking->child_id)
-            ->whereIn('status', ['pending', 'accepted', 'paid'])
-            ->whereDate('start_date', '<=', $booking->end_date)
-            ->whereDate('end_date', '>=', $booking->start_date)
-            ->get();
+        return DB::transaction(function () use ($request, $booking, $subscriptions) {
+            $record = $request->user()->bookings()->suspended()->lockForUpdate()->find($booking);
 
-        foreach (CarbonPeriod::create($booking->start_date, $booking->end_date) as $date) {
-            if ($this->covers($booking, $date) && $others->contains(fn ($other) => $this->covers($other, $date))) {
-                return true;
+            if (! $record) {
+                return $this->refuse('not_suspended', 'This subscription is not suspended');
             }
-        }
 
-        return false;
-    }
+            $start = Carbon::parse(today('Asia/Amman')->toDateString());
 
-    // days_of_week is a MySQL SET such as "sun,mon"; empty means every day in the range
-    private function covers(Booking $booking, CarbonInterface $date): bool
-    {
-        $days = $booking->days_of_week;
+            $record->start_date = $start;
+            $record->end_date = $start->copy()->addMonthNoOverflow()->subDay();
 
-        return $date->betweenIncluded($booking->start_date, $booking->end_date)
-            && (! $days || in_array(strtolower($date->format('D')), explode(',', $days), true));
+            $blocker = $subscriptions->reserve($record);
+
+            if ($blocker) {
+                return $this->refuse($blocker, 'This subscription cannot be resumed now');
+            }
+
+            return response()->json(['message' => 'Subscription resumed, waiting for payment']);
+        });
     }
 
     private function refuse(string $code, string $message): JsonResponse

@@ -17,6 +17,8 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 Schedule::command('bookings:expire')->hourly()->withoutOverlapping();
 
+Schedule::command('bookings:renew')->dailyAt('00:20')->timezone('Asia/Amman')->withoutOverlapping();
+
 Schedule::command('bookings:complete')
     ->dailyAt('00:10')
     ->timezone('Asia/Amman');

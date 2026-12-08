@@ -58,6 +58,10 @@ class CancellationRequestController extends Controller
         // Nobody can pay a cancelled booking; a payment already made is recorded before the refund
         if ($ticket->category === 'cancellation' && $ticket->status !== 'closed' && $ticket->booking) {
             $checkout->closeOpen($ticket->booking);
+
+            foreach ($ticket->booking->renewals()->where('status', 'accepted')->get() as $renewal) {
+                $checkout->closeOpen($renewal);
+            }
         }
 
         $refund = DB::transaction(function () use ($request, $ticket, $data) {
@@ -83,6 +87,10 @@ class CancellationRequestController extends Controller
             }
 
             $booking->update(['status' => 'cancelled']);
+
+            // The next month goes with it: an unpaid renewal is cancelled, a suspended child leaves the list
+            $booking->renewals()->where('status', 'accepted')->update(['status' => 'cancelled']);
+            $booking->renewals()->where('status', 'expired')->update(['removed_at' => now()]);
             $this->closeTicket($ticket, $request, $data['admin_note'] ?? null);
 
             if ($refund['amount'] > 0) {

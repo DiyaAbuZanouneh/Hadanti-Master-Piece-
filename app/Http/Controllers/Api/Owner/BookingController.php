@@ -7,8 +7,6 @@ use App\Models\Booking;
 use App\Models\Classroom;
 use App\Models\Notification;
 use App\Models\Nursery;
-use Carbon\CarbonInterface;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +34,29 @@ class BookingController extends Controller
                 ->latest()
                 ->paginate(10),
             'classrooms'  => $nursery->classrooms()->orderBy('name')->get(['id', 'name', 'capacity']),
+            'suspended'   => $nursery->bookings()
+                ->suspended()
+                ->with('child:id,name', 'parent:id,name,phone', 'classroom:id,name')
+                ->latest('updated_at')
+                ->get(),
         ]);
+    }
+
+    // Takes a suspended child off the list; the booking history stays
+    public function remove(Request $request, Booking $booking): JsonResponse
+    {
+        abort_unless($booking->nursery_id === $request->user()->nursery?->id, 404);
+
+        if (! Booking::suspended()->whereKey($booking->id)->exists()) {
+            return response()->json([
+                'message' => 'This child is not suspended',
+                'code'    => 'not_suspended',
+            ], 409);
+        }
+
+        $booking->update(['removed_at' => now()]);
+
+        return response()->json(['message' => 'Child removed']);
     }
 
     public function accept(Request $request, Booking $booking): JsonResponse
@@ -70,14 +90,14 @@ class BookingController extends Controller
                 return $this->notPending();
             }
 
-            if (! $this->fitsAgeGroup($classroom, $booking)) {
+            if (! $booking->fitsAgeGroup($classroom)) {
                 return response()->json([
                     'message' => 'The child age does not fit this classroom',
                     'code'    => 'age_mismatch',
                 ], 409);
             }
 
-            if ($this->isFull($classroom, $booking)) {
+            if ($booking->isClassroomFull($classroom)) {
                 return response()->json([
                     'message' => 'The classroom is full',
                     'code'    => 'classroom_full',
@@ -139,51 +159,11 @@ $this->notifyParent($booking, 'booking_accepted', 'Booking accepted');
         ]);
     }
 
-    private function fitsAgeGroup(Classroom $classroom, Booking $booking): bool
-    {
-        $months = (int) $booking->child->birth_date->diffInMonths($booking->start_date);
-        $group = $classroom->ageGroup;
-
-        return $months >= $group->min_months && $months <= $group->max_months;
-    }
-
     private function notPending(): JsonResponse
     {
         return response()->json([
             'message' => 'Only pending bookings can be answered',
             'code'    => 'not_pending',
         ], 409);
-    }
-
-    // Full means some day of this booking already has as many children as seats
-    private function isFull(Classroom $classroom, Booking $booking): bool
-    {
-        $others = $classroom->bookings()
-            ->whereIn('status', ['accepted', 'paid'])
-            ->whereKeyNot($booking->id)
-            ->whereDate('start_date', '<=', $booking->end_date)
-            ->whereDate('end_date', '>=', $booking->start_date)
-            ->get();
-
-        foreach (CarbonPeriod::create($booking->start_date, $booking->end_date) as $date) {
-            if (! $this->covers($booking, $date)) {
-                continue;
-            }
-
-            if ($others->filter(fn ($other) => $this->covers($other, $date))->count() >= $classroom->capacity) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // days_of_week is a MySQL SET such as "sun,mon"; empty means every day in the range
-    private function covers(Booking $booking, CarbonInterface $date): bool
-    {
-        $days = $booking->days_of_week;
-
-        return $date->betweenIncluded($booking->start_date, $booking->end_date)
-            && (! $days || in_array(strtolower($date->format('D')), explode(',', $days), true));
     }
 }
