@@ -7,6 +7,7 @@ use App\Models\Nursery;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class NurseryController extends Controller
 {
@@ -48,12 +49,19 @@ class NurseryController extends Controller
             $query->where('end_time', '>=', $filters['to']);
         }
 
-        // Only public columns: no license or owner data
+        // Reviews the admin hid do not count
+        $visible = fn ($reviews) => $reviews->where('is_hidden', false);
+
+        // Only public columns: no license or owner data.
+        // select() must come before withCount(), which would otherwise select every column
         $nurseries = $query->orderBy('name')
-            ->get([
+            ->select([
                 'id', 'name', 'region', 'address', 'phone', 'start_time', 'end_time',
                 'daily_price', 'monthly_price', 'lat', 'lng',
             ])
+            ->withCount(['reviews' => $visible])
+            ->withAvg(['reviews' => $visible], 'stars')
+            ->get()
             ->each(fn ($nursery) => $nursery->setAttribute('distance_km', $this->distanceKm($user, $nursery)))
             ->sortBy(fn ($nursery) => $nursery->distance_km ?? PHP_INT_MAX)
             ->values();
@@ -62,6 +70,31 @@ class NurseryController extends Controller
             'nurseries'    => $nurseries,
             'has_location' => $user->work_lat !== null && $user->work_lng !== null,
         ]);
+    }
+
+    public function reviews(int $nursery): JsonResponse
+    {
+        // Same nurseries the search shows, any other gives 404
+        $record = Nursery::where('status', 'approved')
+            ->whereDate('license_expiry', '>=', today('Asia/Amman')->toDateString())
+            ->findOrFail($nursery);
+
+        $reviews = $record->reviews()
+            ->where('is_hidden', false)
+            ->with('parent:id,name')
+            ->latest()
+            ->latest('id')
+            ->paginate(10)
+            // First name only: other parents read this
+            ->through(fn ($review) => [
+                'author'     => Str::before(trim($review->parent->name), ' '),
+                'stars'      => $review->stars,
+                'comment'    => $review->comment,
+                'reply'      => $review->reply,
+                'created_at' => $review->created_at,
+            ]);
+
+        return response()->json($reviews);
     }
 
     // Straight-line distance between the workplace and the nursery (haversine)

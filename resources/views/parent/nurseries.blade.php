@@ -49,6 +49,7 @@
                     <th data-i18n="owner.schedule.daily"></th>
                     <th data-i18n="owner.schedule.monthly"></th>
                     <th data-i18n="parent.search.distance"></th>
+                    <th data-i18n="parent.search.rating"></th>
                     <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
@@ -108,6 +109,24 @@
     </form>
 </div>
 
+<div class="modal" id="reviewsModal" hidden>
+    <div class="modal__box">
+        <div class="modal__head">
+            <h2 data-i18n="parent.reviews.title"></h2>
+            <button type="button" id="closeReviews" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p><strong id="reviewsNursery"></strong></p>
+
+        <div class="alert" id="reviewsError" data-i18n="common.error" hidden></div>
+        <div id="reviewsList"></div>
+
+        <div class="modal__actions">
+            <button type="button" id="moreReviews" class="btn btn--ghost" data-i18n="parent.notif.more" hidden></button>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -153,6 +172,20 @@ function bookButton(nursery) {
     return btn;
 }
 
+function ratingCell(nursery) {
+    if (!nursery.reviews_count) return t('parent.reviews.none');
+
+    const average = Number(nursery.reviews_avg_stars).toFixed(1);
+    const btn = el('button', 'btn btn--ghost',
+        t('parent.reviews.show').replace('{count}', nursery.reviews_count));
+    btn.type = 'button';
+    btn.addEventListener('click', () => openReviews(nursery));
+
+    const box = el('div');
+    box.append(el('strong', '', `★ ${average}`), btn);
+    return box;
+}
+
 function render() {
     if (!result) return;
 
@@ -175,6 +208,7 @@ function render() {
             cell(nursery.daily_price),
             cell(nursery.monthly_price),
             cell(distance),
+            cell(ratingCell(nursery)),
             cell(bookButton(nursery))
         );
         tbody.appendChild(tr);
@@ -339,8 +373,81 @@ bookModal.addEventListener('click', (e) => {
     if (e.target === bookModal) closeBooking();
 });
 
+const reviewsModal = document.getElementById('reviewsModal');
+const reviewsList = document.getElementById('reviewsList');
+const reviewsError = document.getElementById('reviewsError');
+const moreReviews = document.getElementById('moreReviews');
+
+let reviewsNurseryId = null;
+let reviews = [];
+let reviewsPage = 1;
+
+function renderReviews() {
+    reviewsList.replaceChildren(...reviews.map((review) => {
+        const head = `${'★'.repeat(review.stars)} · ${review.author} · ${formatDate(review.created_at)}`;
+        const box = el('div', 'form-group');
+        box.appendChild(el('strong', '', head));
+
+        if (review.comment) box.appendChild(el('p', '', review.comment));
+
+        if (review.reply) {
+            box.appendChild(el('small', 'cell-sub', `${t('parent.review.reply')}: ${review.reply}`));
+        }
+
+        return box;
+    }));
+}
+
+async function loadReviews() {
+    const id = reviewsNurseryId;
+    reviewsError.hidden = true;
+    moreReviews.disabled = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/parent/nurseries/${id}/reviews?page=${reviewsPage}`);
+
+    // another nursery was opened while this one was loading
+    if (id !== reviewsNurseryId) return;
+
+    moreReviews.disabled = false;
+
+    if (!ok) {
+        reviewsError.hidden = false;
+        return;
+    }
+
+    reviews = reviews.concat(data.data);
+    reviewsPage = data.current_page + 1;
+    moreReviews.hidden = data.current_page >= data.last_page;
+    renderReviews();
+}
+
+function openReviews(nursery) {
+    reviewsNurseryId = nursery.id;
+    reviews = [];
+    reviewsPage = 1;
+    moreReviews.hidden = true;
+    renderReviews();
+    document.getElementById('reviewsNursery').textContent = nursery.name;
+    reviewsModal.hidden = false;
+    loadReviews();
+}
+
+function closeReviews() {
+    reviewsModal.hidden = true;
+}
+
+moreReviews.addEventListener('click', loadReviews);
+document.getElementById('closeReviews').addEventListener('click', closeReviews);
+reviewsModal.addEventListener('click', (e) => {
+    if (e.target === reviewsModal) closeReviews();
+});
+
 document.addEventListener('langchange', () => {
     render();
+    renderReviews();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (bookErrorKey) bookError.textContent = t(bookErrorKey);
 });

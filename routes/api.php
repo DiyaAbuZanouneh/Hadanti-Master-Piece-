@@ -160,6 +160,7 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/children', [ParentChildController::class, 'store']);
     Route::put('/children/{child}', [ParentChildController::class, 'update']);
     Route::get('/nurseries', [ParentNurseryController::class, 'index']);
+    Route::get('/nurseries/{nursery}/reviews', [ParentNurseryController::class, 'reviews']);
     Route::get('/bookings', [ParentBookingController::class, 'index']);
     Route::post('/bookings', [ParentBookingController::class, 'store']);
     Route::post('/bookings/{booking}/checkout', [ParentPaymentController::class, 'checkout']);
