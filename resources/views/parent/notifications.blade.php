@@ -39,6 +39,7 @@ const TYPE_KEYS = {
     renewal_failed: 'parent.notif.renewalFailed',
     subscription_suspended: 'parent.notif.suspended',
     cancellation_rejected: 'parent.notif.cancelRejected',
+    daily_summary: 'parent.notif.summary',
 };
 
 const ALERT_KEYS = {
@@ -85,8 +86,12 @@ function render() {
         btn.type = 'button';
         btn.addEventListener('click', () => open(item));
 
+        const text = stacked(title, item.body ?? '');
+        // The daily summary has one line per detail
+        if (item.type === 'daily_summary') text.style.whiteSpace = 'pre-line';
+
         const tr = el('tr');
-        tr.append(cell(stacked(title, item.body ?? '')), cell(when), cell(btn));
+        tr.append(cell(text), cell(when), cell(btn));
         tbody.appendChild(tr);
     });
 }

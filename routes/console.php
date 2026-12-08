@@ -15,6 +15,9 @@ Schedule::command('nurseries:license-reminders')
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 
+// 3 PM, then hourly until 6 PM for classes whose report came late
+Schedule::command('reports:daily-summary')->hourly()->between('15:00', '18:00')->timezone('Asia/Amman');
+
 Schedule::command('bookings:expire')->hourly()->withoutOverlapping();
 
 Schedule::command('bookings:renew')->dailyAt('00:20')->timezone('Asia/Amman')->withoutOverlapping();

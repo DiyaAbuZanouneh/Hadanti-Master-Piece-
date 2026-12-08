@@ -153,6 +153,13 @@ async function load() {
         childSelect.appendChild(option);
     });
 
+    // A notification links to one child and one day
+    const query = new URLSearchParams(location.search);
+    if (data.children.some((child) => String(child.id) === query.get('child'))) {
+        childSelect.value = query.get('child');
+    }
+    if (query.get('date') && query.get('date') <= todayDate) dateInput.value = query.get('date');
+
     if (data.children.length) loadReport();
 }
 
