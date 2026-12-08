@@ -47,12 +47,49 @@ function periodText(booking) {
     return `${start} - ${formatDate(booking.end_date)}`;
 }
 
+async function pay(bookingId, button) {
+    pageErrorKey = null;
+    pageError.hidden = true;
+    button.disabled = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/parent/bookings/${bookingId}/checkout`, {
+        method: 'POST'
+    });
+
+    if (!ok) {
+        const codeKeys = {
+            not_payable: 'parent.error.notPayable',
+            already_paid: 'parent.error.alreadyPaid',
+        };
+        showPageError(codeKeys[data.code] ?? 'parent.error.payment');
+        load();
+        return;
+    }
+
+    // Stripe's own payment page
+    location.href = data.url;
+}
+
+
 function statusCell(booking) {
     const box = el('div');
     box.appendChild(statusBadge(booking.status));
 
     if (booking.status === 'rejected' && booking.reject_reason) {
         box.appendChild(el('small', 'cell-sub', booking.reject_reason));
+    }
+
+
+    const today = new Date().toLocaleDateString('en-CA');
+
+    if (booking.status === 'accepted' && booking.end_date.slice(0, 10) >= today) {
+        const btn = el('button', 'btn', t('parent.pay.button'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => pay(booking.id, btn));
+        box.appendChild(btn);
     }
 
     return box;
@@ -97,6 +134,32 @@ document.addEventListener('langchange', () => {
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
-load();
+// Stripe sends the parent back here with ?session_id=...
+async function confirmPayment() {
+    const sessionId = new URLSearchParams(location.search).get('session_id');
+    if (!sessionId) return;
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/parent/payments/confirm', {
+        method: 'POST',
+        body: JSON.stringify({
+            session_id: sessionId
+        }),
+    });
+
+    if (!ok) {
+        showPageError('parent.error.payment');
+        return;
+    }
+
+    history.replaceState(null, '', location.pathname);
+
+    if (data.paid) flash('parent.flash.paid');
+    else showPageError('parent.error.notPaid');
+}
+
+confirmPayment().then(load);
 </script>
 @endpush

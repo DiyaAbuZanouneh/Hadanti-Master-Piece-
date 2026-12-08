@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\Parents\WorkplaceController as ParentWorkplaceContr
 use App\Http\Controllers\Api\Parents\ChildController as ParentChildController;
 use App\Http\Controllers\Api\Parents\NurseryController as ParentNurseryController;
 use App\Http\Controllers\Api\Parents\BookingController as ParentBookingController;
+use App\Http\Controllers\Api\Parents\PaymentController as ParentPaymentController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -158,5 +159,7 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::get('/nurseries', [ParentNurseryController::class, 'index']);
     Route::get('/bookings', [ParentBookingController::class, 'index']);
     Route::post('/bookings', [ParentBookingController::class, 'store']);
+    Route::post('/bookings/{booking}/checkout', [ParentPaymentController::class, 'checkout']);
+    Route::post('/payments/confirm', [ParentPaymentController::class, 'confirm']);
 
 });

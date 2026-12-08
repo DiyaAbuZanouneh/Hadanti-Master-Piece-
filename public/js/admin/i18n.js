@@ -855,6 +855,12 @@ const translations = {
         'parent.nav.bookings': 'حجوزاتي',
         'parent.bookings.status': 'الحالة',
         'parent.bookings.empty': 'ما عندك حجوزات لسا',
+        'parent.pay.button': 'ادفع',
+        'parent.error.payment': 'ما تم الدفع، جرّب مرة ثانية',
+        'parent.error.notPayable': 'ما بتقدر تدفع هاد الحجز',
+        'parent.error.alreadyPaid': 'هاد الحجز مدفوع',
+        'parent.error.notPaid': 'عملية الدفع ما اكتملت',
+        'parent.flash.paid': 'وصل الدفع، حجزك مؤكد',
     },
     en: {
         'nav.home': 'Home',
@@ -1712,6 +1718,12 @@ const translations = {
         'parent.nav.bookings': 'My bookings',
         'parent.bookings.status': 'Status',
         'parent.bookings.empty': 'You have no bookings yet',
+        'parent.pay.button': 'Pay now',
+        'parent.error.payment': 'The payment could not be completed, try again',
+        'parent.error.notPayable': 'This booking cannot be paid',
+        'parent.error.alreadyPaid': 'This booking is already paid',
+        'parent.error.notPaid': 'The payment was not completed',
+        'parent.flash.paid': 'Payment received, your booking is confirmed',
     },
 };
 

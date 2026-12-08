@@ -16,6 +16,11 @@ class AdminNotificationObserver
 {
     public function created(Model $model): void
     {
+
+        if ($model instanceof Payment && $model->status === 'pending') {
+            return;
+        }
+
         [$type, $title, $body, $link] = match (true) {
             $model instanceof Nursery => [
                 'new_nursery', 'New nursery', $model->name, '/admin/nurseries',
