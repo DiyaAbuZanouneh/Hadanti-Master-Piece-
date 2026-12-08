@@ -5,6 +5,9 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+
 <div class="card card--section" id="statusCard" hidden>
     <h2 class="chart__title" id="statusTitle"></h2>
     <div id="statusBadge"></div>
@@ -49,6 +52,18 @@
             <button type="submit" id="scheduleBtn" class="btn" data-i18n="common.save"></button>
         </div>
     </form>
+</div>
+
+<div class="card card--section" id="locationCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.location.title"></h2>
+    <p class="muted" data-i18n="owner.location.hint"></p>
+    <div id="nurseryMap" dir="ltr" style="height: 320px; position: relative; z-index: 0;"></div>
+
+    <div class="alert" id="locationError" hidden></div>
+
+    <div class="modal__actions">
+        <button type="button" id="locationBtn" class="btn" data-i18n="common.save"></button>
+    </div>
 </div>
 
 <div class="card" id="formCard" hidden>
@@ -121,6 +136,8 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -193,6 +210,7 @@ function render() {
     crFile.required = !nursery;
     // A rejected application edits its hours in the resubmit form
     document.getElementById('scheduleCard').hidden = !nursery || resubmit;
+    document.getElementById('locationCard').hidden = !nursery;
 }
 
 function fillForm() {
@@ -226,6 +244,8 @@ async function loadNursery() {
     fillForm();
     render();
     fillSchedule();
+    fillLocation();
+
 }
 
 function errorKeyFor(status, data) {
@@ -381,6 +401,89 @@ scheduleForm.addEventListener('submit', async (e) => {
 
 document.addEventListener('langchange', () => {
     if (scheduleErrorKey) scheduleError.textContent = t(scheduleErrorKey);
+});
+
+const AMMAN = [31.9539, 35.9106];
+const locationBtn = document.getElementById('locationBtn');
+const locationError = document.getElementById('locationError');
+
+let locationMap = null;
+let locationMarker = null;
+let locationPoint = null;
+let locationErrorKey = null;
+
+function showLocationError(key) {
+    locationErrorKey = key;
+    locationError.textContent = t(key);
+    locationError.hidden = false;
+}
+
+function setLocation(lat, lng) {
+    locationPoint = {
+        lat,
+        lng
+    };
+    locationMarker?.remove();
+    locationMarker = L.marker([lat, lng]).addTo(locationMap);
+}
+
+function createLocationMap() {
+    locationMap = L.map('nurseryMap').setView(AMMAN, 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap',
+    }).addTo(locationMap);
+
+    locationMap.on('click', (e) => {
+        const {
+            lat,
+            lng
+        } = e.latlng.wrap();
+        setLocation(Number(lat.toFixed(7)), Number(lng.toFixed(7)));
+    });
+}
+
+// The map is created only after its card is visible, so it gets the right size
+function fillLocation() {
+    if (!nursery) return;
+    if (!locationMap) createLocationMap();
+
+    if (nursery.lat && nursery.lng) {
+        setLocation(Number(nursery.lat), Number(nursery.lng));
+        locationMap.setView([locationPoint.lat, locationPoint.lng], 15);
+    }
+}
+
+locationBtn.addEventListener('click', async () => {
+    locationErrorKey = null;
+    locationError.hidden = true;
+
+    if (!locationPoint) {
+        showLocationError('owner.error.location');
+        return;
+    }
+
+    locationBtn.disabled = true;
+
+    const {
+        ok
+    } = await apiFetch('/owner/nursery/location', {
+        method: 'PUT',
+        body: JSON.stringify(locationPoint),
+    });
+
+    locationBtn.disabled = false;
+
+    if (!ok) {
+        showLocationError('common.error');
+        return;
+    }
+
+    flash('owner.flash.locationSaved');
+});
+
+document.addEventListener('langchange', () => {
+    if (locationErrorKey) locationError.textContent = t(locationErrorKey);
 });
 
 loadNursery();

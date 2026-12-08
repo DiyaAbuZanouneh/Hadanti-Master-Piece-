@@ -96,6 +96,26 @@ class NurseryController extends Controller
         ]);
     }
 
+
+    public function updateLocation(Request $request): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        $nursery->update($request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ]));
+
+        return response()->json([
+            'message' => 'Location saved',
+            'nursery' => $this->present($nursery->fresh()),
+        ]);
+    }
+
     private function rules(?Nursery $nursery, bool $filesRequired): array
     {
         $file = ['file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'];
