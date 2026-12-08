@@ -33,7 +33,7 @@ use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\Teacher\ReportController as TeacherReportController;
 use App\Http\Controllers\Api\Parents\WorkplaceController as ParentWorkplaceController;
-
+use App\Http\Controllers\Api\Parents\ChildController as ParentChildController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -138,7 +138,7 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::delete('/attendance/{child}', [TeacherClassController::class, 'undo']);
         Route::get('/report', [TeacherReportController::class, 'show']);
         Route::put('/report', [TeacherReportController::class, 'save']);
-        Route::put('/report/children/{child}', [TeacherReportController::class, 'saveChild']); 
+        Route::put('/report/children/{child}', [TeacherReportController::class, 'saveChild']);
         Route::post('/alerts/{child}', [TeacherClassController::class, 'alert']);
 
     });
@@ -149,4 +149,8 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
 Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(function () {
     Route::get('/workplace', [ParentWorkplaceController::class, 'show']);
     Route::put('/workplace', [ParentWorkplaceController::class, 'update']);
+    Route::get('/children', [ParentChildController::class, 'index']);
+    Route::post('/children', [ParentChildController::class, 'store']);
+    Route::put('/children/{child}', [ParentChildController::class, 'update']);
+
 });

@@ -23,6 +23,8 @@
         <nav class="sidebar__nav">
             <a href="/parent/workplace" class="sidebar__link {{ request()->is('parent/workplace') ? 'is-active' : '' }}"
                 data-i18n="parent.nav.workplace">موقع عملي</a>
+            <a href="/parent/children" class="sidebar__link {{ request()->is('parent/children') ? 'is-active' : '' }}"
+                data-i18n="parent.nav.children">أطفالي</a>
         </nav>
     </aside>
 
