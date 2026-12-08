@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Classroom;
+use App\Models\Notification;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
@@ -79,6 +80,9 @@ class BookingController extends Controller
                 'classroom_id' => $classroom->id,
                 'accepted_at'  => now(),
             ]);
+            
+$this->notifyParent($booking, 'booking_accepted', 'Booking accepted');
+
 
             return response()->json([
                 'message' => 'Booking accepted',
@@ -105,9 +109,24 @@ class BookingController extends Controller
             'classroom_id'  => null,
         ]);
 
+        $this->notifyParent($booking, 'booking_rejected', 'Booking rejected', $data['reason']);
+
+
         return response()->json([
             'message' => 'Booking rejected',
             'booking' => $booking,
+        ]);
+    }
+
+
+    private function notifyParent(Booking $booking, string $type, string $title, ?string $reason = null): void
+    {
+        Notification::create([
+            'user_id' => $booking->parent_id,
+            'type'    => $type,
+            'title'   => $title,
+            'body'    => implode(' - ', array_filter(["#{$booking->id}", $booking->nursery->name, $reason])),
+            'link'    => '/parent/bookings',
         ]);
     }
 

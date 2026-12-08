@@ -163,5 +163,9 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/bookings/{booking}/checkout', [ParentPaymentController::class, 'checkout']);
     Route::post('/payments/confirm', [ParentPaymentController::class, 'confirm']);
     Route::get('/children/{child}/report', [ParentReportController::class, 'show']);
+    Route::get('/notifications', [AdminNotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
 
 });

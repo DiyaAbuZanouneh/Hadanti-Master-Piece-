@@ -31,6 +31,11 @@
                 data-i18n="parent.nav.bookings">حجوزاتي</a>
             <a href="/parent/report" class="sidebar__link {{ request()->is('parent/report') ? 'is-active' : '' }}"
                 data-i18n="parent.nav.report">تقرير طفلي</a>
+            <a href="/parent/notifications"
+                class="sidebar__link {{ request()->is('parent/notifications') ? 'is-active' : '' }}">
+                <span data-i18n="parent.nav.notifications">الإشعارات</span>
+                <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
+            </a>
         </nav>
     </aside>
 
@@ -109,6 +114,27 @@
     });
 
     requireRole('parent');
+
+    const notifCount = document.getElementById('notifCount');
+    let unread = null;
+
+    async function refreshUnread() {
+        const {
+            ok,
+            data
+        } = await apiFetch('/parent/notifications/unread-count');
+        if (!ok) return;
+
+        // something new arrived since the last check
+        if (unread !== null && data.count > unread) flash('parent.flash.newNotification');
+
+        unread = data.count;
+        notifCount.textContent = unread;
+        notifCount.style.display = unread ? '' : 'none';
+    }
+
+    refreshUnread();
+    setInterval(refreshUnread, 30000);
     </script>
     @stack('scripts')
 </body>
