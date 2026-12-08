@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\Teacher\ProfileController as TeacherProfileControll
 use App\Http\Controllers\Api\Teacher\ReportController as TeacherReportController;
 use App\Http\Controllers\Api\Parents\WorkplaceController as ParentWorkplaceController;
 use App\Http\Controllers\Api\Parents\ChildController as ParentChildController;
+use App\Http\Controllers\Api\Parents\NurseryController as ParentNurseryController;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
@@ -153,5 +154,6 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::get('/children', [ParentChildController::class, 'index']);
     Route::post('/children', [ParentChildController::class, 'store']);
     Route::put('/children/{child}', [ParentChildController::class, 'update']);
+    Route::get('/nurseries', [ParentNurseryController::class, 'index']);
 
 });

@@ -25,6 +25,8 @@
                 data-i18n="parent.nav.workplace">موقع عملي</a>
             <a href="/parent/children" class="sidebar__link {{ request()->is('parent/children') ? 'is-active' : '' }}"
                 data-i18n="parent.nav.children">أطفالي</a>
+            <a href="/parent/nurseries" class="sidebar__link {{ request()->is('parent/nurseries') ? 'is-active' : '' }}"
+                data-i18n="parent.nav.search">البحث عن حضانة</a>
         </nav>
     </aside>
 

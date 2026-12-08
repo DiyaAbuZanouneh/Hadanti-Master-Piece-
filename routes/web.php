@@ -24,6 +24,7 @@ Route::view('/admin/tickets', 'admin.tickets.index');
 Route::view('/admin/age-groups', 'admin.age-groups.index');
 Route::view('/admin/bookings', 'admin.bookings.index');
 Route::view('/parent/children', 'parent.children');
+Route::view('/parent/nurseries', 'parent.nurseries');
 Route::view('/admin/payments', 'admin.payments.index');
 Route::view('/admin/reviews', 'admin.reviews.index');
 Route::view('/teacher/profile', 'teacher.profile');
