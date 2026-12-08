@@ -74,6 +74,27 @@
             <select id="bookChild" class="input"></select>
         </div>
 
+
+        <div class="form-group">
+            <label for="bookType" data-i18n="parent.book.type"></label>
+            <select id="bookType" class="input">
+                <option value="daily" data-i18n="bookings.type.daily"></option>
+                <option value="monthly" data-i18n="bookings.type.monthly"></option>
+            </select>
+        </div>
+
+        <div id="bookDays" hidden>
+            <div class="form-group">
+                <label data-i18n="parent.book.days"></label>
+                @foreach (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as $day)
+                <label>
+                    <input type="checkbox" value="{{ $day }}">
+                    <span data-i18n="parent.day.{{ $day }}"></span>
+                </label>
+                @endforeach
+            </div>
+        </div>
+
         <div class="form-group">
             <label for="bookDate" data-i18n="parent.book.date"></label>
             <input type="date" id="bookDate" class="input" required>
@@ -121,7 +142,10 @@ function hidePageError() {
 }
 
 function bookButton(nursery) {
-    if (!nursery.daily_price) return '-';
+
+    if (!nursery.daily_price && !nursery.monthly_price) {
+        return '-';
+    }
 
     const btn = el('button', 'btn', t('parent.book.button'));
     btn.type = 'button';
@@ -211,7 +235,23 @@ const bookChild = document.getElementById('bookChild');
 const bookDate = document.getElementById('bookDate');
 const bookBtn = document.getElementById('bookBtn');
 
-let bookNurseryId = null;
+const bookType = document.getElementById('bookType');
+
+let selectedNursery = null;
+
+function checkedDays() {
+    return [...document.querySelectorAll('#bookDays input:checked')].map((input) => input.value);
+}
+
+function renderBookType() {
+    const monthly = bookType.value === 'monthly';
+    const price = monthly ? selectedNursery.monthly_price : selectedNursery.daily_price;
+
+    document.getElementById('bookDays').hidden = !monthly;
+    document.getElementById('bookNursery').textContent = `${selectedNursery.name} · ${price}`;
+}
+
+bookType.addEventListener('change', renderBookType);
 let bookErrorKey = null;
 
 function showBookError(key) {
@@ -226,11 +266,13 @@ function hideBookError() {
 }
 
 function openBooking(nursery) {
-    bookNurseryId = nursery.id;
     bookForm.reset();
     hideBookError();
-    document.getElementById('bookNursery').textContent = `${nursery.name} · ${nursery.daily_price}`;
-
+    selectedNursery = nursery;
+    bookType.options[0].disabled = !nursery.daily_price;
+    bookType.options[1].disabled = !nursery.monthly_price;
+    bookType.value = nursery.daily_price ? 'daily' : 'monthly';
+    renderBookType();
     // the same children as the search filter, without "all ages"
     bookChild.replaceChildren(...[...childSelect.options].slice(1).map((option) => option.cloneNode(true)));
     if (childSelect.value) bookChild.value = childSelect.value;
@@ -252,6 +294,12 @@ bookForm.addEventListener('submit', async (e) => {
         return;
     }
 
+
+    if (bookType.value === 'monthly' && !checkedDays().length) {
+        showBookError('parent.error.noDays');
+        return;
+    }
+
     bookBtn.disabled = true;
 
     const {
@@ -262,8 +310,10 @@ bookForm.addEventListener('submit', async (e) => {
         method: 'POST',
         body: JSON.stringify({
             child_id: Number(bookChild.value),
-            nursery_id: bookNurseryId,
+            nursery_id: selectedNursery.id,
             date: bookDate.value,
+            type: bookType.value,
+            days: bookType.value === 'monthly' ? checkedDays() : undefined,
         }),
     });
 

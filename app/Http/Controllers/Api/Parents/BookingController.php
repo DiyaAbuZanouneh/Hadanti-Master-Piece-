@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api\Parents;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\CommissionSetting;
 use App\Models\Nursery;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,21 +32,29 @@ class BookingController extends Controller
             'child_id'   => ['required', 'integer'],
             'nursery_id' => ['required', 'integer'],
             'date'       => ['required', 'date_format:Y-m-d', 'after_or_equal:' . today('Asia/Amman')->toDateString()],
+            'type'       => ['sometimes', 'in:daily,monthly'],
+            'days'       => ['required_if:type,monthly', 'array', 'min:1'],
+            'days.*'     => ['distinct', 'in:sun,mon,tue,wed,thu,fri,sat'],
         ]);
 
         $user = $request->user();
-        $date = $data['date'];
         $child = $user->children()->findOrFail($data['child_id']);
 
+        $monthly = ($data['type'] ?? 'daily') === 'monthly';
+        $start = Carbon::parse($data['date']);
+        $end = $monthly ? $start->copy()->addMonthNoOverflow()->subDay() : $start->copy();
+
         $nursery = Nursery::where('status', 'approved')
-            ->whereDate('license_expiry', '>=', $date)
+            ->whereDate('license_expiry', '>=', $end->toDateString())
             ->find($data['nursery_id']);
 
-        if (! $nursery || ! $nursery->daily_price) {
-            return $this->refuse('nursery_unavailable', 'This nursery cannot be booked on that day');
+        $price = $monthly ? $nursery?->monthly_price : $nursery?->daily_price;
+
+        if (! $price) {
+            return $this->refuse('nursery_unavailable', 'This nursery cannot be booked for that period');
         }
 
-        $months = (int) $child->birth_date->diffInMonths($date);
+        $months = (int) $child->birth_date->diffInMonths($start);
 
         $fits = $nursery->classrooms()
             ->whereHas('ageGroup', fn ($group) => $group
@@ -54,35 +66,58 @@ class BookingController extends Controller
             return $this->refuse('age_mismatch', 'No classroom fits the child age');
         }
 
-        return DB::transaction(function () use ($user, $child, $nursery, $date) {
+        $booking = new Booking([
+            'child_id'     => $child->id,
+            'nursery_id'   => $nursery->id,
+            'type'         => $monthly ? 'monthly' : 'daily',
+            'start_date'   => $start->toDateString(),
+            'end_date'     => $end->toDateString(),
+            'days_of_week' => $monthly ? implode(',', $data['days']) : null,
+            'price'        => $price,
+            'status'       => 'pending',
+        ]);
+
+        return DB::transaction(function () use ($user, $child, $booking) {
             // Locks the child, so a double click cannot create two bookings
             $user->children()->whereKey($child->id)->lockForUpdate()->first();
 
-            $taken = $user->bookings()
-                ->where('child_id', $child->id)
-                ->whereIn('status', ['pending', 'accepted', 'paid'])
-                ->whereDate('start_date', '<=', $date)
-                ->whereDate('end_date', '>=', $date)
-                ->exists();
-
-            if ($taken) {
-                return $this->refuse('already_booked', 'The child already has a booking on that day');
+            if ($this->overlaps($booking)) {
+                return $this->refuse('already_booked', 'The child already has a booking on one of these days');
             }
 
             // Price and commission are copied, so later changes do not affect this booking
-            $user->bookings()->create([
-                'child_id'        => $child->id,
-                'nursery_id'      => $nursery->id,
-                'type'            => 'daily',
-                'start_date'      => $date,
-                'end_date'        => $date,
-                'price'           => $nursery->daily_price,
-                'commission_rate' => CommissionSetting::current()->default_rate,
-                'status'          => 'pending',
-            ]);
+            $booking->commission_rate = CommissionSetting::current()->default_rate;
+            $user->bookings()->save($booking);
 
             return response()->json(['message' => 'Booking request sent'], 201);
         });
+    }
+
+    // True when the child already has an active booking on one of the new days
+    private function overlaps(Booking $booking): bool
+    {
+        $others = Booking::where('child_id', $booking->child_id)
+            ->whereIn('status', ['pending', 'accepted', 'paid'])
+            ->whereDate('start_date', '<=', $booking->end_date)
+            ->whereDate('end_date', '>=', $booking->start_date)
+            ->get();
+
+        foreach (CarbonPeriod::create($booking->start_date, $booking->end_date) as $date) {
+            if ($this->covers($booking, $date) && $others->contains(fn ($other) => $this->covers($other, $date))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // days_of_week is a MySQL SET such as "sun,mon"; empty means every day in the range
+    private function covers(Booking $booking, CarbonInterface $date): bool
+    {
+        $days = $booking->days_of_week;
+
+        return $date->betweenIncluded($booking->start_date, $booking->end_date)
+            && (! $days || in_array(strtolower($date->format('D')), explode(',', $days), true));
     }
 
     private function refuse(string $code, string $message): JsonResponse
