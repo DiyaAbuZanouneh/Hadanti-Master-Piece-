@@ -49,6 +49,7 @@
                     <th data-i18n="owner.schedule.daily"></th>
                     <th data-i18n="owner.schedule.monthly"></th>
                     <th data-i18n="parent.search.distance"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -57,6 +58,35 @@
 
     <p class="muted" id="emptyMsg" data-i18n="parent.search.empty" hidden></p>
 </div>
+
+
+<div class="modal" id="bookModal" hidden>
+    <form class="modal__box" id="bookForm">
+        <div class="modal__head">
+            <h2 data-i18n="parent.book.title"></h2>
+            <button type="button" id="closeBook" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p><strong id="bookNursery"></strong></p>
+
+        <div class="form-group">
+            <label for="bookChild" data-i18n="teacher.today.child"></label>
+            <select id="bookChild" class="input"></select>
+        </div>
+
+        <div class="form-group">
+            <label for="bookDate" data-i18n="parent.book.date"></label>
+            <input type="date" id="bookDate" class="input" required>
+        </div>
+
+        <div class="alert" id="bookError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="bookBtn" class="btn" data-i18n="parent.book.send"></button>
+        </div>
+    </form>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -90,6 +120,15 @@ function hidePageError() {
     pageError.hidden = true;
 }
 
+function bookButton(nursery) {
+    if (!nursery.daily_price) return '-';
+
+    const btn = el('button', 'btn', t('parent.book.button'));
+    btn.type = 'button';
+    btn.addEventListener('click', () => openBooking(nursery));
+    return btn;
+}
+
 function render() {
     if (!result) return;
 
@@ -111,7 +150,8 @@ function render() {
             cell(hours),
             cell(nursery.daily_price),
             cell(nursery.monthly_price),
-            cell(distance)
+            cell(distance),
+            cell(bookButton(nursery))
         );
         tbody.appendChild(tr);
     });
@@ -164,9 +204,95 @@ form.addEventListener('submit', (e) => {
     search();
 });
 
+const bookModal = document.getElementById('bookModal');
+const bookForm = document.getElementById('bookForm');
+const bookError = document.getElementById('bookError');
+const bookChild = document.getElementById('bookChild');
+const bookDate = document.getElementById('bookDate');
+const bookBtn = document.getElementById('bookBtn');
+
+let bookNurseryId = null;
+let bookErrorKey = null;
+
+function showBookError(key) {
+    bookErrorKey = key;
+    bookError.textContent = t(key);
+    bookError.hidden = false;
+}
+
+function hideBookError() {
+    bookErrorKey = null;
+    bookError.hidden = true;
+}
+
+function openBooking(nursery) {
+    bookNurseryId = nursery.id;
+    bookForm.reset();
+    hideBookError();
+    document.getElementById('bookNursery').textContent = `${nursery.name} · ${nursery.daily_price}`;
+
+    // the same children as the search filter, without "all ages"
+    bookChild.replaceChildren(...[...childSelect.options].slice(1).map((option) => option.cloneNode(true)));
+    if (childSelect.value) bookChild.value = childSelect.value;
+
+    bookDate.min = new Date().toLocaleDateString('en-CA');
+    bookModal.hidden = false;
+}
+
+function closeBooking() {
+    bookModal.hidden = true;
+}
+
+bookForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideBookError();
+
+    if (!bookChild.value) {
+        showBookError('parent.error.noChild');
+        return;
+    }
+
+    bookBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/parent/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+            child_id: Number(bookChild.value),
+            nursery_id: bookNurseryId,
+            date: bookDate.value,
+        }),
+    });
+
+    bookBtn.disabled = false;
+
+    if (!ok) {
+        const codeKeys = {
+            nursery_unavailable: 'parent.error.nurseryUnavailable',
+            age_mismatch: 'parent.error.ageMismatch',
+            already_booked: 'parent.error.alreadyBooked',
+        };
+        const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
+        showBookError(codeKeys[data.code] ?? fallback);
+        return;
+    }
+
+    closeBooking();
+    flash('parent.flash.booked');
+});
+
+document.getElementById('closeBook').addEventListener('click', closeBooking);
+bookModal.addEventListener('click', (e) => {
+    if (e.target === bookModal) closeBooking();
+});
+
 document.addEventListener('langchange', () => {
     render();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
+    if (bookErrorKey) bookError.textContent = t(bookErrorKey);
 });
 
 loadChildren();
