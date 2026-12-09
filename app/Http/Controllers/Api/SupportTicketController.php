@@ -18,6 +18,17 @@ class SupportTicketController extends Controller
         ]);
     }
 
+    public function withdraw(Request $request, int $ticket): JsonResponse
+    {
+        $record = $request->user()->tickets()->findOrFail($ticket);
+
+        if (! $record->withdraw($request->user())) {
+            return response()->json(['message' => 'This ticket cannot be withdrawn', 'code' => 'not_withdrawable'], 409);
+        }
+
+        return response()->json(['message' => 'Ticket withdrawn']);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([

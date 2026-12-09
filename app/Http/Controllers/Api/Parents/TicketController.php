@@ -66,6 +66,18 @@ class TicketController extends Controller
         });
     }
 
+    public function withdraw(Request $request, int $ticket): JsonResponse
+    {
+        // Another user's ticket gives 404
+        $record = $request->user()->tickets()->findOrFail($ticket);
+
+        if (! $record->withdraw($request->user())) {
+            return $this->refuse('not_withdrawable', 'This ticket cannot be withdrawn');
+        }
+
+        return response()->json(['message' => 'Ticket withdrawn']);
+    }
+
     private function refuse(string $code, string $message): JsonResponse
     {
         return response()->json(['message' => $message, 'code' => $code], 409);

@@ -19,6 +19,17 @@ class Ticket extends Model
         ];
     }
 
+    // The sender closes a ticket nobody answered yet; the condition is part of the update,
+    // so an admin reply at the same moment wins
+    public function withdraw(User $user): bool
+    {
+        return (bool) static::whereKey($this->id)
+            ->where('user_id', $user->id)
+            ->where('status', 'open')
+            ->whereNull('admin_note')
+            ->update(['status' => 'closed', 'closed_by' => $user->id, 'closed_at' => now()]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

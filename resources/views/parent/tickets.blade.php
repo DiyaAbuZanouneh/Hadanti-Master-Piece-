@@ -120,6 +120,15 @@ function render() {
             status.appendChild(el('small', 'cell-sub', `${t('parent.ticket.reply')}: ${ticket.admin_note}`));
         }
 
+
+        // The sender can pull back a ticket nobody answered yet
+        if (ticket.status === 'open' && !ticket.admin_note) {
+            const withdrawBtn = el('button', 'btn btn--ghost', t('support.withdraw'));
+            withdrawBtn.type = 'button';
+            withdrawBtn.addEventListener('click', () => withdrawTicket(ticket));
+            status.appendChild(withdrawBtn);
+        }
+
         const tr = el('tr');
         tr.append(
             cell(stacked(t('parent.ticket.' + type), booking)),
@@ -128,6 +137,26 @@ function render() {
         );
         tbody.appendChild(tr);
     });
+}
+
+async function withdrawTicket(ticket) {
+    if (!await confirmAction('support.confirmWithdraw', true)) return;
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/parent/tickets' + '/' + ticket.id + '/withdraw', {
+        method: 'POST'
+    });
+
+    if (!ok) {
+        showPageError(data.code === 'not_withdrawable' ? 'support.notWithdrawable' : 'common.error');
+        load();
+        return;
+    }
+
+    flash('support.withdrawn');
+    load();
 }
 
 async function load() {

@@ -158,6 +158,7 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
     Route::get('/tickets', [SupportTicketController::class, 'index']);
     Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,60,owner-ticket');
+    Route::post('/tickets/{ticket}/withdraw', [SupportTicketController::class, 'withdraw']);
 
 });
 
@@ -171,6 +172,7 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::get('/class', [TeacherClassController::class, 'today']);
         Route::get('/tickets', [SupportTicketController::class, 'index']);
         Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,60,teacher-ticket');
+        Route::post('/tickets/{ticket}/withdraw', [SupportTicketController::class, 'withdraw']);
         Route::get('/profile', [TeacherProfileController::class, 'show']);
         Route::post('/profile', [TeacherProfileController::class, 'update'])->middleware('throttle:10,1,teacher-profile');
         Route::post('/certificates', [TeacherProfileController::class, 'storeCertificate'])->middleware('throttle:10,1,teacher-profile');
@@ -220,5 +222,6 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::delete('/reviews/{review}', [ParentReviewController::class, 'destroy']);
     Route::get('/tickets', [ParentTicketController::class, 'index']);
     Route::post('/tickets', [ParentTicketController::class, 'store']);
+    Route::post('/tickets/{ticket}/withdraw', [ParentTicketController::class, 'withdraw']);
 
 });
