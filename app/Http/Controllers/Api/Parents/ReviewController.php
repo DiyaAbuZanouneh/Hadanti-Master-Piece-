@@ -59,7 +59,14 @@ class ReviewController extends Controller
             ], 409);
         }
 
-        $record->update($data);
+        $record->fill($data);
+
+        // Saving without a change is not an edit, so the owner sees no mark
+        if ($record->isDirty(['stars', 'comment'])) {
+            $record->edited_at = now();
+        }
+
+        $record->save();
 
         return response()->json(['message' => 'Review updated']);
     }

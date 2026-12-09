@@ -9,13 +9,14 @@ class Review extends Model
 {
     protected $fillable = [
     'booking_id', 'parent_id', 'nursery_id',
-    'stars', 'comment', 'reply', 'replied_at', 'is_hidden',
+    'stars', 'comment', 'reply', 'replied_at', 'is_hidden', 'edited_at',
     ];
 
     protected function casts(): array
     {
         return [
             'replied_at' => 'datetime',
+            'edited_at'  => 'datetime',
             'is_hidden'  => 'boolean',
         ];
     }

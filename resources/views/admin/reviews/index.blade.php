@@ -117,6 +117,15 @@ function starsNode(count) {
     return box;
 }
 
+function editedMark(review) {
+    const stars = starsNode(review.stars);
+    if (!review.edited_at) return stars;
+
+    const box = el('div');
+    box.append(stars, el('small', 'cell-sub', t('reviews.edited') + ' · ' + formatDate(review.edited_at)));
+    return box;
+}
+
 function visibilityBadge(review) {
     return el(
         'span',
@@ -149,7 +158,7 @@ function renderRows() {
         tr.append(
             cell(r.id),
             cell(stacked(r.parent?.name ?? '-', r.nursery?.name ?? '-')),
-            cell(starsNode(r.stars)),
+            cell(editedMark(r)),
             cell(el('div', 'cell-clip', r.comment || '-')),
             cell(visibilityBadge(r)),
             cell(formatDate(r.created_at)),

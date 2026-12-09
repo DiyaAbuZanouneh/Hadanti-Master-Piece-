@@ -104,6 +104,23 @@ function hideModalError() {
     modalError.hidden = true;
 }
 
+// The parent changed the review after publishing; a reply written before that may no longer fit
+function editedCell(review, stars) {
+    if (!review.edited_at) return stars;
+
+    const box = el('div');
+    box.append(
+        stars,
+        el('small', 'cell-sub', t('owner.reviews.edited') + ' · ' + formatDate(review.edited_at))
+    );
+
+    if (review.replied_at && new Date(review.edited_at) > new Date(review.replied_at)) {
+        box.appendChild(el('small', 'cell-sub', t('owner.reviews.editedAfterReply')));
+    }
+
+    return box;
+}
+
 function replyCell(review) {
     if (review.reply) return stacked(review.reply, formatDate(review.replied_at));
 
@@ -122,7 +139,7 @@ function renderRows() {
         const tr = el('tr');
         tr.append(
             cell(stacked(review.parent.name, formatDate(review.created_at))),
-            cell('★'.repeat(review.stars) + '☆'.repeat(5 - review.stars)),
+            cell(editedCell(review, '★'.repeat(review.stars) + '☆'.repeat(5 - review.stars))),
             cell(review.comment),
             cell(replyCell(review))
         );
