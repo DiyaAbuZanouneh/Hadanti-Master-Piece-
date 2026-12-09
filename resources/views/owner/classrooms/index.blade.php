@@ -49,11 +49,13 @@
         <div class="form-group">
             <label for="groupInput" data-i18n="owner.classrooms.ageGroup"></label>
             <select id="groupInput" class="input" required></select>
+            <small class="cell-sub" id="groupNote" data-i18n="owner.classrooms.groupLocked" hidden></small>
         </div>
 
         <div class="form-group">
             <label for="capacityInput" data-i18n="owner.classrooms.capacity"></label>
             <input type="number" id="capacityInput" class="input" min="1" max="100" step="1" required>
+            <small class="cell-sub" id="capacityNote" hidden></small>
         </div>
 
         <div class="alert" id="modalError" hidden></div>
@@ -84,6 +86,8 @@ const modalError = document.getElementById('modalError');
 let classrooms = [];
 let ageGroups = [];
 let editingId = null;
+let editingRoom = null;
+let modalErrorParams = null;
 let pageErrorKey = null;
 let modalErrorKey = null;
 
@@ -93,9 +97,14 @@ function showPageError(key) {
     pageError.hidden = false;
 }
 
-function showModalError(key) {
+function modalErrorText() {
+    return t(modalErrorKey).replace('{n}', modalErrorParams ?? '');
+}
+
+function showModalError(key, params = null) {
     modalErrorKey = key;
-    modalError.textContent = t(key);
+    modalErrorParams = params;
+    modalError.textContent = modalErrorText();
     modalError.hidden = false;
 }
 
@@ -172,18 +181,32 @@ function setModalTitle() {
 
 function openModal(classroom = null) {
     editingId = classroom ? classroom.id : null;
+    editingRoom = classroom;
     nameInput.value = classroom ? classroom.name : '';
     capacityInput.value = classroom ? classroom.capacity : '';
     fillGroups(classroom);
+    // Booked children keep the age group, and the capacity cannot go below them
+    groupInput.disabled = Boolean(classroom?.active_bookings);
+    document.getElementById('groupNote').hidden = !groupInput.disabled;
+    renderCapacityNote();
     hideModalError();
     setModalTitle();
     modal.hidden = false;
     nameInput.focus();
 }
 
+function renderCapacityNote() {
+    const note = document.getElementById('capacityNote');
+    const booked = editingRoom?.max_booked ?? 0;
+
+    note.hidden = booked === 0;
+    note.textContent = t('owner.classrooms.capacityNote').replace('{n}', booked);
+}
+
 function closeModal() {
     modal.hidden = true;
     editingId = null;
+    editingRoom = null;
 }
 
 async function load() {
@@ -211,7 +234,8 @@ form.addEventListener('submit', async (e) => {
 
     const {
         ok,
-        status
+        status,
+        data
     } = await apiFetch(
         editingId ? '/owner/classrooms/' + editingId : '/owner/classrooms', {
             method: editingId ? 'PUT' : 'POST',
@@ -226,7 +250,9 @@ form.addEventListener('submit', async (e) => {
     saveBtn.disabled = false;
 
     if (!ok) {
-        showModalError(status === 422 ? 'owner.error.validation' : 'common.error');
+        if (data.code === 'has_bookings') showModalError('owner.error.groupLocked');
+        else if (data.code === 'capacity_below_booked') showModalError('owner.error.capacityBelow', data.booked);
+        else showModalError(status === 422 ? 'owner.error.validation' : 'common.error');
         return;
     }
 
@@ -243,9 +269,12 @@ modal.addEventListener('click', (e) => {
 
 document.addEventListener('langchange', () => {
     renderRows();
-    if (!modal.hidden) setModalTitle();
+    if (!modal.hidden) {
+        setModalTitle();
+        renderCapacityNote();
+    }
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
-    if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+    if (modalErrorKey) modalError.textContent = modalErrorText();
 });
 
 load();

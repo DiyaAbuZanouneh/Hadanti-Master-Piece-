@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\AgeGroup;
 use App\Models\Classroom;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,12 @@ class ClassroomController extends Controller
                     ->with('ageGroup:id,name', 'teacher:id,user_id,classroom_id', 'teacher.user:id,name')
                     ->orderBy('name')
                     ->get()
+                    // The page uses these to lock the age group and warn about the capacity
+                    ->each(function ($classroom) {
+                        $bookings = $this->activeBookings($classroom);
+                        $classroom->active_bookings = $bookings->count();
+                        $classroom->max_booked = $this->peak($bookings);
+                    })
                 : [],
             'age_groups'  => AgeGroup::where('is_active', true)
                 ->orderBy('min_months')
@@ -51,12 +58,66 @@ class ClassroomController extends Controller
         // An owner only touches the classrooms of their own nursery
         abort_unless($classroom->nursery_id === $request->user()->nursery?->id, 404);
 
-        $classroom->update($request->validate($this->rules($classroom)));
+        $data = $request->validate($this->rules($classroom));
 
-        return response()->json([
-            'message'   => 'Classroom updated',
-            'classroom' => $classroom,
-        ]);
+        // Same lock as accepting a booking, so a booking cannot slip in between the check and the save
+        return DB::transaction(function () use ($classroom, $data) {
+            $classroom = Classroom::lockForUpdate()->findOrFail($classroom->id);
+            $bookings = $this->activeBookings($classroom);
+
+            if ((int) $data['age_group_id'] !== $classroom->age_group_id && $bookings->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'The age group cannot change while children are booked',
+                    'code'    => 'has_bookings',
+                ], 409);
+            }
+
+            $peak = $this->peak($bookings);
+
+            if ((int) $data['capacity'] < $peak) {
+                return response()->json([
+                    'message' => "{$peak} children are booked on the same day",
+                    'code'    => 'capacity_below_booked',
+                    'booked'  => $peak,
+                ], 409);
+            }
+
+            $classroom->update($data);
+
+            return response()->json([
+                'message'   => 'Classroom updated',
+                'classroom' => $classroom,
+            ]);
+        });
+    }
+
+    // Accepted and paid bookings that have not ended yet
+    private function activeBookings(Classroom $classroom)
+    {
+        return $classroom->bookings()
+            ->whereIn('status', ['accepted', 'paid'])
+            ->whereDate('end_date', '>=', today('Asia/Amman')->toDateString())
+            ->get();
+    }
+
+    // The most children booked on one day from today on
+    private function peak($bookings): int
+    {
+        $today = today('Asia/Amman');
+        $counts = [];
+
+        foreach ($bookings as $booking) {
+            $from = $booking->start_date->greaterThan($today) ? $booking->start_date : $today;
+
+            foreach (CarbonPeriod::create($from, $booking->end_date) as $date) {
+                if ($booking->covers($date)) {
+                    $key = $date->toDateString();
+                    $counts[$key] = ($counts[$key] ?? 0) + 1;
+                }
+            }
+        }
+
+        return $counts ? max($counts) : 0;
     }
 
     public function destroy(Request $request, Classroom $classroom): JsonResponse
