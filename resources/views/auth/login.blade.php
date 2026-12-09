@@ -67,6 +67,7 @@
                         <input type="checkbox" id="remember">
                         <span data-i18n="login.remember"></span>
                     </label>
+                    <a class="login__forgot" href="/forgot-password" data-i18n="login.forgot"></a>
                 </div>
 
                 <button type="submit" id="submitBtn" class="btn btn--block login__submit">

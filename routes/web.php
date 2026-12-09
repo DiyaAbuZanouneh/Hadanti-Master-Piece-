@@ -43,4 +43,5 @@ Route::view('/admin/profits', 'admin.profits.index');
 Route::view('/admin/logs', 'admin.logs.index');
 Route::view('/admin/profile', 'admin.profile.index');
 Route::view('/admin/notifications', 'admin.notifications.index');
-Route::view('/admin/forgot-password', 'admin.forgot-password');
+Route::view('/forgot-password', 'auth.forgot-password');
+Route::redirect('/admin/forgot-password', '/forgot-password?from=admin');

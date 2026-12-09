@@ -14,7 +14,7 @@
         <div class="profile-security">
             <strong data-i18n="profile.security"></strong>
             <small class="cell-sub" data-i18n="profile.securityHint"></small>
-            <a class="btn btn--ghost btn--link" href="/admin/forgot-password" data-i18n="profile.changePassword"></a>
+            <a class="btn btn--ghost btn--link" href="/forgot-password?from=admin" data-i18n="profile.changePassword"></a>
         </div>
     </div>
 

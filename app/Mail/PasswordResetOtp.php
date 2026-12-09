@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class AdminPasswordOtp extends Mailable
+class PasswordResetOtp extends Mailable
 {
     use Queueable;
     use SerializesModels;
@@ -24,6 +24,6 @@ class AdminPasswordOtp extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.admin-password-otp');
+        return new Content(view: 'emails.password-reset-otp');
     }
 }

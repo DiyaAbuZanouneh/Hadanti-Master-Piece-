@@ -16,7 +16,7 @@
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
             <div>
                 <div class="login__name" data-i18n="login.brand"></div>
-                <div class="login__sub" data-i18n="login.panelName"></div>
+                <div class="login__sub" data-i18n="login.tagline"></div>
             </div>
         </div>
         <div class="login__tools">
@@ -28,7 +28,6 @@
     <main class="login__main">
         <div class="login__card">
             <img src="{{ asset('images/logo-icon.png') }}" alt="Hadanti" class="login__hero-logo">
-            <span class="login__badge" data-i18n="login.badge"></span>
             <h1 class="login__title" data-i18n="forgot.title"></h1>
             <p class="login__subtitle" id="hint"></p>
 
@@ -101,7 +100,7 @@
             </form>
 
             <p class="login__back">
-                <a href="/admin/login" data-i18n="forgot.back"></a>
+                <a href="{{ request('from') === 'admin' ? '/admin/login' : '/login' }}" data-i18n="forgot.back"></a>
             </p>
         </div>
     </main>
@@ -172,7 +171,7 @@
     emailForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        if (!await post(emailForm, '/admin/password/otp', {
+        if (!await post(emailForm, '/password/otp', {
                 email: emailInput.value
             })) return;
 
@@ -186,7 +185,7 @@
     resetForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const changed = await post(resetForm, '/admin/password/reset', {
+        const changed = await post(resetForm, '/password/reset', {
             email: emailInput.value,
             code: document.getElementById('code').value,
             password: document.getElementById('password').value,
@@ -197,7 +196,7 @@
 
         flashNext('forgot.done');
         clearToken();
-        location.href = '/admin/login';
+        location.href = document.querySelector('.login__back a').getAttribute('href');
     });
 
     document.addEventListener('langchange', render);
