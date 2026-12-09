@@ -20,6 +20,8 @@
             <button type="button" class="tab" data-status="paid" data-i18n="status.paid"></button>
             <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
             <button type="button" class="tab" data-status="expired" data-i18n="status.expired"></button>
+            <button type="button" class="tab" data-status="cancelled" data-i18n="status.cancelled"></button>
+            <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
         </div>
     </div>
 
@@ -180,6 +182,11 @@ function renderRows() {
             );
         }
 
+        // The nursery can still cancel what it accepted; the unused part is refunded
+        if (['accepted', 'paid'].includes(b.status)) {
+            actions.append(actionButton('owner.bookings.cancel', 'btn btn--danger', () => openModal(b, 'cancel')));
+        }
+
         const tr = el('tr');
         tr.append(
             cell(stacked(b.child.name, childAge(b.child))),
@@ -258,14 +265,20 @@ async function load(page = 1) {
     renderSuspended();
 }
 
-function setModalTexts() {
-    const accept = action === 'accept';
-    const info = [selected.child.name, childAge(selected.child), selected.child.notes];
+// accept, reject and cancel share one form
+const MODAL_TEXTS = {
+    accept: ['owner.bookings.acceptTitle', 'owner.bookings.accept'],
+    reject: ['owner.bookings.rejectTitle', 'owner.bookings.reject'],
+    cancel: ['owner.bookings.cancelTitle', 'owner.bookings.cancel'],
+};
 
-    document.getElementById('modalTitle').textContent =
-        t(accept ? 'owner.bookings.acceptTitle' : 'owner.bookings.rejectTitle');
+function setModalTexts() {
+    const info = [selected.child.name, childAge(selected.child), selected.child.notes];
+    if (action === 'cancel') info.push(t('owner.bookings.cancelNote'));
+
+    document.getElementById('modalTitle').textContent = t(MODAL_TEXTS[action][0]);
     document.getElementById('modalInfo').textContent = info.filter(Boolean).join(' · ');
-    saveBtn.textContent = t(accept ? 'owner.bookings.accept' : 'owner.bookings.reject');
+    saveBtn.textContent = t(MODAL_TEXTS[action][1]);
 }
 
 function openModal(booking, type) {
@@ -321,6 +334,8 @@ form.addEventListener('submit', async (e) => {
             classroom_full: 'owner.error.classroomFull',
             not_pending: 'owner.error.notPending',
             nursery_inactive: 'owner.error.nurseryInactive',
+            not_cancellable: 'owner.error.notCancellable',
+            payment_unavailable: 'owner.error.paymentUnavailable',
         };
         const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
 
@@ -329,7 +344,11 @@ form.addEventListener('submit', async (e) => {
     }
 
 
-    flash(action === 'accept' ? 'owner.flash.bookingAccepted' : 'owner.flash.bookingRejected');
+    flash({
+        accept: 'owner.flash.bookingAccepted',
+        reject: 'owner.flash.bookingRejected',
+        cancel: 'owner.flash.bookingCancelled',
+    }[action]);
     closeModal();
     load(currentPage);
 });

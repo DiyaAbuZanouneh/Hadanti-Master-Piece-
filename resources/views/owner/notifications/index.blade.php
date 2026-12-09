@@ -34,6 +34,7 @@ const TYPE_KEYS = {
     booking_expired: 'owner.notif.bookingExpired',
     booking_renewed: 'owner.notif.renewed',
     subscription_suspended: 'owner.notif.suspended',
+    booking_cancelled: 'owner.notif.cancelled',
 };
 
 const pageError = document.getElementById('pageError');

@@ -138,6 +138,37 @@ async function resume(bookingId, button) {
     pay(bookingId, button);
 }
 
+// Before anything is paid the parent cancels alone; a paid booking is cancelled from the requests page
+async function cancelBooking(bookingId, button) {
+    if (!await confirmAction('parent.cancel.confirm', true)) return;
+
+    pageErrorKey = null;
+    pageError.hidden = true;
+    button.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch(`/parent/bookings/${bookingId}/cancel`, {
+        method: 'POST'
+    });
+
+    if (!ok) {
+        const codeKeys = {
+            already_paid: 'parent.error.cancelPaid',
+            not_cancellable: 'parent.error.cancelNotAllowed',
+            payment_unavailable: 'parent.error.cancelPayment',
+        };
+        showPageError(codeKeys[data.code] ?? (status === 429 ? 'login.error.tooMany' : 'common.error'));
+        load();
+        return;
+    }
+
+    flash('parent.flash.cancelled');
+    load();
+}
+
 function statusCell(booking) {
     const box = el('div');
 
@@ -152,8 +183,16 @@ function statusCell(booking) {
         box.appendChild(statusBadge(booking.status));
     }
 
-    if (booking.status === 'rejected' && booking.reject_reason) {
+    // A rejection and a cancellation by the nursery both carry the reason
+    if (['rejected', 'cancelled'].includes(booking.status) && booking.reject_reason) {
         box.appendChild(el('small', 'cell-sub', booking.reject_reason));
+    }
+
+    if (['pending', 'accepted'].includes(booking.status) && !booking.is_suspended) {
+        const cancel = el('button', 'btn btn--ghost', t('parent.cancel.button'));
+        cancel.type = 'button';
+        cancel.addEventListener('click', () => cancelBooking(booking.id, cancel));
+        box.appendChild(cancel);
     }
 
 
