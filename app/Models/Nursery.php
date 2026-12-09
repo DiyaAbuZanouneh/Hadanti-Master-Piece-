@@ -54,6 +54,11 @@ class Nursery extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function licenseRenewals(): HasMany
+    {
+        return $this->hasMany(LicenseRenewal::class);
+    }
+
     public function classrooms(): HasMany
     {
         return $this->hasMany(Classroom::class);

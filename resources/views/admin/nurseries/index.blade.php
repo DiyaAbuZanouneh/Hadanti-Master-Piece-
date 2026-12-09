@@ -11,6 +11,7 @@
             <button type="button" class="tab" data-status="approved" data-i18n="status.approved"></button>
             <button type="button" class="tab" data-status="rejected" data-i18n="status.rejected"></button>
             <button type="button" class="tab" data-status="suspended" data-i18n="status.suspended"></button>
+            <button type="button" class="tab" data-status="renewal" data-i18n="nurseries.tab.renewal"></button>
             <button type="button" class="tab" data-status="" data-i18n="status.all"></button>
         </div>
     </div>
@@ -77,6 +78,19 @@
             </div>
         </div>
 
+        <div id="renewalArea" hidden>
+            <div class="details__section details__section--block" data-i18n="nurseries.sectionRenewal"></div>
+            <dl class="details" id="renewalDetails"></dl>
+
+            <label for="renewalReason" data-i18n="nurseries.reason"></label>
+            <textarea id="renewalReason" class="input" rows="2"></textarea>
+
+            <div class="modal__actions">
+                <button type="button" id="renewalApproveBtn" class="btn" data-i18n="nurseries.renewalApprove"></button>
+                <button type="button" id="renewalRejectBtn" class="btn btn--danger" data-i18n="nurseries.renewalReject"></button>
+            </div>
+        </div>
+
         <form id="licenseForm" hidden>
             <div class="details__section details__section--block" data-i18n="nurseries.editLicense"></div>
 
@@ -132,8 +146,15 @@ const saveLicenseBtn = document.getElementById('saveLicenseBtn');
 
 
 
+const renewalArea = document.getElementById('renewalArea');
+const renewalDetails = document.getElementById('renewalDetails');
+const renewalReason = document.getElementById('renewalReason');
+const renewalApproveBtn = document.getElementById('renewalApproveBtn');
+const renewalRejectBtn = document.getElementById('renewalRejectBtn');
+
 let rows = [];
-let currentStatus = 'pending';
+// A notification about a license renewal opens the page on its own tab
+let currentStatus = new URLSearchParams(location.search).get('tab') === 'renewal' ? 'renewal' : 'pending';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
@@ -209,9 +230,12 @@ function renderRows() {
         const tdActions = el('td');
         tdActions.appendChild(actions);
 
+        const tdName = el('td', '', n.name);
+        if (n.pending_renewals_count > 0) tdName.appendChild(el('div', 'badge badge--pending', t('nurseries.renewalBadge')));
+
         const tr = el('tr');
         tr.append(
-            el('td', '', n.name),
+            tdName,
             stackedCell(n.owner?.name ?? '-', n.phone ?? '-'),
             el('td', '', n.region),
             documentsCell(n),
@@ -235,7 +259,8 @@ async function load(page = 1) {
     const query = new URLSearchParams({
         page
     });
-    if (currentStatus) query.set('status', currentStatus);
+    if (currentStatus === 'renewal') query.set('renewal', '1');
+    else if (currentStatus) query.set('status', currentStatus);
 
     if (searchInput.value.trim()) {
         query.set('search', searchInput.value.trim());
@@ -336,7 +361,10 @@ async function openFile(id, type, onError) {
     }
 
     try {
-        const res = await fetch(`${API}/admin/nurseries/${id}/files/${type}`, {
+        // A renewal request has its own file address
+        const url = type === 'renewal' ? `${API}/admin/license-renewals/${id}/file` : `${API}/admin/nurseries/${id}/files/${type}`;
+
+        const res = await fetch(url, {
             headers: {
                 'Accept': 'application/json',
                 'Authorization': 'Bearer ' + getToken(),
@@ -345,9 +373,9 @@ async function openFile(id, type, onError) {
 
         if (!res.ok) throw new Error(res.status);
 
-        const url = URL.createObjectURL(await res.blob());
-        win.location.href = url;
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        const blobUrl = URL.createObjectURL(await res.blob());
+        win.location.href = blobUrl;
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     } catch {
         win.close();
         onError('nurseries.fileError');
@@ -460,8 +488,78 @@ function renderDetails() {
     statusArea.hidden = !['approved', 'suspended'].includes(n.status);
     suspendBtn.hidden = n.status !== 'approved';
     activateBtn.hidden = n.status !== 'suspended';
+    renderRenewal(n);
     renderRelated(n);
 
+}
+
+// A license renewal waiting for the admin
+function renderRenewal(n) {
+    const renewal = n.license_renewals?.[0];
+    renewalArea.hidden = !renewal;
+    renewalDetails.replaceChildren();
+
+    if (!renewal) return;
+
+    const addRow = (labelKey, value) => {
+        const dd = el('dd');
+        if (value instanceof Node) dd.appendChild(value);
+        else dd.textContent = value ?? '-';
+        renewalDetails.append(el('dt', '', t(labelKey)), dd);
+    };
+
+    addRow('nurseries.licenseNumber', renewal.license_number);
+    addRow('nurseries.licenseExpiry', formatDate(renewal.license_expiry));
+    addRow('nurseries.licenseFile', actionButton('btn btn--ghost', 'nurseries.openFile', () => {
+        hideModalError();
+        openFile(renewal.id, 'renewal', showModalError);
+    }));
+}
+
+async function reviewRenewal(action) {
+    hideModalError();
+
+    const renewal = selected.license_renewals[0];
+    let body;
+
+    if (action === 'reject') {
+        const reason = renewalReason.value.trim();
+        if (!reason) {
+            showModalError('nurseries.reasonRequired');
+            return;
+        }
+        body = JSON.stringify({
+            reason
+        });
+    }
+
+    renewalApproveBtn.disabled = true;
+    renewalRejectBtn.disabled = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/admin/license-renewals/${renewal.id}/${action}`, {
+        method: 'POST',
+        body,
+    });
+
+    renewalApproveBtn.disabled = false;
+    renewalRejectBtn.disabled = false;
+
+    if (!ok) {
+        const codeKeys = {
+            already_reviewed: 'nurseries.alreadyReviewed',
+            license_expired: 'nurseries.renewalExpired',
+            license_taken: 'nurseries.renewalTaken',
+        };
+        showModalError(codeKeys[data.code] ?? 'common.error');
+        return;
+    }
+
+    closeModal();
+    flash(action === 'approve' ? 'nurseries.renewalApproved' : 'nurseries.renewalRejected');
+    load(currentPage);
 }
 
 async function openModal(id, focusReason = false) {
@@ -479,6 +577,7 @@ async function openModal(id, focusReason = false) {
 
     selected = data;
     reasonInput.value = '';
+    renewalReason.value = '';
     hideModalError();
     licenseForm.hidden = true;
     renderDetails();
@@ -586,6 +685,8 @@ prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 approveBtn.addEventListener('click', () => review('approve'));
 rejectBtn.addEventListener('click', () => review('reject'));
+renewalApproveBtn.addEventListener('click', () => reviewRenewal('approve'));
+renewalRejectBtn.addEventListener('click', () => reviewRenewal('reject'));
 suspendBtn.addEventListener('click', () => changeStatus('suspend'));
 activateBtn.addEventListener('click', () => changeStatus('activate'));
 licenseBtn.addEventListener('click', () => {
@@ -656,6 +757,7 @@ document.addEventListener('langchange', () => {
 });
 
 applySearchPlaceholder();
+tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.status === currentStatus));
 load(1);
 </script>
 @endpush

@@ -35,6 +35,7 @@ const TYPE_STYLES = {
     new_review: ['--i-star', 'amber'],
     license_expiring: ['--i-file', 'red'],
     license_expired: ['--i-file', 'red'],
+    license_renewal_requested: ['--i-file', 'amber'],
 };
 
 const list = document.getElementById('list');

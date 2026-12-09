@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Nursery;
+use App\Models\User;
 use App\Services\CloudImages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -118,6 +121,90 @@ class NurseryController extends Controller
             'message' => 'Location saved',
             'nursery' => $this->present($nursery->fresh()),
         ]);
+    }
+
+    // Name, region, address and phone can be corrected any time; a rejected application uses resubmit instead
+    public function updateInfo(Request $request): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        if ($nursery->status === 'rejected') {
+            return response()->json(['message' => 'Resubmit the rejected application instead', 'code' => 'use_resubmit'], 409);
+        }
+
+        $nursery->update($request->validate([
+            'name'    => ['required', 'string', 'max:150'],
+            'region'  => ['required', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'phone'   => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+        ]));
+
+        return response()->json([
+            'message' => 'Nursery details saved',
+            'nursery' => $this->present($nursery->fresh()),
+        ]);
+    }
+
+    // A new license goes to the admin; the dates that decide bookings change only after approval
+    public function requestRenewal(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $nursery = $user->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        if (! in_array($nursery->status, ['approved', 'suspended'], true)) {
+            return response()->json(['message' => 'Only an approved or suspended nursery can renew', 'code' => 'not_renewable'], 409);
+        }
+
+        $data = $request->validate([
+            'license_number' => [
+                'required', 'string', 'max:100',
+                Rule::unique('nurseries', 'license_number')->ignore($nursery->id),
+            ],
+            'license_expiry' => ['required', 'date_format:Y-m-d', 'after:today'],
+            'license_file'   => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        // The lock keeps two quick requests from both becoming pending
+        $renewal = DB::transaction(function () use ($request, $nursery, $user, $data) {
+            Nursery::lockForUpdate()->find($nursery->id);
+
+            if ($nursery->licenseRenewals()->where('status', 'pending')->exists()) {
+                return null;
+            }
+
+            return $nursery->licenseRenewals()->create([
+                'license_number' => $data['license_number'],
+                'license_expiry' => $data['license_expiry'],
+                'license_file'   => $this->storeFile($request, 'license_file', $user->id),
+            ]);
+        });
+
+        if (! $renewal) {
+            return response()->json(['message' => 'A renewal request is already waiting', 'code' => 'renewal_pending'], 409);
+        }
+
+        foreach (User::where('role', 'admin')->where('status', 'active')->pluck('id') as $adminId) {
+            Notification::create([
+                'user_id' => $adminId,
+                'type'    => 'license_renewal_requested',
+                'title'   => 'License renewal request',
+                'body'    => "{$nursery->name} - {$renewal->license_expiry->toDateString()}",
+                'link'    => '/admin/nurseries?tab=renewal',
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Renewal request sent',
+            'nursery' => $this->present($nursery->fresh()),
+        ], 201);
     }
 
     // Description and logo: public information, so no new review by the admin
@@ -276,6 +363,9 @@ class NurseryController extends Controller
             'has_cr_file'      => (bool) $nursery->cr_file,
             'images'           => $nursery->images()->oldest('id')->get(['id', 'path'])
                 ->map(fn ($image) => ['id' => $image->id, 'url' => $image->path]),
+            // The latest request, so the owner sees whether it is waiting, approved or rejected
+            'license_renewal'  => $nursery->licenseRenewals()->latest('id')->first()
+                ?->only(['id', 'status', 'license_number', 'license_expiry', 'reject_reason', 'created_at']),
         ];
     }
 }

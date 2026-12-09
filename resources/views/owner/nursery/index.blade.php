@@ -17,6 +17,68 @@
 </div>
 
 
+<div class="card card--section" id="infoCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.info.title"></h2>
+
+    <form id="infoForm">
+        <div class="form-group">
+            <label for="infoName" data-i18n="owner.field.name"></label>
+            <input type="text" id="infoName" class="input" maxlength="150" required>
+        </div>
+
+        <div class="form-group">
+            <label for="infoRegion" data-i18n="owner.field.region"></label>
+            <input type="text" id="infoRegion" class="input" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+            <label for="infoAddress" data-i18n="owner.field.address"></label>
+            <input type="text" id="infoAddress" class="input" maxlength="255">
+        </div>
+
+        <div class="form-group">
+            <label for="infoPhone" data-i18n="owner.field.phone"></label>
+            <input type="text" id="infoPhone" class="input" dir="ltr" maxlength="20">
+        </div>
+
+        <div class="alert" id="infoError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="infoBtn" class="btn" data-i18n="common.save"></button>
+        </div>
+    </form>
+</div>
+
+<div class="card card--section" id="renewalCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.renewal.title"></h2>
+    <p class="muted" id="renewalCurrent"></p>
+    <div class="alert" id="renewalNote" hidden></div>
+
+    <form id="renewalForm">
+        <div class="form-group">
+            <label for="renewalNumber" data-i18n="nurseries.licenseNumber"></label>
+            <input type="text" id="renewalNumber" class="input" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+            <label for="renewalExpiry" data-i18n="nurseries.licenseExpiry"></label>
+            <input type="date" id="renewalExpiry" class="input" required>
+        </div>
+
+        <div class="form-group">
+            <label for="renewalFile" data-i18n="nurseries.licenseFile"></label>
+            <input type="file" id="renewalFile" class="input" accept=".pdf,image/jpeg,image/png,image/webp" required>
+            <small class="cell-sub" data-i18n="owner.fileHint"></small>
+        </div>
+
+        <div class="alert" id="renewalError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="renewalBtn" class="btn" data-i18n="owner.renewal.send"></button>
+        </div>
+    </form>
+</div>
+
 <div class="card card--section" id="profileCard" hidden>
     <h2 class="chart__title" data-i18n="owner.profile.title"></h2>
     <p class="muted" data-i18n="owner.profile.hint"></p>
@@ -257,7 +319,11 @@ function render() {
     document.getElementById('scheduleCard').hidden = !nursery || resubmit;
     document.getElementById('locationCard').hidden = !nursery;
     document.getElementById('profileCard').hidden = !nursery;
+    // A rejected application is corrected through the resubmit form instead
+    document.getElementById('infoCard').hidden = !nursery || resubmit;
+    document.getElementById('renewalCard').hidden = !['approved', 'suspended'].includes(nursery?.status);
     renderGallery();
+    renderRenewal();
 }
 
 function fillForm() {
@@ -293,6 +359,7 @@ async function loadNursery() {
     fillSchedule();
     fillLocation();
     fillProfile();
+    fillInfo();
 }
 
 function errorKeyFor(status, data) {
@@ -739,6 +806,136 @@ document.addEventListener('langchange', () => {
         box.textContent = t(key);
     });
     renderGallery();
+});
+
+// Name, address and phone
+const infoForm = document.getElementById('infoForm');
+const infoBtn = document.getElementById('infoBtn');
+const infoError = document.getElementById('infoError');
+
+function fillInfo() {
+    if (!nursery) return;
+
+    document.getElementById('infoName').value = nursery.name ?? '';
+    document.getElementById('infoRegion').value = nursery.region ?? '';
+    document.getElementById('infoAddress').value = nursery.address ?? '';
+    document.getElementById('infoPhone').value = nursery.phone ?? '';
+}
+
+infoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideMediaError(infoError);
+    infoBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/owner/nursery/info', {
+        method: 'PUT',
+        body: JSON.stringify({
+            name: document.getElementById('infoName').value.trim(),
+            region: document.getElementById('infoRegion').value.trim(),
+            address: document.getElementById('infoAddress').value.trim() || null,
+            phone: document.getElementById('infoPhone').value.trim() || null,
+        }),
+    });
+
+    infoBtn.disabled = false;
+
+    if (!ok) {
+        if (status === 429) showMediaError(infoError, 'login.error.tooMany');
+        else if (status === 422) showMediaError(infoError, data.errors?.phone ? 'owner.error.phone' : 'owner.error.validation');
+        else showMediaError(infoError, 'common.error');
+        return;
+    }
+
+    nursery = data.nursery;
+    render();
+    flash('owner.info.saved');
+});
+
+// License renewal: a new license waits for the admin before it counts
+const renewalForm = document.getElementById('renewalForm');
+const renewalBtn = document.getElementById('renewalBtn');
+const renewalError = document.getElementById('renewalError');
+const renewalFile = document.getElementById('renewalFile');
+
+function renderRenewal() {
+    if (!nursery) return;
+
+    const expiry = nursery.license_expiry ? formatDate(nursery.license_expiry) : '-';
+    document.getElementById('renewalCurrent').textContent = t('owner.renewal.current')
+        .replace('{number}', nursery.license_number ?? '-')
+        .replace('{date}', expiry);
+
+    const renewal = nursery.license_renewal;
+    const note = document.getElementById('renewalNote');
+    const noteKey = {
+        pending: 'owner.renewal.pending',
+        rejected: 'owner.renewal.rejected',
+    }[renewal?.status];
+
+    note.hidden = !noteKey;
+    if (noteKey) {
+        note.textContent = [t(noteKey), renewal.status === 'rejected' ? renewal.reject_reason : null]
+            .filter(Boolean).join(': ');
+    }
+
+    // One request waits at a time
+    renewalForm.hidden = renewal?.status === 'pending';
+    document.getElementById('renewalExpiry').min = new Date(Date.now() + 86400000).toLocaleDateString('en-CA');
+}
+
+renewalForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideMediaError(renewalError);
+
+    const file = renewalFile.files[0];
+
+    if (!file || file.size > MAX_FILE_BYTES || !FILE_TYPES.includes(file.type)) {
+        showMediaError(renewalError, 'owner.error.file');
+        return;
+    }
+
+    const payload = new FormData();
+    payload.append('license_number', document.getElementById('renewalNumber').value.trim());
+    payload.append('license_expiry', document.getElementById('renewalExpiry').value);
+    payload.append('license_file', file);
+
+    renewalBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/owner/nursery/license-renewal', {
+        method: 'POST',
+        body: payload,
+    });
+
+    renewalBtn.disabled = false;
+
+    if (!ok) {
+        const codeKeys = {
+            renewal_pending: 'owner.renewal.alreadyPending',
+            not_renewable: 'owner.error.conflict',
+        };
+        let key = codeKeys[data.code] ?? 'common.error';
+        if (status === 429) key = 'login.error.tooMany';
+        else if (status === 422) key = data.errors?.license_number ? 'owner.error.licenseTaken' : 'owner.error.licenseExpiry';
+        showMediaError(renewalError, key);
+        return;
+    }
+
+    renewalForm.reset();
+    nursery = data.nursery;
+    render();
+    flash('owner.renewal.sent');
+});
+
+document.addEventListener('langchange', () => {
+    renderRenewal();
 });
 
 loadNursery();

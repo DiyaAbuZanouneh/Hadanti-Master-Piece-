@@ -17,11 +17,15 @@ class NurseryController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate([
-            'status' => ['nullable', 'in:pending,approved,rejected,suspended'],
-            'search' => ['nullable', 'string', 'max:100'],
+            'status'  => ['nullable', 'in:pending,approved,rejected,suspended'],
+            'search'  => ['nullable', 'string', 'max:100'],
+            'renewal' => ['nullable', 'boolean'],
         ]);
 
         $nurseries = Nursery::with('owner:id,name,email,phone')
+            ->withCount(['licenseRenewals as pending_renewals_count' => fn ($q) => $q->where('status', 'pending')])
+            // Only nurseries with a license renewal waiting for review
+            ->when($request->boolean('renewal'), fn ($q) => $q->whereHas('licenseRenewals', fn ($r) => $r->where('status', 'pending')))
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
             ->latest()
@@ -48,6 +52,12 @@ class NurseryController extends Controller
         )
             ->loadCount(['bookings', 'reviews' => $visible])
             ->loadAvg(['reviews' => $visible], 'stars');
+
+        // The waiting renewal request; the file path stays on the server
+        $nursery->load(['licenseRenewals' => fn ($q) => $q
+            ->select('id', 'nursery_id', 'license_number', 'license_expiry', 'status', 'created_at')
+            ->where('status', 'pending')
+            ->latest('id')]);
 
         return response()->json($nursery);
     }
