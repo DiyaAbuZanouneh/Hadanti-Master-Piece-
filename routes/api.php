@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\StripeWebhookController;
+use App\Http\Controllers\Api\Parents\CancellationPolicyController as ParentCancellationPolicyController;
 use App\Http\Controllers\Api\SupportTicketController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -209,6 +210,7 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
 
 
 Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(function () {
+    Route::get('/cancellation-policy', [ParentCancellationPolicyController::class, 'show']);
     Route::get('/workplace', [ParentWorkplaceController::class, 'show']);
     Route::put('/workplace', [ParentWorkplaceController::class, 'update']);
     Route::get('/children', [ParentChildController::class, 'index']);

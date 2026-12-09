@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api\Parents;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\CancellationPolicy;
 use App\Models\CommissionSetting;
 use App\Models\Nursery;
 use App\Services\BookingCancellation;
+use App\Services\RefundEstimator;
 use App\Services\Subscriptions;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +20,7 @@ class BookingController extends Controller
     public function index(Request $request): JsonResponse
     {
         $bookings = $request->user()->bookings()
-            ->with(['child:id,name', 'nursery:id,name', 'review:id,booking_id,stars,comment,reply,is_hidden'])
+            ->with(['child:id,name', 'nursery:id,name', 'review:id,booking_id,stars,comment,reply,is_hidden', 'payments:id,booking_id,amount,type,status'])
             ->latest()
             ->get()
             ->makeHidden('commission_rate');
@@ -28,6 +30,16 @@ class BookingController extends Controller
         $bookings->where('status', 'accepted')->each(
             fn (Booking $booking) => $booking->setAttribute('pay_before', $booking->paymentDeadline($hours))
         );
+
+        // What a cancellation today would return, for the bookings that are already paid
+        $policy = CancellationPolicy::current();
+        $today = now('Asia/Amman');
+
+        $bookings->where('status', 'paid')->each(function (Booking $booking) use ($policy, $today) {
+            $booking->setAttribute('refund_estimate', app(RefundEstimator::class)->estimate($booking, $policy, $today));
+        });
+
+        $bookings->each->makeHidden('payments');
 
         $suspended = $request->user()->bookings()->suspended()->pluck('bookings.id');
 

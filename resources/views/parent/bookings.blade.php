@@ -5,6 +5,8 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
+@include('parent.partials.policy')
+
 <div class="card">
     <div class="table-wrap">
         <table class="table">
@@ -183,6 +185,11 @@ function statusCell(booking) {
         box.appendChild(statusBadge(booking.status));
     }
 
+    // A paid booking shows what cancelling today would return
+    if (booking.refund_estimate) {
+        box.appendChild(el('small', 'cell-sub', estimateText(booking)));
+    }
+
     // A rejection and a cancellation by the nursery both carry the reason
     if (['rejected', 'cancelled'].includes(booking.status) && booking.reject_reason) {
         box.appendChild(el('small', 'cell-sub', booking.reject_reason));
@@ -203,6 +210,9 @@ function statusCell(booking) {
             timeStyle: 'short',
         });
         box.appendChild(el('small', 'cell-sub', `${t('parent.pay.before')}: ${deadline}`));
+
+        // The parent sees the refund terms at the moment of paying
+        if (cancellationPolicy) box.appendChild(el('small', 'cell-sub', policyShort()));
 
         const btn = el('button', 'btn', t('parent.pay.button'));
         btn.type = 'button';
@@ -278,6 +288,11 @@ async function load() {
 document.addEventListener('langchange', () => {
     render();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
+});
+
+// The pay hint needs the policy, which may arrive after the bookings
+document.addEventListener('policyloaded', () => {
+    if (bookings) render();
 });
 
 // Stripe sends the parent back here with ?session_id=...

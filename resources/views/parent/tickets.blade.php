@@ -5,6 +5,8 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
+@include('parent.partials.policy')
+
 <div class="card card--section">
     <form id="form">
         <div class="form-group">
@@ -18,6 +20,7 @@
         <div class="form-group">
             <label for="bookingSelect" data-i18n="parent.ticket.booking"></label>
             <select id="bookingSelect" class="input"></select>
+            <small class="muted" id="refundHint" hidden></small>
         </div>
 
         <div class="form-group">
@@ -104,6 +107,21 @@ function fillBookings() {
     if ([...bookingSelect.options].some((o) => o.value === selected)) bookingSelect.value = selected;
 }
 
+// Asking to cancel a paid booking: the policy and what it returns today
+function showRefundHint() {
+    const hint = document.getElementById('refundHint');
+    const booking = bookings.find((b) => String(b.id) === bookingSelect.value);
+    const lines = [];
+
+    if (kind.value === 'cancellation') {
+        if (cancellationPolicy) lines.push(policyShort());
+        if (booking?.refund_estimate) lines.push(estimateText(booking) + ' ' + t('parent.policy.estimateNote'));
+    }
+
+    hint.textContent = lines.join(' ');
+    hint.hidden = lines.length === 0;
+}
+
 function render() {
     if (!tickets) return;
 
@@ -173,6 +191,7 @@ async function load() {
     bookings = bookingsResult.data.bookings;
     tickets = ticketsResult.data.tickets;
     fillBookings();
+    showRefundHint();
     render();
 }
 
@@ -217,10 +236,16 @@ form.addEventListener('submit', async (e) => {
     load();
 });
 
-kind.addEventListener('change', fillBookings);
+kind.addEventListener('change', () => {
+    fillBookings();
+    showRefundHint();
+});
+bookingSelect.addEventListener('change', showRefundHint);
+document.addEventListener('policyloaded', showRefundHint);
 
 document.addEventListener('langchange', () => {
     fillBookings();
+    showRefundHint();
     render();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
