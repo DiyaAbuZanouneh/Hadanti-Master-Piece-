@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Http;
 // Stripe Checkout calls shared by the payment page, cancellations and the expiry job
 class StripeCheckout
 {
+    // The dinar is pegged to the dollar; the account charges in US dollars
+    public const USD_PER_JOD = 1.41044;
+
     // Closes the unfinished payment pages of a booking; true when one of them turns out to be paid
     public function closeOpen(Booking $booking): bool
     {
@@ -60,7 +63,11 @@ class StripeCheckout
 
             $payment->update([
                 'status'       => 'paid',
-                'gateway_data' => ['payment_intent' => $session['payment_intent'] ?? null],
+                // The charged cents are kept, so a full refund returns exactly what was taken
+                'gateway_data' => [
+                    'payment_intent' => $session['payment_intent'] ?? null,
+                    'amount_cents'   => $session['amount_total'] ?? null,
+                ],
             ]);
 
             if ($booking->status === 'accepted') {

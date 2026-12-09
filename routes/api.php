@@ -103,6 +103,7 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::get('/commission-setting', [AdminCommissionSettingController::class, 'show']);
     Route::put('/commission-setting', [AdminCommissionSettingController::class, 'update']);
     Route::get('/payments', [AdminPaymentController::class, 'index']);
+    Route::post('/payments/{payment}/retry-refund', [AdminPaymentController::class, 'retryRefund'])->middleware('throttle:10,1,admin-refund');
     Route::get('/reviews', [AdminReviewController::class, 'index']);
     Route::patch('/reviews/{review}/visibility', [AdminReviewController::class, 'updateVisibility']);
     Route::get('/cancellation-policy', [AdminCancellationPolicyController::class, 'show']);

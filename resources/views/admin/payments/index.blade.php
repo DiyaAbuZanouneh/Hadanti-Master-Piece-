@@ -158,6 +158,48 @@ function hidePageError() {
     pageError.hidden = true;
 }
 
+// A refund that failed shows why, and the admin can send it again
+function statusCell(p) {
+    const box = el('div');
+    box.appendChild(el('span', 'badge badge--' + p.status, t('status.' + p.status)));
+
+    if (p.type !== 'refund') return box;
+
+    if (p.status === 'pending') box.appendChild(el('small', 'cell-sub', t('payments.refundSending')));
+
+    if (p.status === 'failed') {
+        const reason = p.gateway_data?.error;
+        if (reason) box.appendChild(el('small', 'cell-sub', reason));
+
+        const btn = el('button', 'btn btn--ghost', t('payments.retryRefund'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => retryRefund(p, btn));
+        box.appendChild(btn);
+    }
+
+    return box;
+}
+
+async function retryRefund(payment, button) {
+    hidePageError();
+    button.disabled = true;
+
+    const {
+        ok
+    } = await apiFetch('/admin/payments/' + payment.id + '/retry-refund', {
+        method: 'POST'
+    });
+
+    if (!ok) {
+        button.disabled = false;
+        showPageError('payments.retryFailed');
+        return;
+    }
+
+    flash('payments.retrySent');
+    load(currentPage);
+}
+
 function renderRows() {
     tbody.replaceChildren();
     emptyMsg.hidden = rows.length > 0;
@@ -172,7 +214,7 @@ function renderRows() {
             cell(stacked(p.booking?.parent?.name ?? '-', p.booking?.nursery?.name ?? '-')),
             cell(amountCell(p)),
             cell(el('span', 'badge badge--pay-' + p.type, t('payments.type.' + p.type))),
-            cell(el('span', 'badge badge--' + p.status, t('status.' + p.status))),
+            cell(statusCell(p)),
             cell(ref),
             cell(stacked(formatDate(p.created_at), formatTime(p.created_at)))
         );

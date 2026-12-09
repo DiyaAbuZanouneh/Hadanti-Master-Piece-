@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 class Payment extends Model
 {
     public const NET_SQL = "(CASE WHEN payments.type = 'payment' THEN payments.amount ELSE -payments.amount END)";    protected $fillable = [
-        'booking_id', 'amount', 'type', 'gateway_ref',
+        'booking_id', 'refund_of_id', 'amount', 'type', 'gateway_ref',
         'status', 'gateway_data', 'created_by',
     ];
 

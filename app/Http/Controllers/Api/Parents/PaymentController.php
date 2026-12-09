@@ -12,9 +12,6 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    // The dinar is pegged to the dollar
-    private const USD_PER_JOD = 1.41044;
-
     public function __construct(private StripeCheckout $stripe)
     {
     }
@@ -42,7 +39,7 @@ class PaymentController extends Controller
         }
 
         // The Stripe account does not take JOD: charge the same value in US cents
-        $cents = (int) round((float) $record->price * self::USD_PER_JOD * 100);
+        $cents = (int) round((float) $record->price * StripeCheckout::USD_PER_JOD * 100);
 
         $session = $this->stripe->client()->post('checkout/sessions', [
             'mode'       => 'payment',

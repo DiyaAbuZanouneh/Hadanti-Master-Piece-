@@ -12,7 +12,7 @@ use Throwable;
 // or by the nursery with a refund. Paid bookings cancelled by the parent still go through the admin.
 class BookingCancellation
 {
-    public function __construct(private StripeCheckout $checkout)
+    public function __construct(private StripeCheckout $checkout, private RefundService $refunds)
     {
     }
 
@@ -74,7 +74,9 @@ class BookingCancellation
             }
         }
 
-        $refund = DB::transaction(function () use ($booking, $reason, $userId) {
+        $pending = null;
+
+        $refund = DB::transaction(function () use ($booking, $reason, $userId, &$pending) {
             $locked = Booking::lockForUpdate()->find($booking->id);
 
             if (! $locked || ! in_array($locked->status, ['accepted', 'paid'], true)) {
@@ -83,14 +85,8 @@ class BookingCancellation
 
             $amount = $this->refundFor($locked);
 
-            if ($amount > 0) {
-                $locked->payments()->create([
-                    'amount'     => $amount,
-                    'type'       => 'refund',
-                    'status'     => 'refunded',
-                    'created_by' => $userId,
-                ]);
-            }
+            // Written as pending here; Stripe is asked after the transaction ends
+            $pending = $this->refunds->record($locked, $amount, $userId);
 
             // The reason is kept in the column the parent already reads for rejections
             $this->finish($locked, $reason);
@@ -100,6 +96,11 @@ class BookingCancellation
 
         if ($refund === null) {
             return ['error' => 'not_cancellable'];
+        }
+
+        // The cancellation stands even when Stripe is slow: the refund is retried later
+        if ($pending) {
+            $this->refunds->process($pending);
         }
 
         $booking->load('nursery');
@@ -162,7 +163,8 @@ class BookingCancellation
 
         $payments = $booking->payments;
         $paid = (float) $payments->where('type', 'payment')->where('status', 'paid')->sum('amount');
-        $refunded = (float) $payments->where('type', 'refund')->where('status', 'refunded')->sum('amount');
+        // A refund still on its way counts, so the same money is never returned twice
+        $refunded = (float) $payments->where('type', 'refund')->whereIn('status', ['refunded', 'pending'])->sum('amount');
 
         if ($booking->start_date->toDateString() > $today->toDateString()) {
             $share = 1.0;

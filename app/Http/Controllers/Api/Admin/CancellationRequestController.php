@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\CancellationPolicy;
 use App\Models\Notification;
 use App\Models\Ticket;
+use App\Services\RefundService;
 use App\Services\StripeCheckout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class CancellationRequestController extends Controller
         return response()->json($tickets);
     }
 
-    public function approve(Request $request, Ticket $ticket, StripeCheckout $checkout): JsonResponse
+    public function approve(Request $request, Ticket $ticket, StripeCheckout $checkout, RefundService $refunds): JsonResponse
     {
         $data = $request->validate([
             'admin_note' => ['nullable', 'string', 'max:2000'],
@@ -64,7 +65,9 @@ class CancellationRequestController extends Controller
             }
         }
 
-        $refund = DB::transaction(function () use ($request, $ticket, $data) {
+        $pending = null;
+
+        $refund = DB::transaction(function () use ($request, $ticket, $data, $refunds, &$pending) {
             $ticket = $this->lockOpenRequest($ticket);
             $booking = $ticket->booking()->lockForUpdate()->first();
 
@@ -77,14 +80,8 @@ class CancellationRequestController extends Controller
             $ticket->setRelation('booking', $booking);
             $refund = $this->calculateRefund($ticket, CancellationPolicy::current());
 
-            if ($refund['amount'] > 0) {
-                $booking->payments()->create([
-                    'amount'     => $refund['amount'],
-                    'type'       => 'refund',
-                    'status'     => 'refunded',
-                    'created_by' => $request->user()->id,
-                ]);
-            }
+            // Written as pending here; Stripe is asked after the transaction ends
+            $pending = $refunds->record($booking, $refund['amount'], $request->user()->id);
 
             $booking->update(['status' => 'cancelled']);
 
@@ -102,6 +99,11 @@ class CancellationRequestController extends Controller
 
             return $refund;
         });
+
+        // The cancellation stands even when Stripe is slow: the refund is retried later
+        if ($pending) {
+            $refunds->process($pending);
+        }
 
         $this->sendDecision($ticket, 'approved', $refund['amount']);
 
@@ -174,7 +176,8 @@ class CancellationRequestController extends Controller
         $payments = $booking->payments;
 
         $paid = (float) $payments->where('type', 'payment')->where('status', 'paid')->sum('amount');
-        $refunded = (float) $payments->where('type', 'refund')->where('status', 'refunded')->sum('amount');
+        // A refund still on its way counts, so the same money is never returned twice
+        $refunded = (float) $payments->where('type', 'refund')->whereIn('status', ['refunded', 'pending'])->sum('amount');
         $requestedAt = $ticket->created_at->copy()->timezone('Asia/Amman');
         $percent = $policy->refundPercentFor($booking->start_date, $requestedAt);
         $share = 1;

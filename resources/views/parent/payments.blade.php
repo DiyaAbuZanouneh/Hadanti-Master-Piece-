@@ -101,6 +101,8 @@ function renderRows() {
         link.addEventListener('click', () => openReceipt(payment.id));
 
         const refund = payment.type === 'refund';
+        // A refund still on its way has no receipt yet
+        const action = payment.status === 'pending' ? el('span', 'badge badge--pending', t('parent.payments.processing')) : link;
         const amount = el('strong', '', (refund ? '-' : '') + money(payment.amount));
 
         const tr = el('tr');
@@ -109,7 +111,7 @@ function renderRows() {
             cell(stacked(payment.booking?.nursery?.name ?? '-', '#' + payment.booking_id + ' · ' + (payment.booking?.child?.name ?? '-'))),
             cell(t('parent.payments.type.' + payment.type)),
             cell(amount),
-            cell(link)
+            cell(action)
         );
         tbody.appendChild(tr);
     });

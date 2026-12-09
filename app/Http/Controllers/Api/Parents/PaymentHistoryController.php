@@ -21,10 +21,11 @@ class PaymentHistoryController extends Controller
              COALESCE(SUM(CASE WHEN payments.type = 'refund' THEN payments.amount END), 0) as refunded"
         )->first();
 
-        $payments = $mine()
+        // The list also shows a refund that is still on its way
+        $payments = $this->visible($request)
             ->when($request->type, fn ($q, $type) => $q->where('payments.type', $type))
             ->with('booking:id,child_id,nursery_id', 'booking.child:id,name', 'booking.nursery:id,name')
-            ->select('payments.id', 'payments.booking_id', 'payments.amount', 'payments.type', 'payments.created_at')
+            ->select('payments.id', 'payments.booking_id', 'payments.amount', 'payments.type', 'payments.status', 'payments.created_at')
             ->latest('payments.id')
             ->paginate(15);
 
@@ -59,6 +60,15 @@ class PaymentHistoryController extends Controller
                 'end_date'   => $record->booking->end_date,
             ],
         ]);
+    }
+
+    private function visible(Request $request)
+    {
+        return Payment::query()
+            ->whereHas('booking', fn ($q) => $q->where('parent_id', $request->user()->id))
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('payments.type', 'payment')->where('payments.status', 'paid'))
+                ->orWhere(fn ($q) => $q->where('payments.type', 'refund')->whereIn('payments.status', ['refunded', 'pending'])));
     }
 
     // Only the parent's own bookings, and only payments and refunds that really happened

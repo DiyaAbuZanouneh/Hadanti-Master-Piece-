@@ -4,12 +4,23 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
 {
+    // The admin asks Stripe again for a refund that failed
+    public function retryRefund(Payment $payment, RefundService $refunds): JsonResponse
+    {
+        if (! $refunds->retry($payment)) {
+            return response()->json(['message' => 'Only a failed refund can be retried', 'code' => 'not_failed'], 409);
+        }
+
+        return response()->json(['message' => 'Refund sent again', 'payment' => $payment->fresh()]);
+    }
+
     public function index(Request $request): JsonResponse
     {
 
@@ -21,7 +32,7 @@ class PaymentController extends Controller
             'to'     => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
         ]);
 
-        $payments = Payment::select(['id', 'booking_id', 'amount', 'type', 'status', 'gateway_ref', 'created_at'])
+        $payments = Payment::select(['id', 'booking_id', 'amount', 'type', 'status', 'gateway_ref', 'gateway_data', 'created_at'])
             ->with('booking:id,parent_id,nursery_id', 'booking.parent:id,name', 'booking.nursery:id,name')
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
