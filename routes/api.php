@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Api\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Api\Admin\CommissionSettingController as AdminCommissionSettingController;
 use App\Http\Controllers\Api\AdminPasswordController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\Admin\AdminLogController;
 use App\Http\Middleware\LogAdminAction;
@@ -49,6 +50,13 @@ Route::post('/login', [AuthController::class,'login'])->middleware('throttle:log
 Route::post('/admin/password/otp', [AdminPasswordController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('/admin/password/reset', [AdminPasswordController::class, 'reset'])->middleware('throttle:otp-reset');
 
+
+// Parent and owner manage their own account here; admin and teacher have their own pages
+Route::middleware(['auth:sanctum', 'role:parent,owner'])->prefix('profile')->group(function () {
+    Route::get('/', [ProfileController::class, 'show']);
+    Route::post('/', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile');
+    Route::post('/password', [ProfileController::class, 'password'])->middleware('throttle:6,1,profile-password');
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class,'me']);

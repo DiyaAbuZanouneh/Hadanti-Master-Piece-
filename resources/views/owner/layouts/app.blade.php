@@ -38,6 +38,8 @@
                 <span data-i18n="owner.nav.notifications">الإشعارات</span>
                 <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
             </a>
+            <a href="/owner/profile" class="sidebar__link {{ request()->is('owner/profile') ? 'is-active' : '' }}"
+                data-i18n="owner.nav.profile">ملفي</a>
         </nav>
     </aside>
 
@@ -74,6 +76,12 @@
                             <strong id="adminMenuName"></strong>
                             <small id="adminEmail"></small>
                         </div>
+                        <a href="/owner/profile" class="usermenu__item">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />
+                            </svg>
+                            <span data-i18n="profile.title"></span>
+                        </a>
                         <button type="button" id="logoutBtn" class="usermenu__item usermenu__item--danger">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
