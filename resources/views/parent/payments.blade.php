@@ -40,6 +40,22 @@
         <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
     </div>
 </div>
+
+<div class="modal" id="receiptModal" hidden>
+    <div class="modal__box" id="receiptBox">
+        <div class="modal__head">
+            <h2 data-i18n="parent.receipt.title"></h2>
+            <button type="button" id="closeReceipt" class="btn btn--ghost no-print">✕</button>
+        </div>
+
+        <div class="alert" id="receiptError" hidden></div>
+        <dl class="details" id="receiptDetails"></dl>
+
+        <div class="modal__actions no-print">
+            <button type="button" id="printBtn" class="btn" data-i18n="parent.receipt.print"></button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -80,10 +96,9 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((payment) => {
-        const link = el('a', 'btn btn--ghost', t('parent.payments.receipt'));
-        link.href = '/parent/payments/' + payment.id + '/receipt';
-        link.target = '_blank';
-        link.rel = 'noopener';
+        const link = el('button', 'btn btn--ghost', t('parent.payments.receipt'));
+        link.type = 'button';
+        link.addEventListener('click', () => openReceipt(payment.id));
 
         const refund = payment.type === 'refund';
         const amount = el('strong', '', (refund ? '-' : '') + money(payment.amount));
@@ -131,6 +146,61 @@ async function load(page = 1) {
     renderRows();
 }
 
+// The receipt opens over the page, so the sign in of this tab is kept
+const receiptModal = document.getElementById('receiptModal');
+const receiptDetails = document.getElementById('receiptDetails');
+const receiptError = document.getElementById('receiptError');
+let receipt = null;
+
+function renderReceipt() {
+    receiptDetails.replaceChildren();
+    if (!receipt) return;
+
+    [
+        ['parent.receipt.number', receipt.number],
+        ['nurseries.col.date', formatDate(receipt.date)],
+        ['parent.payments.kind', t('parent.payments.type.' + receipt.type)],
+        ['parent.receipt.parent', receipt.parent],
+        ['parent.receipt.nursery', receipt.nursery],
+        ['parent.receipt.child', receipt.child],
+        ['parent.receipt.booking', '#' + receipt.booking_id],
+        ['parent.receipt.period', formatDate(receipt.start_date) + ' - ' + formatDate(receipt.end_date)],
+        ['parent.payments.amount', (receipt.type === 'refund' ? '-' : '') + money(receipt.amount)],
+    ].forEach(([key, value]) => {
+        receiptDetails.append(el('dt', '', t(key)), el('dd', '', value ?? '-'));
+    });
+}
+
+async function openReceipt(id) {
+    pageError.hidden = true;
+
+    const {
+        ok,
+        data
+    } = await apiFetch('/parent/payments/' + id + '/receipt');
+
+    if (!ok) {
+        pageError.textContent = t('parent.receipt.notFound');
+        pageError.hidden = false;
+        return;
+    }
+
+    receipt = data.receipt;
+    renderReceipt();
+    receiptModal.hidden = false;
+}
+
+function closeReceipt() {
+    receiptModal.hidden = true;
+    receipt = null;
+}
+
+document.getElementById('closeReceipt').addEventListener('click', closeReceipt);
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+receiptModal.addEventListener('click', (e) => {
+    if (e.target === receiptModal) closeReceipt();
+});
+
 tabs.forEach((tab) => tab.addEventListener('click', () => {
     currentType = tab.dataset.type;
     tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
@@ -143,6 +213,7 @@ nextBtn.addEventListener('click', () => load(currentPage + 1));
 document.addEventListener('langchange', () => {
     renderSummary();
     renderRows();
+    if (!receiptModal.hidden) renderReceipt();
 });
 
 load(1);

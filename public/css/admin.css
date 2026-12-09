@@ -623,6 +623,13 @@ html[data-theme="dark"] .sidebar__name { color: #7cc4f5; }
     .main { margin-inline-start: 0; }
     .topbar,
     .no-print { display: none; }
+
+    /* The receipt window prints alone, without the page behind it */
+    body:has(#receiptModal:not([hidden])) * { visibility: hidden; }
+    #receiptModal:not([hidden]),
+    #receiptModal:not([hidden]) * { visibility: visible; }
+    #receiptModal { position: absolute; inset: 0 auto auto 0; width: 100%; background: none; padding: 0; }
+    #receiptBox { box-shadow: none; max-width: none; }
     .card { box-shadow: none; padding: 0; }
     .table th,
     .table td { white-space: normal; }
