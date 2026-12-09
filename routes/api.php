@@ -193,6 +193,9 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::get('/children', [ParentChildController::class, 'index']);
     Route::post('/children', [ParentChildController::class, 'store']);
     Route::put('/children/{child}', [ParentChildController::class, 'update']);
+    Route::delete('/children/{child}', [ParentChildController::class, 'destroy']);
+    Route::post('/children/{child}/photo', [ParentChildController::class, 'storePhoto'])->middleware('throttle:10,1,child-photo');
+    Route::delete('/children/{child}/photo', [ParentChildController::class, 'destroyPhoto']);
     Route::get('/nurseries', [ParentNurseryController::class, 'index']);
     Route::get('/nurseries/{nursery}/reviews', [ParentNurseryController::class, 'reviews']);
     Route::get('/nurseries/{nursery}/teachers', [ParentNurseryController::class, 'teachers']);

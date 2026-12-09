@@ -21,7 +21,8 @@ class Attendance extends Model
 
     public function child(): BelongsTo
     {
-        return $this->belongsTo(Child::class);
+        // A deleted child still shows by name in the old records
+        return $this->belongsTo(Child::class)->withTrashed();
     }
 
     public function classroom(): BelongsTo
