@@ -136,6 +136,10 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/teachers', [OwnerTeacherController::class, 'index']);
     Route::post('/teachers', [OwnerTeacherController::class, 'store']);
     Route::patch('/teachers/{teacher}/classroom', [OwnerTeacherController::class, 'updateClassroom']);
+    Route::patch('/teachers/{teacher}', [OwnerTeacherController::class, 'update']);
+    Route::post('/teachers/{teacher}/deactivate', [OwnerTeacherController::class, 'deactivate']);
+    Route::post('/teachers/{teacher}/activate', [OwnerTeacherController::class, 'activate']);
+    Route::post('/teachers/{teacher}/reset-password', [OwnerTeacherController::class, 'resetPassword'])->middleware('throttle:10,1,teacher-reset');
     Route::get('/teachers/{teacher}', [OwnerTeacherController::class, 'show']);
     Route::get('/bookings', [OwnerBookingController::class, 'index']);
     Route::post('/bookings/{booking}/accept', [OwnerBookingController::class, 'accept']);

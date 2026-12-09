@@ -25,6 +25,15 @@ class EnsureUserHasRole
             ], 401);
         }
 
+        // Same for a teacher the owner deactivated while she still holds a token
+        if ($user && $user->role === 'teacher' && $user->teacher?->status !== 'active') {
+            $user->tokens()->delete();
+
+            return response()->json([
+                'message' => 'This account is not active',
+            ], 401);
+        }
+
         if (! $user || ! in_array($user->role, $roles, true)) {
             return response()->json([
                 'message' => 'Forbidden',

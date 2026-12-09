@@ -25,7 +25,7 @@ class TeacherController extends Controller
             'has_nursery' => (bool) $nursery,
             'teachers'    => $nursery
                 ? $nursery->teachers()
-                    ->select('id', 'user_id', 'nursery_id', 'classroom_id', 'status')
+                    ->select('id', 'user_id', 'nursery_id', 'classroom_id', 'status', 'hire_date')
                     ->with('user:id,name,email,phone', 'classroom:id,name')
                     ->latest()
                     ->get()
@@ -91,12 +91,80 @@ class TeacherController extends Controller
             'classroom_id' => ['present', ...$this->classroomRules($nursery, $teacher)],
         ]);
 
+        if ($teacher->status !== 'active' && ! empty($data['classroom_id'])) {
+            return response()->json(['message' => 'Activate the teacher first', 'code' => 'teacher_inactive'], 409);
+        }
+
         $teacher->update($data);
 
         return response()->json([
             'message' => 'Classroom assigned',
             'teacher' => $teacher->load('classroom:id,name'),
         ]);
+    }
+
+    // Name, phone and hire date; the email stays because the teacher signs in with it
+    public function update(Request $request, Teacher $teacher): JsonResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        $data = $request->validate([
+            'name'      => ['required', 'string', 'max:150'],
+            'phone'     => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'hire_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ]);
+
+        DB::transaction(function () use ($teacher, $data) {
+            $teacher->user->update(['name' => $data['name'], 'phone' => $data['phone'] ?? null]);
+            $teacher->update(['hire_date' => $data['hire_date'] ?? null]);
+        });
+
+        return response()->json([
+            'message' => 'Teacher updated',
+            'teacher' => $teacher->fresh()->load('user:id,name,email,phone', 'classroom:id,name'),
+        ]);
+    }
+
+    // The teacher leaves her classroom and loses every session, but her records stay
+    public function deactivate(Request $request, Teacher $teacher): JsonResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        DB::transaction(function () use ($teacher) {
+            $teacher->update(['status' => 'inactive', 'classroom_id' => null]);
+            $teacher->user->tokens()->delete();
+        });
+
+        return response()->json(['message' => 'Teacher deactivated']);
+    }
+
+    public function activate(Request $request, Teacher $teacher): JsonResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        $teacher->update(['status' => 'active']);
+
+        return response()->json(['message' => 'Teacher activated']);
+    }
+
+    // A temporary password the teacher must replace at the next sign in
+    public function resetPassword(Request $request, Teacher $teacher): JsonResponse
+    {
+        abort_unless($teacher->nursery_id === $request->user()->nursery?->id, 404);
+
+        $data = $request->validate([
+            'password' => ['required', 'string', Password::min(8)->letters()->numbers()],
+        ]);
+
+        DB::transaction(function () use ($teacher, $data) {
+            $teacher->user->update([
+                'password_hash'        => $data['password'],
+                'must_change_password' => true,
+            ]);
+            $teacher->user->tokens()->delete();
+        });
+
+        return response()->json(['message' => 'Password reset']);
     }
 
     public function show(Request $request, Teacher $teacher): JsonResponse

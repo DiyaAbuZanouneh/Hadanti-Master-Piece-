@@ -58,6 +58,13 @@ class AuthController extends Controller
             ], 403);
         }
 
+        // A teacher the owner deactivated cannot sign in
+        if ($user->role === 'teacher' && $user->teacher?->status !== 'active') {
+            return response()->json([
+                'message' => 'This account is not active',
+            ], 403);
+        }
+
         if (! $user->email_verified_at) {
             return response()->json([
                 'message' => 'Email not verified',
