@@ -38,6 +38,8 @@
                 <span data-i18n="owner.nav.notifications">الإشعارات</span>
                 <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
             </a>
+            <a href="/owner/support" class="sidebar__link {{ request()->is('owner/support') ? 'is-active' : '' }}"
+                data-i18n="support.nav">الدعم</a>
             <a href="/owner/profile" class="sidebar__link {{ request()->is('owner/profile') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.profile">ملفي</a>
         </nav>

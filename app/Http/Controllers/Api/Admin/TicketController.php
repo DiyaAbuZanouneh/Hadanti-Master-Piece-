@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateTicketRequest;
+use App\Models\Notification;
 use App\Models\Ticket;
+use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Mail\TicketReplied;
@@ -19,9 +21,11 @@ class TicketController extends Controller
             'status' => ['nullable', 'in:open,in_progress,closed'],
             'type'   => ['nullable', 'in:complaint,inquiry,suggestion'],
             'search' => ['nullable', 'string', 'max:100'],
+            'role'   => ['nullable', 'in:parent,owner,teacher'],
         ]);
 
-        $tickets = Ticket::with('user:id,name,email', 'nursery:id,name')
+        $tickets = Ticket::with('user:id,name,email,role', 'nursery:id,name')
+            ->when($request->role, fn ($q, $role) => $q->whereHas('user', fn ($user) => $user->where('role', $role)))
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
             ->when($request->search, function ($q, $search) {
@@ -45,7 +49,7 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket): JsonResponse
     {
-        $ticket->load('user:id,name,email,phone', 'nursery:id,name', 'closer:id,name');
+        $ticket->load('user:id,name,email,phone,role', 'nursery:id,name', 'closer:id,name');
 
         return response()->json($ticket);
     }
@@ -83,6 +87,19 @@ class TicketController extends Controller
 
         if ($replied || $closed) {
             rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket)));
+
+            // Parents and owners also see it in their notifications; teachers have no such page
+            $link = ['parent' => '/parent/tickets', 'owner' => '/owner/support'][$ticket->user->role] ?? null;
+
+            if ($link) {
+                Notification::create([
+                    'user_id' => $ticket->user_id,
+                    'type'    => 'ticket_replied',
+                    'title'   => 'Reply to your message',
+                    'body'    => Str::limit($ticket->admin_note ?? '', 120),
+                    'link'    => $link,
+                ]);
+            }
         }
 
         return response()->json([

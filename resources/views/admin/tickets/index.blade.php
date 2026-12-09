@@ -25,6 +25,14 @@
             <option value="suggestion" data-i18n="type.suggestion"></option>
         </select>
 
+        <label for="roleFilter" data-i18n="tickets.col.role"></label>
+        <select id="roleFilter" class="input input--auto">
+            <option value="" data-i18n="status.all"></option>
+            <option value="parent" data-i18n="role.parent"></option>
+            <option value="owner" data-i18n="role.owner"></option>
+            <option value="teacher" data-i18n="role.teacher"></option>
+        </select>
+
         <button type="submit" class="btn" data-i18n="common.search"></button>
     </form>
 
@@ -106,6 +114,7 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 const tabs = document.querySelectorAll('#tabs .tab');
 const typeFilter = document.getElementById('typeFilter');
+const roleFilter = document.getElementById('roleFilter');
 const filterForm = document.getElementById('filterForm');
 const searchInput = document.getElementById('searchInput');
 const pageError = document.getElementById('pageError');
@@ -176,7 +185,7 @@ function renderRows() {
         tr.append(
             cell(tk.id),
             cell(subject),
-            cell(tk.user?.name ?? '-'),
+            cell(stacked(tk.user?.name ?? '-', tk.user?.role ? t('role.' + tk.user.role) : '')),
             cell(typeBadge(tk.type)),
             cell(tk.nursery?.name ?? '-'),
             cell(formatDate(tk.created_at)),
@@ -201,6 +210,7 @@ async function load(page = 1) {
     });
     if (currentStatus) query.set('status', currentStatus);
     if (typeFilter.value) query.set('type', typeFilter.value);
+    if (roleFilter.value) query.set('role', roleFilter.value);
 
     if (searchInput.value.trim()) {
         query.set('search', searchInput.value.trim());
@@ -241,6 +251,7 @@ function renderDetails() {
     addDetail('tickets.col.status', statusBadge(tk.status));
     addDetail('tickets.col.user', tk.user?.name);
     addDetail('tickets.email', tk.user?.email);
+    addDetail('tickets.col.role', tk.user?.role ? t('role.' + tk.user.role) : '-');
     addDetail('tickets.col.type', typeBadge(tk.type));
     addDetail('tickets.col.category', categoryLabel(tk.category));
     addDetail('tickets.col.nursery', tk.nursery?.name);
@@ -331,6 +342,7 @@ tabs.forEach((tab) => {
 });
 
 typeFilter.addEventListener('change', () => load(1));
+roleFilter.addEventListener('change', () => load(1));
 prevBtn.addEventListener('click', () => load(currentPage - 1));
 nextBtn.addEventListener('click', () => load(currentPage + 1));
 saveBtn.addEventListener('click', save);

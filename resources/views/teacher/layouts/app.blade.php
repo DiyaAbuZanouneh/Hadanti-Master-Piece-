@@ -29,6 +29,8 @@
                 data-i18n="teacher.nav.report">تقرير اليوم</a>
             <a href="/teacher/activities" class="sidebar__link {{ request()->is('teacher/activities') ? 'is-active' : '' }}"
                 data-i18n="teacher.nav.activities">الأنشطة</a>
+            <a href="/teacher/support" class="sidebar__link {{ request()->is('teacher/support') ? 'is-active' : '' }}"
+                data-i18n="support.nav">الدعم</a>
         </nav>
     </aside>
 

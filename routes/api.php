@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\SupportTicketController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\LicenseRenewalController as AdminLicenseRenewalController;
@@ -155,6 +156,8 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
+    Route::get('/tickets', [SupportTicketController::class, 'index']);
+    Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,60,owner-ticket');
 
 });
 
@@ -166,6 +169,8 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
     // Everything else waits until the temporary password is replaced
     Route::middleware(EnsurePasswordChanged::class)->group(function () {
         Route::get('/class', [TeacherClassController::class, 'today']);
+        Route::get('/tickets', [SupportTicketController::class, 'index']);
+        Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,60,teacher-ticket');
         Route::get('/profile', [TeacherProfileController::class, 'show']);
         Route::post('/profile', [TeacherProfileController::class, 'update'])->middleware('throttle:10,1,teacher-profile');
         Route::post('/certificates', [TeacherProfileController::class, 'storeCertificate'])->middleware('throttle:10,1,teacher-profile');
