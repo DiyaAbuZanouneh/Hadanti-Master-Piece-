@@ -44,6 +44,7 @@ trait Scenario
             'daily_price'   => 10,
             'monthly_price' => 100,
             'status'        => 'approved',
+            'license_expiry' => now()->addYear()->toDateString(),
         ]);
     }
 
