@@ -18,6 +18,9 @@ class ActivityController extends Controller
     // Protects the paid balance
     private const DAILY_LIMIT = 10;
 
+    // Planned activities one classroom can hold
+    private const MAX_PLANNED = 100;
+
     public function index(Request $request): JsonResponse
     {
         $teacher = $request->user()->teacher;
@@ -99,6 +102,68 @@ class ActivityController extends Controller
         return response()->json(['count' => $activities->count()], 201);
     }
 
+    // An activity the teacher wrote herself; it counts nothing against the AI limit
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate($this->manualRules() + [
+            'placement' => ['required', 'in:suggestion,scheduled,done'],
+            'date'      => ['required_if:placement,scheduled', 'nullable', 'date_format:Y-m-d', 'after_or_equal:' . today('Asia/Amman')->toDateString()],
+            'time'      => ['nullable', 'date_format:H:i'],
+        ]);
+
+        $classroom = $request->user()->teacher?->classroom;
+
+        abort_unless($classroom, 404);
+
+        $planned = Activity::where('classroom_id', $classroom->id)->where('status', 'planned');
+
+        if ($data['placement'] !== 'done' && $planned->count() >= self::MAX_PLANNED) {
+            return $this->refuse('too_many', 'Too many planned activities', 409);
+        }
+
+        $today = today('Asia/Amman')->toDateString();
+
+        $activity = $classroom->activities()->create($this->manualFields($data) + match ($data['placement']) {
+            'scheduled' => ['scheduled_date' => $data['date'], 'scheduled_time' => $data['time'] ?? null],
+            // A done activity always has a day, so the parent report can find it
+            'done'      => ['status' => 'done', 'done_at' => now(), 'scheduled_date' => $today],
+            default     => [],
+        });
+
+        return response()->json(['activity' => $activity], 201);
+    }
+
+    // Only a planned activity changes; a done one stays as the parent saw it
+    public function update(Request $request, Activity $activity): JsonResponse
+    {
+        $this->authorizeActivity($request, $activity);
+
+        $data = $request->validate($this->manualRules());
+
+        $changed = Activity::whereKey($activity->id)
+            ->where('status', 'planned')
+            ->update($this->manualFields($data, true) + ['updated_at' => now()]);
+
+        if (! $changed) {
+            return $this->refuse('not_planned', 'This activity cannot be edited', 409);
+        }
+
+        return response()->json(['activity' => $activity->fresh()]);
+    }
+
+    public function destroy(Request $request, Activity $activity): JsonResponse
+    {
+        $this->authorizeActivity($request, $activity);
+
+        $deleted = Activity::whereKey($activity->id)->where('status', 'planned')->delete();
+
+        if (! $deleted) {
+            return $this->refuse('not_planned', 'Only a planned activity can be deleted', 409);
+        }
+
+        return response()->json(['message' => 'Activity deleted']);
+    }
+
     public function schedule(Request $request, Activity $activity): JsonResponse
     {
         $this->authorizeActivity($request, $activity);
@@ -152,6 +217,36 @@ class ActivityController extends Controller
         $activity->update($data);
 
         return response()->json(['activity' => $activity]);
+    }
+
+    private function manualRules(): array
+    {
+        return [
+            'title'       => ['required', 'string', 'max:200'],
+            'duration'    => ['required', 'integer', 'between:5,120'],
+            'skill'       => ['nullable', 'in:motor,language,cognitive,social,art'],
+            'place'       => ['nullable', 'in:classroom,outdoor'],
+            'materials'   => ['nullable', 'array', 'max:10'],
+            'materials.*' => ['string', 'max:100'],
+            'steps'       => ['required', 'array', 'min:1', 'max:8'],
+            'steps.*'     => ['string', 'max:300'],
+        ];
+    }
+
+    // A query update skips the model casts, so the lists are encoded by hand there
+    private function manualFields(array $data, bool $encode = false): array
+    {
+        $materials = array_values($data['materials'] ?? []);
+        $steps = array_values($data['steps']);
+
+        return [
+            'title'     => $data['title'],
+            'duration'  => $data['duration'],
+            'skill'     => $data['skill'] ?? null,
+            'place'     => $data['place'] ?? null,
+            'materials' => $encode ? json_encode($materials, JSON_UNESCAPED_UNICODE) : $materials,
+            'steps'     => $encode ? json_encode($steps, JSON_UNESCAPED_UNICODE) : $steps,
+        ];
     }
 
     // A teacher only touches the activities of their own class

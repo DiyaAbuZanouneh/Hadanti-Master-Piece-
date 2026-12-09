@@ -184,6 +184,9 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
         Route::put('/report/children/{child}', [TeacherReportController::class, 'saveChild']);
         Route::post('/alerts/{child}', [TeacherClassController::class, 'alert']);
         Route::get('/activities', [TeacherActivityController::class, 'index']);
+        Route::post('/activities', [TeacherActivityController::class, 'store'])->middleware('throttle:30,1,teacher-activity');
+        Route::put('/activities/{activity}', [TeacherActivityController::class, 'update']);
+        Route::delete('/activities/{activity}', [TeacherActivityController::class, 'destroy']);
         Route::post('/activities/generate', [TeacherActivityController::class, 'generate'])->middleware('throttle:4,1,teacher-ai');
         Route::patch('/activities/{activity}/schedule', [TeacherActivityController::class, 'schedule']);
         Route::patch('/activities/{activity}/status', [TeacherActivityController::class, 'status']);
