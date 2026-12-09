@@ -51,8 +51,9 @@ Route::post('/password/otp', [PasswordResetController::class, 'send'])->middlewa
 Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:otp-reset');
 
 
-// Parent and owner manage their own account here; admin and teacher have their own pages
-Route::middleware(['auth:sanctum', 'role:parent,owner'])->prefix('profile')->group(function () {
+// Parent, owner and teacher manage their own account here; the admin has a page of their own.
+// A teacher still on the temporary password must change it first
+Route::middleware(['auth:sanctum', 'role:parent,owner,teacher', EnsurePasswordChanged::class])->prefix('profile')->group(function () {
     Route::get('/', [ProfileController::class, 'show']);
     Route::post('/', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile');
     Route::post('/password', [ProfileController::class, 'password'])->middleware('throttle:6,1,profile-password');

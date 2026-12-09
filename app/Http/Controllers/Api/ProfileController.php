@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 
-// The signed-in parent's or owner's own account; the email stays as registered
+// The signed-in parent's, owner's or teacher's own account; the email stays as registered
 class ProfileController extends Controller
 {
     public function show(Request $request): JsonResponse

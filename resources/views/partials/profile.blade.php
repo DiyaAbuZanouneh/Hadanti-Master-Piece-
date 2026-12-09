@@ -1,4 +1,4 @@
-{{-- Own account page for parent and owner; $role is "parent" or "owner" --}}
+{{-- Own account block for parent, owner and teacher; $role is "parent", "owner" or "teacher" --}}
 <div class="profile-grid">
     <div class="card profile-card">
         <span class="avatar profile-avatar" id="preview">👤</span>
@@ -12,7 +12,7 @@
         <div class="card card--section">
             <h2 class="chart__title" data-i18n="profile.formTitle"></h2>
 
-            <form id="profileForm">
+            <form id="accountForm">
                 <div class="form-group">
                     <label for="nameInput" data-i18n="profile.name"></label>
                     <input type="text" id="nameInput" class="input" maxlength="150" required>
@@ -34,7 +34,7 @@
                     <input type="file" id="photoInput" class="input" accept="image/jpeg,image/png,image/webp">
                 </div>
 
-                <div class="alert" id="profileError" hidden></div>
+                <div class="alert" id="accountError" hidden></div>
 
                 <div class="modal__actions">
                     <button type="submit" id="saveBtn" class="btn" data-i18n="common.save" disabled></button>
@@ -76,7 +76,7 @@
 <script>
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
-const profileForm = document.getElementById('profileForm');
+const accountForm = document.getElementById('accountForm');
 const passwordForm = document.getElementById('passwordForm');
 const nameInput = document.getElementById('nameInput');
 const emailInput = document.getElementById('emailInput');
@@ -84,11 +84,11 @@ const phoneInput = document.getElementById('phoneInput');
 const photoInput = document.getElementById('photoInput');
 const saveBtn = document.getElementById('saveBtn');
 const passwordBtn = document.getElementById('passwordBtn');
-const profileError = document.getElementById('profileError');
+const accountError = document.getElementById('accountError');
 const passwordError = document.getElementById('passwordError');
 const preview = document.getElementById('preview');
 
-let profile = null;
+let account = null;
 let previewUrl = null;
 const shownErrors = new Map();
 
@@ -104,7 +104,7 @@ function hideError(box) {
 }
 
 function setPreview(url) {
-    preview.textContent = url ? '' : (profile?.name.trim().charAt(0).toUpperCase() ?? '👤');
+    preview.textContent = url ? '' : (account?.name.trim().charAt(0).toUpperCase() ?? '👤');
     preview.style.backgroundImage = url ? `url("${url}")` : '';
 }
 
@@ -114,16 +114,16 @@ function clearPreviewUrl() {
 }
 
 function renderSince() {
-    if (!profile?.created_at) return;
+    if (!account?.created_at) return;
 
     document.getElementById('summarySince').textContent = t('profile.since')
-        .replace('{date}', new Date(profile.created_at).toLocaleDateString(getLang()));
+        .replace('{date}', new Date(account.created_at).toLocaleDateString(getLang()));
 }
 
 function renderSummary() {
-    document.getElementById('summaryName').textContent = profile.name;
-    document.getElementById('summaryEmail').textContent = profile.email;
-    setPreview(previewUrl ?? photoUrl(profile.photo));
+    document.getElementById('summaryName').textContent = account.name;
+    document.getElementById('summaryEmail').textContent = account.email;
+    setPreview(previewUrl ?? photoUrl(account.photo));
     renderSince();
 }
 
@@ -134,11 +134,12 @@ async function loadProfile() {
     } = await apiFetch('/profile');
 
     if (!ok) {
-        showError(profileError, 'common.error');
+        if (data.code === 'password_change_required') location.href = '/teacher/password';
+        else showError(accountError, 'common.error');
         return;
     }
 
-    profile = data;
+    account = data;
     nameInput.value = data.name;
     emailInput.value = data.email;
     phoneInput.value = data.phone ?? '';
@@ -147,24 +148,24 @@ async function loadProfile() {
 }
 
 photoInput.addEventListener('change', () => {
-    hideError(profileError);
+    hideError(accountError);
     clearPreviewUrl();
 
     const file = photoInput.files[0];
 
     if (file && file.size > MAX_PHOTO_BYTES) {
         photoInput.value = '';
-        showError(profileError, 'profile.tooLarge');
+        showError(accountError, 'profile.tooLarge');
     } else if (file) {
         previewUrl = URL.createObjectURL(file);
     }
 
-    setPreview(previewUrl ?? photoUrl(profile?.photo));
+    setPreview(previewUrl ?? photoUrl(account?.photo));
 });
 
-profileForm.addEventListener('submit', async (e) => {
+accountForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    hideError(profileError);
+    hideError(accountError);
     saveBtn.disabled = true;
 
     const payload = new FormData();
@@ -184,15 +185,15 @@ profileForm.addEventListener('submit', async (e) => {
     saveBtn.disabled = false;
 
     if (!ok) {
-        if (status === 429) showError(profileError, 'login.error.tooMany');
-        else if (status === 422) showError(profileError, data.errors?.phone ? 'users.phoneInvalid' : 'profile.invalidOwn');
-        else showError(profileError, 'common.error');
+        if (status === 429) showError(accountError, 'login.error.tooMany');
+        else if (status === 422) showError(accountError, data.errors?.phone ? 'users.phoneInvalid' : 'profile.invalidOwn');
+        else showError(accountError, 'common.error');
         return;
     }
 
     photoInput.value = '';
     clearPreviewUrl();
-    profile = data.user;
+    account = data.user;
     renderSummary();
     showAdmin(data.user);
     flash('profile.saved');
