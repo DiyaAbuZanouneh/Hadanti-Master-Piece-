@@ -184,7 +184,10 @@ function renderRows() {
 
         // The nursery can still cancel what it accepted; the unused part is refunded
         if (['accepted', 'paid'].includes(b.status)) {
-            actions.append(actionButton('owner.bookings.cancel', 'btn btn--danger', () => openModal(b, 'cancel')));
+            actions.append(
+                actionButton('owner.bookings.move', 'btn btn--ghost', () => openModal(b, 'move')),
+                actionButton('owner.bookings.cancel', 'btn btn--danger', () => openModal(b, 'cancel'))
+            );
         }
 
         const tr = el('tr');
@@ -270,6 +273,7 @@ const MODAL_TEXTS = {
     accept: ['owner.bookings.acceptTitle', 'owner.bookings.accept'],
     reject: ['owner.bookings.rejectTitle', 'owner.bookings.reject'],
     cancel: ['owner.bookings.cancelTitle', 'owner.bookings.cancel'],
+    move: ['owner.bookings.moveTitle', 'owner.bookings.moveSave'],
 };
 
 function setModalTexts() {
@@ -285,16 +289,23 @@ function openModal(booking, type) {
     selected = booking;
     action = type;
 
-    const accept = type === 'accept';
+    // Accept and move both pick a classroom
+    const accept = ['accept', 'move'].includes(type);
     document.getElementById('classroomGroup').hidden = !accept;
     document.getElementById('reasonGroup').hidden = accept;
     classroomInput.required = accept;
     reasonInput.required = !accept;
-    saveBtn.className = accept ? 'btn' : 'btn btn--danger';
+    saveBtn.className = type === 'cancel' || type === 'reject' ? 'btn btn--danger' : 'btn';
 
     classroomInput.replaceChildren(
-        ...classrooms.map((c) => new Option(`${c.name} (${c.capacity})`, c.id))
+        ...classrooms.map((c) => {
+            const option = new Option(`${c.name} (${c.capacity})`, c.id);
+            // The current classroom is not a target of a move
+            option.disabled = type === 'move' && c.id === booking.classroom_id;
+            return option;
+        })
     );
+    if (type === 'move') classroomInput.value = classrooms.find((c) => c.id !== booking.classroom_id)?.id ?? '';
     reasonInput.value = '';
 
     hideModalError();
@@ -318,7 +329,7 @@ form.addEventListener('submit', async (e) => {
         data
     } = await apiFetch(`/owner/bookings/${selected.id}/${action}`, {
         method: 'POST',
-        body: JSON.stringify(action === 'accept' ? {
+        body: JSON.stringify(['accept', 'move'].includes(action) ? {
             classroom_id: Number(classroomInput.value)
         } : {
             reason: reasonInput.value.trim()
@@ -335,6 +346,8 @@ form.addEventListener('submit', async (e) => {
             not_pending: 'owner.error.notPending',
             nursery_inactive: 'owner.error.nurseryInactive',
             not_cancellable: 'owner.error.notCancellable',
+            not_movable: 'owner.error.notMovable',
+            same_classroom: 'owner.error.sameClassroom',
             payment_unavailable: 'owner.error.paymentUnavailable',
         };
         const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
@@ -348,6 +361,7 @@ form.addEventListener('submit', async (e) => {
         accept: 'owner.flash.bookingAccepted',
         reject: 'owner.flash.bookingRejected',
         cancel: 'owner.flash.bookingCancelled',
+        move: 'owner.flash.bookingMoved',
     }[action]);
     closeModal();
     load(currentPage);

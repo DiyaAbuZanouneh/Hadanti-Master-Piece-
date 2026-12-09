@@ -128,6 +128,71 @@ class BookingController extends Controller
         ]);
     }
 
+    // Moves an accepted or paid booking to another classroom of the same nursery; payment and dates stay
+    public function move(Request $request, Booking $booking): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        abort_unless($booking->nursery_id === $nursery?->id, 404);
+
+        $data = $request->validate([
+            'classroom_id' => [
+                'required', 'integer',
+                Rule::exists('classrooms', 'id')->where('nursery_id', $nursery->id)->whereNull('deleted_at'),
+            ],
+        ]);
+
+        // The same locks as accepting, so a move cannot take the last seat together with an accept
+        $result = DB::transaction(function () use ($booking, $data) {
+            $classroom = Classroom::lockForUpdate()->findOrFail($data['classroom_id']);
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            if (! in_array($locked->status, ['accepted', 'paid'], true)
+                || $locked->end_date->lt(today('Asia/Amman'))) {
+                return response()->json([
+                    'message' => 'This booking cannot be moved',
+                    'code'    => 'not_movable',
+                ], 409);
+            }
+
+            if ($locked->classroom_id === $classroom->id) {
+                return response()->json([
+                    'message' => 'The child is already in this classroom',
+                    'code'    => 'same_classroom',
+                ], 409);
+            }
+
+            if (! $locked->fitsAgeGroup($classroom)) {
+                return response()->json([
+                    'message' => 'The child age does not fit this classroom',
+                    'code'    => 'age_mismatch',
+                ], 409);
+            }
+
+            if ($locked->isClassroomFull($classroom)) {
+                return response()->json([
+                    'message' => 'The classroom is full',
+                    'code'    => 'classroom_full',
+                ], 409);
+            }
+
+            $locked->update(['classroom_id' => $classroom->id]);
+
+            return ['booking' => $locked, 'classroom' => $classroom];
+        });
+
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
+
+        $this->notifyParent($result['booking'], 'booking_moved', 'Child moved to another classroom', $result['classroom']->name);
+
+        return response()->json([
+            'message' => 'Child moved',
+            'booking' => $result['booking'],
+        ]);
+    }
+
     public function reject(Request $request, Booking $booking): JsonResponse
     {
         abort_unless($booking->nursery_id === $request->user()->nursery?->id, 404);

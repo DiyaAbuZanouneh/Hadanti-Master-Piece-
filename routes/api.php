@@ -148,6 +148,7 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::post('/bookings/{booking}/reject', [OwnerBookingController::class, 'reject']);
     Route::post('/bookings/{booking}/remove', [OwnerBookingController::class, 'remove']);
     Route::post('/bookings/{booking}/cancel', [OwnerBookingController::class, 'cancel'])->middleware('throttle:10,1,owner-cancel');
+    Route::post('/bookings/{booking}/move', [OwnerBookingController::class, 'move'])->middleware('throttle:20,1,owner-move');
     Route::get('/teachers/{teacher}/cv', [OwnerTeacherController::class, 'cv']);
     Route::get('/teachers/{teacher}/certificates/{certificate}/file', [OwnerTeacherController::class, 'certificate']);
     Route::get('/reviews', [OwnerReviewController::class, 'index']);
