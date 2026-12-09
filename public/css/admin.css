@@ -621,6 +621,8 @@ html[data-theme="dark"] .sidebar__name { color: #7cc4f5; }
     .toolbar .btn { display: none; }
 
     .main { margin-inline-start: 0; }
+    .topbar,
+    .no-print { display: none; }
     .card { box-shadow: none; padding: 0; }
     .table th,
     .table td { white-space: normal; }

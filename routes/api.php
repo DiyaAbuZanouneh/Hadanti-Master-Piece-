@@ -41,6 +41,7 @@ use App\Http\Controllers\Api\Parents\ChildController as ParentChildController;
 use App\Http\Controllers\Api\Parents\NurseryController as ParentNurseryController;
 use App\Http\Controllers\Api\Parents\BookingController as ParentBookingController;
 use App\Http\Controllers\Api\Parents\PaymentController as ParentPaymentController;
+use App\Http\Controllers\Api\Parents\PaymentHistoryController;
 use App\Http\Controllers\Api\Parents\ReportController as ParentReportController;
 use App\Http\Controllers\Api\Parents\ReviewController as ParentReviewController;
 use App\Http\Controllers\Api\Parents\TicketController as ParentTicketController;
@@ -215,6 +216,8 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/bookings/{booking}/resume', [ParentBookingController::class, 'resume']);
     Route::post('/bookings/{booking}/cancel', [ParentBookingController::class, 'cancel'])->middleware('throttle:10,1,parent-cancel');
     Route::post('/payments/confirm', [ParentPaymentController::class, 'confirm']);
+    Route::get('/payments', [PaymentHistoryController::class, 'index']);
+    Route::get('/payments/{payment}/receipt', [PaymentHistoryController::class, 'receipt']);
     Route::get('/children/{child}/report', [ParentReportController::class, 'show']);
     Route::get('/notifications', [AdminNotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
