@@ -135,6 +135,7 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::post('/bookings/{booking}/accept', [OwnerBookingController::class, 'accept']);
     Route::post('/bookings/{booking}/reject', [OwnerBookingController::class, 'reject']);
     Route::post('/bookings/{booking}/remove', [OwnerBookingController::class, 'remove']);
+    Route::post('/bookings/{booking}/cancel', [OwnerBookingController::class, 'cancel'])->middleware('throttle:10,1,owner-cancel');
     Route::get('/teachers/{teacher}/cv', [OwnerTeacherController::class, 'cv']);
     Route::get('/teachers/{teacher}/certificates/{certificate}/file', [OwnerTeacherController::class, 'certificate']);
     Route::get('/reviews', [OwnerReviewController::class, 'index']);
@@ -189,6 +190,7 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/bookings', [ParentBookingController::class, 'store']);
     Route::post('/bookings/{booking}/checkout', [ParentPaymentController::class, 'checkout']);
     Route::post('/bookings/{booking}/resume', [ParentBookingController::class, 'resume']);
+    Route::post('/bookings/{booking}/cancel', [ParentBookingController::class, 'cancel'])->middleware('throttle:10,1,parent-cancel');
     Route::post('/payments/confirm', [ParentPaymentController::class, 'confirm']);
     Route::get('/children/{child}/report', [ParentReportController::class, 'show']);
     Route::get('/notifications', [AdminNotificationController::class, 'index']);

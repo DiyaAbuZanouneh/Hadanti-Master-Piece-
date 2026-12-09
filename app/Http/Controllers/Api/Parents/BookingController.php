@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\CommissionSetting;
 use App\Models\Nursery;
+use App\Services\BookingCancellation;
 use App\Services\Subscriptions;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -127,8 +128,23 @@ class BookingController extends Controller
         });
     }
 
-    private function refuse(string $code, string $message): JsonResponse
+    // Before anything is paid, the parent cancels alone; a paid booking goes through a request to the admin
+    public function cancel(Request $request, int $booking, BookingCancellation $cancellation): JsonResponse
     {
-        return response()->json(['message' => $message, 'code' => $code], 409);
+        // Another parent's booking gives 404
+        $record = $request->user()->bookings()->findOrFail($booking);
+
+        $error = $cancellation->byParent($record);
+
+        if ($error) {
+            return $this->refuse($error, 'This booking cannot be cancelled now', $error === 'payment_unavailable' ? 503 : 409);
+        }
+
+        return response()->json(['message' => 'Booking cancelled']);
+    }
+
+    private function refuse(string $code, string $message, int $status = 409): JsonResponse
+    {
+        return response()->json(['message' => $message, 'code' => $code], $status);
     }
 }

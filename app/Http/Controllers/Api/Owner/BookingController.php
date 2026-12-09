@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Classroom;
 use App\Models\Notification;
 use App\Models\Nursery;
+use App\Services\BookingCancellation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -147,6 +148,30 @@ $this->notifyParent($booking, 'booking_accepted', 'Booking accepted');
         ]);
     }
 
+
+    // The nursery cancels a booking it accepted: the parent gets back what was not used
+    public function cancel(Request $request, Booking $booking, BookingCancellation $cancellation): JsonResponse
+    {
+        abort_unless($booking->nursery_id === $request->user()->nursery?->id, 404);
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $result = $cancellation->byNursery($booking, $data['reason'], $request->user()->id);
+
+        if (isset($result['error'])) {
+            return response()->json([
+                'message' => 'This booking cannot be cancelled now',
+                'code'    => $result['error'],
+            ], $result['error'] === 'payment_unavailable' ? 503 : 409);
+        }
+
+        return response()->json([
+            'message' => 'Booking cancelled',
+            'refund'  => $result['refund'],
+        ]);
+    }
 
     private function notifyParent(Booking $booking, string $type, string $title, ?string $reason = null): void
     {
