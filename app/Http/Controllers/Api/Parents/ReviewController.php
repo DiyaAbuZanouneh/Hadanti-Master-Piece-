@@ -41,4 +41,34 @@ class ReviewController extends Controller
 
         return response()->json(['message' => 'Review saved'], 201);
     }
+
+    // The owner's reply stays; a review the admin hid cannot be edited back into view
+    public function update(Request $request, int $review): JsonResponse
+    {
+        $record = $request->user()->reviews()->findOrFail($review);
+
+        $data = $request->validate([
+            'stars'   => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if ($record->is_hidden) {
+            return response()->json([
+                'message' => 'The admin hid this review',
+                'code'    => 'review_hidden',
+            ], 409);
+        }
+
+        $record->update($data);
+
+        return response()->json(['message' => 'Review updated']);
+    }
+
+    // The booking can be reviewed again afterwards
+    public function destroy(Request $request, int $review): JsonResponse
+    {
+        $request->user()->reviews()->findOrFail($review)->delete();
+
+        return response()->json(['message' => 'Review deleted']);
+    }
 }

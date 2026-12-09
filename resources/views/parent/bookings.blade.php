@@ -216,6 +216,21 @@ function statusCell(booking) {
         if (booking.review.reply) {
             box.appendChild(el('small', 'cell-sub', `${t('parent.review.reply')}: ${booking.review.reply}`));
         }
+
+        // A review the admin hid cannot be edited, but the parent can still remove it
+        if (booking.review.is_hidden) {
+            box.appendChild(el('small', 'cell-sub', t('parent.review.hidden')));
+        } else {
+            const edit = el('button', 'btn btn--ghost', t('parent.review.edit'));
+            edit.type = 'button';
+            edit.addEventListener('click', () => openReview(booking, booking.review));
+            box.appendChild(edit);
+        }
+
+        const del = el('button', 'btn btn--danger', t('parent.review.delete'));
+        del.type = 'button';
+        del.addEventListener('click', () => deleteReview(booking.review));
+        box.appendChild(del);
     } else if (booking.status === 'completed') {
         const btn = el('button', 'btn btn--ghost', t('parent.review.button'));
         btn.type = 'button';
@@ -297,6 +312,7 @@ const reviewError = document.getElementById('reviewError');
 const reviewBtn = document.getElementById('reviewBtn');
 
 let reviewBookingId = null;
+let editingReview = null;
 let reviewErrorKey = null;
 
 function showReviewError(key) {
@@ -305,13 +321,36 @@ function showReviewError(key) {
     reviewError.hidden = false;
 }
 
-function openReview(booking) {
+function openReview(booking, review = null) {
     reviewBookingId = booking.id;
+    editingReview = review;
     reviewForm.reset();
+    if (review) {
+        document.getElementById('reviewStars').value = String(review.stars);
+        document.getElementById('reviewComment').value = review.comment ?? '';
+    }
     reviewErrorKey = null;
     reviewError.hidden = true;
     document.getElementById('reviewNursery').textContent = booking.nursery?.name ?? '';
     reviewModal.hidden = false;
+}
+
+async function deleteReview(review) {
+    if (!await confirmAction('parent.review.confirmDelete', true)) return;
+
+    const {
+        ok
+    } = await apiFetch('/parent/reviews/' + review.id, {
+        method: 'DELETE'
+    });
+
+    if (!ok) {
+        flash('common.error');
+        return;
+    }
+
+    flash('parent.flash.reviewDeleted');
+    load();
 }
 
 function closeReview() {
@@ -327,8 +366,8 @@ reviewForm.addEventListener('submit', async (e) => {
         ok,
         status,
         data
-    } = await apiFetch(`/parent/bookings/${reviewBookingId}/review`, {
-        method: 'POST',
+    } = await apiFetch(editingReview ? '/parent/reviews/' + editingReview.id : `/parent/bookings/${reviewBookingId}/review`, {
+        method: editingReview ? 'PUT' : 'POST',
         body: JSON.stringify({
             stars: Number(document.getElementById('reviewStars').value),
             comment: document.getElementById('reviewComment').value.trim() || null,
@@ -341,6 +380,7 @@ reviewForm.addEventListener('submit', async (e) => {
         const codeKeys = {
             not_completed: 'parent.error.notCompleted',
             already_reviewed: 'parent.error.alreadyReviewed',
+            review_hidden: 'parent.error.reviewHidden',
         };
         const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
         showReviewError(codeKeys[data.code] ?? fallback);
@@ -348,7 +388,7 @@ reviewForm.addEventListener('submit', async (e) => {
     }
 
     closeReview();
-    flash('parent.flash.reviewed');
+    flash(editingReview ? 'parent.flash.reviewUpdated' : 'parent.flash.reviewed');
     load();
 });
 

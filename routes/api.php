@@ -216,6 +216,8 @@ Route::middleware(['auth:sanctum', 'role:parent'])->prefix('parent')->group(func
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
     Route::post('/bookings/{booking}/review', [ParentReviewController::class, 'store']);
+    Route::put('/reviews/{review}', [ParentReviewController::class, 'update']);
+    Route::delete('/reviews/{review}', [ParentReviewController::class, 'destroy']);
     Route::get('/tickets', [ParentTicketController::class, 'index']);
     Route::post('/tickets', [ParentTicketController::class, 'store']);
 
