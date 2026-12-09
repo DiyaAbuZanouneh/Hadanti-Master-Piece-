@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Owner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Nursery;
+use App\Services\CloudImages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,9 @@ use Illuminate\Validation\Rule;
 
 class NurseryController extends Controller
 {
+    private const MAX_IMAGES = 8;
+    private const MAX_DESCRIPTION = 1000;
+
     public function show(Request $request): JsonResponse
     {
         $nursery = $request->user()->nursery;
@@ -116,6 +120,111 @@ class NurseryController extends Controller
         ]);
     }
 
+    // Description and logo: public information, so no new review by the admin
+    public function updateProfile(Request $request, CloudImages $images): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        $data = $request->validate([
+            'description' => ['nullable', 'string', 'max:' . self::MAX_DESCRIPTION],
+            'logo'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        unset($data['logo']);
+
+        $old = null;
+
+        if ($request->hasFile('logo')) {
+            try {
+                $data['logo'] = $images->upload($request->file('logo'), 'hadanti/nurseries');
+            } catch (\Throwable $e) {
+                report($e);
+
+                return response()->json(['message' => 'Image upload failed, try again'], 502);
+            }
+
+            $old = $nursery->logo;
+        }
+
+        $nursery->update($data);
+
+        // The old logo goes only after the new one is saved
+        $images->delete($old);
+
+        return response()->json([
+            'message' => 'Nursery profile saved',
+            'nursery' => $this->present($nursery->fresh()),
+        ]);
+    }
+
+    public function storeImages(Request $request, CloudImages $images): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        if (! $nursery) {
+            return response()->json(['message' => 'Register your nursery first'], 409);
+        }
+
+        $request->validate([
+            'images'   => ['required', 'array', 'min:1', 'max:' . self::MAX_IMAGES],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $files = $request->file('images');
+
+        if ($nursery->images()->count() + count($files) > self::MAX_IMAGES) {
+            return response()->json(['message' => 'A nursery can have at most ' . self::MAX_IMAGES . ' images'], 422);
+        }
+
+        $urls = [];
+
+        try {
+            foreach ($files as $file) {
+                $urls[] = $images->upload($file, 'hadanti/nurseries');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            // Nothing is kept from a failed batch
+            foreach ($urls as $url) {
+                $images->delete($url);
+            }
+
+            return response()->json(['message' => 'Image upload failed, try again'], 502);
+        }
+
+        foreach ($urls as $url) {
+            $nursery->images()->create(['path' => $url]);
+        }
+
+        return response()->json([
+            'message' => 'Images added',
+            'nursery' => $this->present($nursery->fresh()),
+        ], 201);
+    }
+
+    public function destroyImage(Request $request, int $image, CloudImages $images): JsonResponse
+    {
+        $nursery = $request->user()->nursery;
+
+        abort_unless($nursery, 404);
+
+        // Only an image of this owner's own nursery
+        $record = $nursery->images()->findOrFail($image);
+
+        $record->delete();
+        $images->delete($record->path);
+
+        return response()->json([
+            'message' => 'Image removed',
+            'nursery' => $this->present($nursery->fresh()),
+        ]);
+    }
+
     private function rules(?Nursery $nursery, bool $filesRequired): array
     {
         $file = ['file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'];
@@ -165,6 +274,8 @@ class NurseryController extends Controller
         return $nursery->makeHidden(['license_file', 'cr_file'])->toArray() + [
             'has_license_file' => (bool) $nursery->license_file,
             'has_cr_file'      => (bool) $nursery->cr_file,
+            'images'           => $nursery->images()->oldest('id')->get(['id', 'path'])
+                ->map(fn ($image) => ['id' => $image->id, 'url' => $image->path]),
         ];
     }
 }

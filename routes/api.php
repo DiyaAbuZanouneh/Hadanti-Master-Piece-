@@ -119,6 +119,9 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::post('/nursery/resubmit', [OwnerNurseryController::class, 'resubmit'])->middleware('throttle:6,1,owner-nursery');
     Route::put('/nursery/schedule', [OwnerNurseryController::class, 'updateSchedule']);
     Route::put('/nursery/location', [OwnerNurseryController::class, 'updateLocation']);
+    Route::post('/nursery/profile', [OwnerNurseryController::class, 'updateProfile'])->middleware('throttle:10,1,owner-nursery-images');
+    Route::post('/nursery/images', [OwnerNurseryController::class, 'storeImages'])->middleware('throttle:10,1,owner-nursery-images');
+    Route::delete('/nursery/images/{image}', [OwnerNurseryController::class, 'destroyImage'])->whereNumber('image');
     Route::get('/classrooms', [OwnerClassroomController::class, 'index']);
     Route::post('/classrooms', [OwnerClassroomController::class, 'store']);
     Route::put('/classrooms/{classroom}', [OwnerClassroomController::class, 'update']);

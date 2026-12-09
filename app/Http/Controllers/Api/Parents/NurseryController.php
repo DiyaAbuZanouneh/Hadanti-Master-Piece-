@@ -55,12 +55,18 @@ class NurseryController extends Controller
         $nurseries = $query->orderBy('name')
             ->select([
                 'id', 'name', 'region', 'address', 'phone', 'start_time', 'end_time',
-                'daily_price', 'monthly_price', 'lat', 'lng',
+                'daily_price', 'monthly_price', 'lat', 'lng', 'logo', 'description',
             ])
+            ->with('images:id,nursery_id,path')
             ->withCount(['reviews' => $visible])
             ->withAvg(['reviews' => $visible], 'stars')
             ->get()
-            ->each(fn ($nursery) => $nursery->setAttribute('distance_km', $this->distanceKm($user, $nursery)))
+            ->each(function ($nursery) use ($user) {
+                $nursery->setAttribute('distance_km', $this->distanceKm($user, $nursery));
+                // Gallery as a plain list of addresses, oldest first
+                $nursery->setAttribute('gallery', $nursery->images->sortBy('id')->pluck('path')->values());
+                $nursery->unsetRelation('images');
+            })
             ->sortBy(fn ($nursery) => $nursery->distance_km ?? PHP_INT_MAX)
             ->values();
 

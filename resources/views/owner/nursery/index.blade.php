@@ -17,6 +17,51 @@
 </div>
 
 
+<div class="card card--section" id="profileCard" hidden>
+    <h2 class="chart__title" data-i18n="owner.profile.title"></h2>
+    <p class="muted" data-i18n="owner.profile.hint"></p>
+
+    <form id="profileForm">
+        <div class="form-group">
+            <label for="logoInput" data-i18n="nurseries.logo"></label>
+            <div class="nursery-cell">
+                <img id="logoPreview" class="nursery-logo" alt="" hidden>
+                <span id="logoEmpty" class="muted" data-i18n="owner.profile.noLogo"></span>
+            </div>
+            <input type="file" id="logoInput" class="input" accept="image/jpeg,image/png,image/webp">
+            <small class="cell-sub" data-i18n="owner.profile.imageHint"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="descriptionInput" data-i18n="nurseries.description"></label>
+            <textarea id="descriptionInput" class="input" rows="5" maxlength="1000"></textarea>
+            <small class="cell-sub" id="descriptionCount"></small>
+        </div>
+
+        <div class="alert" id="profileError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="profileBtn" class="btn" data-i18n="common.save"></button>
+        </div>
+    </form>
+
+    <h3 class="chart__title" data-i18n="nurseries.images"></h3>
+    <small class="cell-sub" id="galleryCount"></small>
+    <div class="gallery" id="galleryBox"></div>
+    <p class="muted" id="galleryEmpty" data-i18n="owner.profile.noImages" hidden></p>
+
+    <div class="form-group">
+        <input type="file" id="galleryInput" class="input" multiple accept="image/jpeg,image/png,image/webp">
+        <small class="cell-sub" data-i18n="owner.profile.imageHint"></small>
+    </div>
+
+    <div class="alert" id="galleryError" hidden></div>
+
+    <div class="modal__actions">
+        <button type="button" id="galleryBtn" class="btn" data-i18n="owner.profile.addImages"></button>
+    </div>
+</div>
+
 <div class="card card--section" id="scheduleCard" hidden>
     <h2 class="chart__title" data-i18n="owner.schedule.title"></h2>
 
@@ -211,6 +256,8 @@ function render() {
     // A rejected application edits its hours in the resubmit form
     document.getElementById('scheduleCard').hidden = !nursery || resubmit;
     document.getElementById('locationCard').hidden = !nursery;
+    document.getElementById('profileCard').hidden = !nursery;
+    renderGallery();
 }
 
 function fillForm() {
@@ -245,7 +292,7 @@ async function loadNursery() {
     render();
     fillSchedule();
     fillLocation();
-
+    fillProfile();
 }
 
 function errorKeyFor(status, data) {
@@ -484,6 +531,214 @@ locationBtn.addEventListener('click', async () => {
 
 document.addEventListener('langchange', () => {
     if (locationErrorKey) locationError.textContent = t(locationErrorKey);
+});
+
+// Logo, description and gallery
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGES = 8;
+const MAX_DESCRIPTION = 1000;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+const profileForm = document.getElementById('profileForm');
+const logoInput = document.getElementById('logoInput');
+const logoPreview = document.getElementById('logoPreview');
+const logoEmpty = document.getElementById('logoEmpty');
+const descriptionInput = document.getElementById('descriptionInput');
+const descriptionCount = document.getElementById('descriptionCount');
+const profileBtn = document.getElementById('profileBtn');
+const profileError = document.getElementById('profileError');
+const galleryBox = document.getElementById('galleryBox');
+const galleryInput = document.getElementById('galleryInput');
+const galleryBtn = document.getElementById('galleryBtn');
+const galleryError = document.getElementById('galleryError');
+
+// error box => translation key, so a language switch can redraw it
+const mediaErrors = new Map();
+
+function showMediaError(box, key) {
+    mediaErrors.set(box, key);
+    box.textContent = t(key);
+    box.hidden = false;
+}
+
+function hideMediaError(box) {
+    mediaErrors.delete(box);
+    box.hidden = true;
+}
+
+function badImage(file) {
+    return file.size > MAX_IMAGE_BYTES || !IMAGE_TYPES.includes(file.type);
+}
+
+function updateDescriptionCount() {
+    descriptionCount.textContent = `${descriptionInput.value.length} / ${MAX_DESCRIPTION}`;
+}
+
+function renderLogo(url) {
+    logoPreview.hidden = !url;
+    logoEmpty.hidden = Boolean(url);
+    if (url) logoPreview.src = url;
+}
+
+function renderGallery() {
+    const images = nursery?.images ?? [];
+
+    document.getElementById('galleryEmpty').hidden = images.length > 0;
+    document.getElementById('galleryCount').textContent = t('owner.profile.imageCount')
+        .replace('{count}', images.length)
+        .replace('{max}', MAX_IMAGES);
+    galleryBtn.disabled = images.length >= MAX_IMAGES;
+
+    galleryBox.replaceChildren(...images.map((image) => {
+        const link = el('a');
+        link.href = photoUrl(image.url);
+        link.target = '_blank';
+        link.rel = 'noopener';
+
+        const img = el('img');
+        img.src = link.href;
+        img.alt = '';
+        link.appendChild(img);
+
+        const remove = el('button', 'btn btn--ghost gallery__remove', '✕');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', t('owner.profile.removeImage'));
+        remove.addEventListener('click', () => removeImage(image.id));
+
+        const item = el('div', 'gallery__item');
+        item.append(link, remove);
+        return item;
+    }));
+}
+
+function fillProfile() {
+    if (!nursery) return;
+
+    descriptionInput.value = nursery.description ?? '';
+    logoInput.value = '';
+    renderLogo(photoUrl(nursery.logo));
+    updateDescriptionCount();
+    renderGallery();
+}
+
+function mediaErrorKey(status, data) {
+    if (status === 429) return 'login.error.tooMany';
+    if (status === 422 && data.errors?.images) return 'owner.profile.tooMany';
+    if (status === 422) return 'owner.profile.invalid';
+
+    return 'common.error';
+}
+
+descriptionInput.addEventListener('input', updateDescriptionCount);
+
+profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideMediaError(profileError);
+
+    const logo = logoInput.files[0];
+
+    if (logo && badImage(logo)) {
+        showMediaError(profileError, 'owner.profile.badImage');
+        return;
+    }
+
+    const payload = new FormData();
+    payload.append('description', descriptionInput.value.trim());
+    if (logo) payload.append('logo', logo);
+
+    profileBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/owner/nursery/profile', {
+        method: 'POST',
+        body: payload,
+    });
+
+    profileBtn.disabled = false;
+
+    if (!ok) {
+        showMediaError(profileError, mediaErrorKey(status, data));
+        return;
+    }
+
+    nursery = data.nursery;
+    fillProfile();
+    flash('owner.profile.saved');
+});
+
+galleryBtn.addEventListener('click', async () => {
+    hideMediaError(galleryError);
+
+    const files = [...galleryInput.files];
+
+    if (!files.length) return;
+
+    if (files.some(badImage)) {
+        showMediaError(galleryError, 'owner.profile.badImage');
+        return;
+    }
+
+    if ((nursery.images?.length ?? 0) + files.length > MAX_IMAGES) {
+        showMediaError(galleryError, 'owner.profile.tooMany');
+        return;
+    }
+
+    const payload = new FormData();
+    files.forEach((file) => payload.append('images[]', file));
+
+    galleryBtn.disabled = true;
+
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch('/owner/nursery/images', {
+        method: 'POST',
+        body: payload,
+    });
+
+    if (!ok) {
+        galleryBtn.disabled = false;
+        showMediaError(galleryError, mediaErrorKey(status, data));
+        return;
+    }
+
+    nursery = data.nursery;
+    galleryInput.value = '';
+    renderGallery();
+    flash('owner.profile.imagesAdded');
+});
+
+async function removeImage(id) {
+    if (!await confirmAction('owner.profile.removeConfirm', true)) return;
+
+    hideMediaError(galleryError);
+
+    const {
+        ok,
+        data
+    } = await apiFetch(`/owner/nursery/images/${id}`, {
+        method: 'DELETE',
+    });
+
+    if (!ok) {
+        showMediaError(galleryError, 'common.error');
+        return;
+    }
+
+    nursery = data.nursery;
+    renderGallery();
+    flash('owner.profile.imageRemoved');
+}
+
+document.addEventListener('langchange', () => {
+    mediaErrors.forEach((key, box) => {
+        box.textContent = t(key);
+    });
+    renderGallery();
 });
 
 loadNursery();

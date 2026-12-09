@@ -213,6 +213,44 @@ function ratingCell(nursery) {
     return box;
 }
 
+// Logo, name, description and a strip of gallery pictures
+function nurseryCell(nursery, info) {
+    const text = stacked(nursery.name, info);
+
+    if (nursery.description) text.appendChild(el('div', 'nursery-desc', nursery.description));
+
+    if (nursery.gallery.length) {
+        const strip = el('div', 'gallery gallery--small');
+
+        nursery.gallery.forEach((url) => {
+            const link = el('a');
+            link.href = photoUrl(url);
+            link.target = '_blank';
+            link.rel = 'noopener';
+
+            const img = el('img');
+            img.src = link.href;
+            img.alt = '';
+            link.appendChild(img);
+            strip.appendChild(link);
+        });
+
+        text.appendChild(strip);
+    }
+
+    const box = el('div', 'nursery-cell');
+
+    if (nursery.logo) {
+        const logo = el('img', 'nursery-logo nursery-logo--small');
+        logo.src = photoUrl(nursery.logo);
+        logo.alt = '';
+        box.appendChild(logo);
+    }
+
+    box.appendChild(text);
+    return box;
+}
+
 function render() {
     if (!result) return;
 
@@ -230,7 +268,7 @@ function render() {
 
         const tr = el('tr');
         tr.append(
-            cell(stacked(nursery.name, info)),
+            cell(nurseryCell(nursery, info)),
             cell(hours),
             cell(nursery.daily_price),
             cell(nursery.monthly_price),

@@ -304,7 +304,7 @@ function imageList(paths) {
 
     paths.forEach((path) => {
         const link = el('a');
-        link.href = '/storage/' + encodeURI(path);
+        link.href = photoUrl(path);
         link.target = '_blank';
         link.rel = 'noopener';
 
@@ -452,6 +452,7 @@ function renderDetails() {
     addDetail('nurseries.crFile', fileButton('cr', n.cr_file));
 
     addSection('nurseries.sectionMedia');
+    addDetail('nurseries.description', n.description);
     addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : []));
     addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path)));
 
