@@ -37,6 +37,8 @@ const TYPE_STYLES = {
     license_expired: ['--i-file', 'red'],
     license_renewal_requested: ['--i-file', 'amber'],
     refund_failed: ['--i-card', 'red'],
+    late_payment: ['--i-card', 'amber'],
+    dispute_created: ['--i-card', 'red'],
 };
 
 const list = document.getElementById('list');

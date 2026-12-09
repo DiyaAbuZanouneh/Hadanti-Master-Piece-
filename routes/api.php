@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\SupportTicketController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,9 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/email/verification/send', [EmailVerificationController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('/email/verification/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:otp-reset');
 Route::post('/login', [AuthController::class,'login'])->middleware('throttle:login');
+
+// Called by Stripe, not by a signed in user: the signature is checked inside
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->middleware('throttle:120,1');
 Route::post('/password/otp', [PasswordResetController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:otp-reset');
 
