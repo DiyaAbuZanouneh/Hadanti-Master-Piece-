@@ -83,7 +83,7 @@ class BookingController extends Controller
         }
 
         // Locks stop two accepts from taking the same last seat
-        return DB::transaction(function () use ($booking, $data) {
+        $result = DB::transaction(function () use ($booking, $data) {
             $classroom = Classroom::lockForUpdate()->findOrFail($data['classroom_id']);
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
 
@@ -110,15 +110,22 @@ class BookingController extends Controller
                 'classroom_id' => $classroom->id,
                 'accepted_at'  => now(),
             ]);
-            
-$this->notifyParent($booking, 'booking_accepted', 'Booking accepted');
 
-
-            return response()->json([
-                'message' => 'Booking accepted',
-                'booking' => $booking,
-            ]);
+            return $booking;
         });
+
+        // An error answer goes straight back
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
+
+        // The parent is told after the locks are released
+        $this->notifyParent($result, 'booking_accepted', 'Booking accepted');
+
+        return response()->json([
+            'message' => 'Booking accepted',
+            'booking' => $result,
+        ]);
     }
 
     public function reject(Request $request, Booking $booking): JsonResponse
@@ -129,18 +136,28 @@ $this->notifyParent($booking, 'booking_accepted', 'Booking accepted');
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        if ($booking->status !== 'pending') {
+        // The status is read under the lock, so a cancel or an accept at the same moment cannot be overwritten
+        $booking = DB::transaction(function () use ($booking, $data) {
+            $locked = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            if ($locked->status !== 'pending') {
+                return null;
+            }
+
+            $locked->update([
+                'status'        => 'rejected',
+                'reject_reason' => $data['reason'],
+                'classroom_id'  => null,
+            ]);
+
+            return $locked;
+        });
+
+        if (! $booking) {
             return $this->notPending();
         }
 
-        $booking->update([
-            'status'        => 'rejected',
-            'reject_reason' => $data['reason'],
-            'classroom_id'  => null,
-        ]);
-
         $this->notifyParent($booking, 'booking_rejected', 'Booking rejected', $data['reason']);
-
 
         return response()->json([
             'message' => 'Booking rejected',
