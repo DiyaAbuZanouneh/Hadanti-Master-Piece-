@@ -78,6 +78,39 @@
             </div>
         </div>
 
+        <div class="modal__actions" id="infoActions">
+            <button type="button" id="infoBtn" class="btn btn--ghost" data-i18n="nurseries.editInfo"></button>
+        </div>
+
+        <form id="infoForm" hidden>
+            <div class="details__section details__section--block" data-i18n="nurseries.editInfo"></div>
+
+            <div class="form-group">
+                <label for="infoName" data-i18n="nurseries.col.name"></label>
+                <input type="text" id="infoName" class="input" maxlength="150" required>
+            </div>
+            <div class="form-group">
+                <label for="infoRegion" data-i18n="nurseries.col.region"></label>
+                <input type="text" id="infoRegion" class="input" maxlength="100" required>
+            </div>
+            <div class="form-group">
+                <label for="infoAddress" data-i18n="nurseries.address"></label>
+                <input type="text" id="infoAddress" class="input" maxlength="255">
+            </div>
+            <div class="form-group">
+                <label for="infoPhone" data-i18n="nurseries.col.phone"></label>
+                <input type="text" id="infoPhone" class="input" dir="ltr" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label for="infoDescription" data-i18n="nurseries.description"></label>
+                <textarea id="infoDescription" class="input" rows="3" maxlength="1000"></textarea>
+            </div>
+
+            <div class="modal__actions">
+                <button type="submit" id="saveInfoBtn" class="btn" data-i18n="common.save"></button>
+            </div>
+        </form>
+
         <div id="renewalArea" hidden>
             <div class="details__section details__section--block" data-i18n="nurseries.sectionRenewal"></div>
             <dl class="details" id="renewalDetails"></dl>
@@ -146,6 +179,9 @@ const saveLicenseBtn = document.getElementById('saveLicenseBtn');
 
 
 
+const infoBtn = document.getElementById('infoBtn');
+const infoForm = document.getElementById('infoForm');
+const saveInfoBtn = document.getElementById('saveInfoBtn');
 const renewalArea = document.getElementById('renewalArea');
 const renewalDetails = document.getElementById('renewalDetails');
 const renewalReason = document.getElementById('renewalReason');
@@ -322,12 +358,13 @@ function addDetail(labelKey, value) {
     details.append(el('dt', '', t(labelKey)), dd);
 }
 
-function imageList(paths) {
+// onRemove(index) adds a delete button under each picture
+function imageList(paths, onRemove = null) {
     if (!paths.length) return t('nurseries.noFile');
 
     const box = el('div', 'thumbs');
 
-    paths.forEach((path) => {
+    paths.forEach((path, index) => {
         const link = el('a');
         link.href = photoUrl(path);
         link.target = '_blank';
@@ -338,10 +375,36 @@ function imageList(paths) {
         img.alt = '';
 
         link.appendChild(img);
-        box.appendChild(link);
+
+        const item = el('div');
+        item.appendChild(link);
+        if (onRemove) item.appendChild(actionButton('btn btn--danger', 'nurseries.removeContent', () => onRemove(index)));
+        box.appendChild(item);
     });
 
     return box;
+}
+
+// Removes content the owner published; the nursery is told
+async function removeContent(path, flashKey) {
+    if (!await confirmAction('nurseries.confirmRemove', true)) return;
+
+    hideModalError();
+
+    const {
+        ok
+    } = await apiFetch(`/admin/nurseries/${selected.id}/${path}`, {
+        method: 'DELETE'
+    });
+
+    if (!ok) {
+        showModalError('common.error');
+        return;
+    }
+
+    flash(flashKey);
+    await openModal(selected.id);
+    load(currentPage);
 }
 
 function fileButton(type, path) {
@@ -480,9 +543,17 @@ function renderDetails() {
     addDetail('nurseries.crFile', fileButton('cr', n.cr_file));
 
     addSection('nurseries.sectionMedia');
-    addDetail('nurseries.description', n.description);
-    addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : []));
-    addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path)));
+    const descriptionValue = el('div');
+    descriptionValue.appendChild(el('p', '', n.description ?? '-'));
+    if (n.description) {
+        descriptionValue.appendChild(actionButton('btn btn--danger', 'nurseries.removeContent',
+            () => removeContent('description', 'nurseries.contentRemoved')));
+    }
+    addDetail('nurseries.description', descriptionValue);
+    addDetail('nurseries.logo', imageList(n.logo ? [n.logo] : [],
+        () => removeContent('logo', 'nurseries.contentRemoved')));
+    addDetail('nurseries.images', imageList((n.images ?? []).map((image) => image.path),
+        (index) => removeContent('images/' + n.images[index].id, 'nurseries.contentRemoved')));
 
     reviewArea.hidden = n.status !== 'pending';
     statusArea.hidden = !['approved', 'suspended'].includes(n.status);
@@ -580,6 +651,7 @@ async function openModal(id, focusReason = false) {
     renewalReason.value = '';
     hideModalError();
     licenseForm.hidden = true;
+    infoForm.hidden = true;
     renderDetails();
     modal.hidden = false;
 
@@ -689,6 +761,52 @@ renewalApproveBtn.addEventListener('click', () => reviewRenewal('approve'));
 renewalRejectBtn.addEventListener('click', () => reviewRenewal('reject'));
 suspendBtn.addEventListener('click', () => changeStatus('suspend'));
 activateBtn.addEventListener('click', () => changeStatus('activate'));
+infoBtn.addEventListener('click', () => {
+    hideModalError();
+    infoForm.hidden = !infoForm.hidden;
+
+    if (!infoForm.hidden) {
+        document.getElementById('infoName').value = selected.name ?? '';
+        document.getElementById('infoRegion').value = selected.region ?? '';
+        document.getElementById('infoAddress').value = selected.address ?? '';
+        document.getElementById('infoPhone').value = selected.phone ?? '';
+        document.getElementById('infoDescription').value = selected.description ?? '';
+    }
+});
+
+infoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideModalError();
+    saveInfoBtn.disabled = true;
+
+    const id = selected.id;
+    const {
+        ok,
+        status,
+        data
+    } = await apiFetch(`/admin/nurseries/${id}/info`, {
+        method: 'PUT',
+        body: JSON.stringify({
+            name: document.getElementById('infoName').value.trim(),
+            region: document.getElementById('infoRegion').value.trim(),
+            address: document.getElementById('infoAddress').value.trim() || null,
+            phone: document.getElementById('infoPhone').value.trim() || null,
+            description: document.getElementById('infoDescription').value.trim() || null,
+        }),
+    });
+
+    saveInfoBtn.disabled = false;
+
+    if (!ok) {
+        showModalError(status === 422 ? (data.errors?.phone ? 'nurseries.phoneInvalid' : 'nurseries.infoInvalid') : 'common.error');
+        return;
+    }
+
+    flash('nurseries.infoSaved');
+    await openModal(id);
+    load(currentPage);
+});
+
 licenseBtn.addEventListener('click', () => {
     hideModalError();
     licenseForm.hidden = !licenseForm.hidden;

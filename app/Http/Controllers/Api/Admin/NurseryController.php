@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Nursery;
+use App\Services\CloudImages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -199,6 +201,70 @@ class NurseryController extends Controller
         return response()->json([
             'message' => 'License updated',
             'nursery' => $nursery,
+        ]);
+    }
+
+    // Fixes a wrong name, address or phone; the status stays as it is. The action log records who changed what
+    public function updateInfo(Request $request, Nursery $nursery): JsonResponse
+    {
+        $data = $request->validate([
+            'name'        => ['required', 'string', 'max:150'],
+            'region'      => ['required', 'string', 'max:100'],
+            'address'     => ['nullable', 'string', 'max:255'],
+            'phone'       => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $nursery->update($data);
+
+        $this->tellOwner($nursery, 'Nursery details edited by the admin');
+
+        return response()->json(['message' => 'Nursery updated', 'nursery' => $nursery]);
+    }
+
+    // The admin removes content, never writes it for the owner
+    public function clearDescription(Nursery $nursery): JsonResponse
+    {
+        $nursery->update(['description' => null]);
+
+        $this->tellOwner($nursery, 'Nursery description removed by the admin');
+
+        return response()->json(['message' => 'Description removed']);
+    }
+
+    public function clearLogo(Nursery $nursery, CloudImages $images): JsonResponse
+    {
+        $old = $nursery->logo;
+
+        $nursery->update(['logo' => null]);
+        $images->delete($old);
+
+        $this->tellOwner($nursery, 'Nursery logo removed by the admin');
+
+        return response()->json(['message' => 'Logo removed']);
+    }
+
+    public function destroyImage(Nursery $nursery, int $image, CloudImages $images): JsonResponse
+    {
+        // Only an image of this nursery
+        $record = $nursery->images()->findOrFail($image);
+
+        $record->delete();
+        $images->delete($record->path);
+
+        $this->tellOwner($nursery, 'A gallery image was removed by the admin');
+
+        return response()->json(['message' => 'Image removed']);
+    }
+
+    private function tellOwner(Nursery $nursery, string $title): void
+    {
+        Notification::create([
+            'user_id' => $nursery->owner_id,
+            'type'    => 'nursery_edited',
+            'title'   => $title,
+            'body'    => $nursery->name,
+            'link'    => '/owner',
         ]);
     }
 

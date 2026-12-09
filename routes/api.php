@@ -77,6 +77,10 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::post('/nurseries/{nursery}/suspend', [AdminNurseryController::class, 'suspend']);
     Route::post('/nurseries/{nursery}/activate', [AdminNurseryController::class, 'activate']);
     Route::patch('/nurseries/{nursery}/license', [AdminNurseryController::class, 'updateLicense']);
+    Route::put('/nurseries/{nursery}/info', [AdminNurseryController::class, 'updateInfo']);
+    Route::delete('/nurseries/{nursery}/description', [AdminNurseryController::class, 'clearDescription']);
+    Route::delete('/nurseries/{nursery}/logo', [AdminNurseryController::class, 'clearLogo']);
+    Route::delete('/nurseries/{nursery}/images/{image}', [AdminNurseryController::class, 'destroyImage'])->whereNumber('image');
     Route::get('/license-renewals/{renewal}/file', [AdminLicenseRenewalController::class, 'file']);
     Route::post('/license-renewals/{renewal}/approve', [AdminLicenseRenewalController::class, 'approve']);
     Route::post('/license-renewals/{renewal}/reject', [AdminLicenseRenewalController::class, 'reject']);
