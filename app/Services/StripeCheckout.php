@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\Notification;
 use App\Models\Payment;
+use App\Models\User;
 use App\Observers\AdminNotificationObserver;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
@@ -53,13 +54,18 @@ class StripeCheckout
             return false;
         }
 
-        DB::transaction(function () use ($payment, $session) {
+        $lateRefund = null;
+
+        DB::transaction(function () use ($payment, $session, &$lateRefund) {
             $booking = Booking::lockForUpdate()->find($payment->booking_id);
             $payment->refresh();
 
             if ($payment->status === 'paid') {
                 return;
             }
+
+            // Paid after the booking was cancelled, expired or already paid: the money goes back in full
+            $late = $booking->status !== 'accepted';
 
             $payment->update([
                 'status'       => 'paid',
@@ -77,6 +83,12 @@ class StripeCheckout
             // The admin is told only once the money is really paid
             app(AdminNotificationObserver::class)->created($payment);
 
+            if ($late) {
+                $lateRefund = $this->refundLate($payment, $booking);
+
+                return;
+            }
+
             // The parent's receipt; the check above keeps it to one per payment
             Notification::create([
                 'user_id' => $booking->parent_id,
@@ -87,7 +99,42 @@ class StripeCheckout
             ]);
         });
 
+        // Stripe is asked after the transaction has ended, and the refund is retried if it is slow
+        if ($lateRefund) {
+            app(RefundService::class)->process($lateRefund);
+        }
+
         return true;
+    }
+
+    // Call inside the transaction: the full refund of a payment that came too late, and the notices about it
+    private function refundLate(Payment $payment, Booking $booking): ?Payment
+    {
+        if (Payment::where('type', 'refund')->where('refund_of_id', $payment->id)->exists()) {
+            return null;
+        }
+
+        $refund = app(RefundService::class)->record($booking, (float) $payment->amount, null, $payment);
+
+        Notification::create([
+            'user_id' => $booking->parent_id,
+            'type'    => 'late_payment_refunded',
+            'title'   => 'Payment refunded, the booking is not active',
+            'body'    => "#{$booking->id} - {$booking->nursery->name} - {$payment->amount} JOD",
+            'link'    => '/parent/payments',
+        ]);
+
+        foreach (User::where('role', 'admin')->where('status', 'active')->pluck('id') as $adminId) {
+            Notification::create([
+                'user_id' => $adminId,
+                'type'    => 'late_payment',
+                'title'   => 'Late payment refunded automatically',
+                'body'    => "#{$booking->id} - {$payment->amount} JOD ({$booking->status})",
+                'link'    => '/admin/payments',
+            ]);
+        }
+
+        return $refund;
     }
 
     public function client(): PendingRequest

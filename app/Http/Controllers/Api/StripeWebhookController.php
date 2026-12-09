@@ -78,19 +78,9 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        // Stripe is asked again, so the event itself is never trusted for the amount or state
+        // Stripe is asked again, so the event itself is never trusted for the amount or state;
+        // a payment that came too late is refunded inside settle
         $checkout->settle($payment);
-
-        $booking = $payment->booking()->first();
-
-        // Paid after the booking was cancelled or expired: the money is kept until the admin decides
-        if ($booking && $booking->status !== 'paid' && $payment->fresh()->status === 'paid') {
-            $this->tellAdmins(
-                'late_payment',
-                'Payment received for a booking that is not active',
-                "#{$booking->id} - {$payment->amount} JOD ({$booking->status})"
-            );
-        }
     }
 
     private function unpaid(array $session): void

@@ -22,13 +22,13 @@ class RefundService
     }
 
     // Call inside the caller's transaction. Returns the pending refund, or null when there is nothing to refund
-    public function record(Booking $booking, float $amount, ?int $userId): ?Payment
+    public function record(Booking $booking, float $amount, ?int $userId, ?Payment $original = null): ?Payment
     {
         if ($amount <= 0) {
             return null;
         }
 
-        $original = $booking->payments()
+        $original ??= $booking->payments()
             ->where('type', 'payment')
             ->where('status', 'paid')
             ->latest('id')

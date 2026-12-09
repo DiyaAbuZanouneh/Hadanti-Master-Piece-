@@ -32,6 +32,7 @@ const TYPE_KEYS = {
     booking_accepted: 'parent.notif.accepted',
     booking_rejected: 'parent.notif.rejected',
     payment_received: 'parent.notif.paid',
+    late_payment_refunded: 'parent.notif.latePayment',
     booking_cancelled: 'parent.notif.cancelled',
     ticket_replied: 'parent.notif.ticketReplied',
     booking_moved: 'parent.notif.moved',
