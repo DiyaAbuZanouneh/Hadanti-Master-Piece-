@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Teacher;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 
 // Builds the rows a test needs, so each test reads as the story it checks
 trait Scenario
@@ -71,6 +72,14 @@ trait Scenario
             'name'       => 'Child ' . ++$this->sequence,
             'birth_date' => now()->subYears(3)->toDateString(),
         ]);
+    }
+
+    // A real 1x1 picture: the test machine may have no GD, which UploadedFile::fake()->image() needs
+    protected function fakePicture(string $name = 'photo.png', int $extraKilobytes = 0): UploadedFile
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        return UploadedFile::fake()->createWithContent($name, $png . str_repeat("\0", $extraKilobytes * 1024));
     }
 
     // A teacher account working in the nursery, optionally with a classroom
