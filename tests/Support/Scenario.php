@@ -9,6 +9,7 @@ use App\Models\Child;
 use App\Models\Classroom;
 use App\Models\Nursery;
 use App\Models\Payment;
+use App\Models\Teacher;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -70,6 +71,21 @@ trait Scenario
             'name'       => 'Child ' . ++$this->sequence,
             'birth_date' => now()->subYears(3)->toDateString(),
         ]);
+    }
+
+    // A teacher account working in the nursery, optionally with a classroom
+    protected function makeTeacher(Nursery $nursery, ?Classroom $room = null, array $userOverrides = []): User
+    {
+        $user = $this->makeUser('teacher', $userOverrides);
+
+        Teacher::create([
+            'user_id'      => $user->id,
+            'nursery_id'   => $nursery->id,
+            'classroom_id' => $room?->id,
+            'status'       => 'active',
+        ]);
+
+        return $user->refresh();
     }
 
     // A booking with its nursery, classroom and child; the parent is on ->parent_id
