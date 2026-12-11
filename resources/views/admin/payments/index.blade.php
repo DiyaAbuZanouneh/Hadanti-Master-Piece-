@@ -3,7 +3,7 @@
 @section('title_key', 'payments.title')
 
 @section('content')
-<div class="stats-grid stats-grid--mini">
+<div class="stats-grid stats-grid--kpi stats-grid--four">
     <div class="stat stat--green">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-card)"></span>
@@ -36,7 +36,13 @@
 
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="payments.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="payments.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
             <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
@@ -44,26 +50,34 @@
             <button type="button" class="tab" data-status="failed" data-i18n="status.failed"></button>
             <button type="button" class="tab" data-status="refunded" data-i18n="status.refunded"></button>
         </div>
+
+        <form class="toolbar toolbar--row" id="filterForm">
+            <div class="toolbar--search">
+                <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+            </div>
+
+            <div class="toolbar__field">
+                <label for="typeFilter" data-i18n="payments.col.type"></label>
+                <select id="typeFilter" class="input input--auto">
+                    <option value="" data-i18n="status.all"></option>
+                    <option value="payment" data-i18n="payments.type.payment"></option>
+                    <option value="refund" data-i18n="payments.type.refund"></option>
+                </select>
+            </div>
+
+            <div class="toolbar__field">
+                <label for="dateFrom" data-i18n="payments.from"></label>
+                <input type="date" id="dateFrom" class="input input--auto">
+            </div>
+
+            <div class="toolbar__field">
+                <label for="dateTo" data-i18n="payments.to"></label>
+                <input type="date" id="dateTo" class="input input--auto">
+            </div>
+
+            <button type="submit" class="btn" data-i18n="common.search" hidden></button>
+        </form>
     </div>
-
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
-
-        <label for="typeFilter" data-i18n="payments.col.type"></label>
-        <select id="typeFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="payment" data-i18n="payments.type.payment"></option>
-            <option value="refund" data-i18n="payments.type.refund"></option>
-        </select>
-
-        <label for="dateFrom" data-i18n="payments.from"></label>
-        <input type="date" id="dateFrom" class="input input--auto">
-
-        <label for="dateTo" data-i18n="payments.to"></label>
-        <input type="date" id="dateTo" class="input input--auto">
-
-        <button type="submit" class="btn" data-i18n="common.search"></button>
-    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -209,8 +223,8 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(p.id),
-            cell('#' + p.booking_id),
+            cell(el('span', 'ticket-id', '#' + p.id)),
+            cell(el('span', 'ticket-id', '#' + p.booking_id)),
             cell(stacked(p.booking?.parent?.name ?? '-', p.booking?.nursery?.name ?? '-')),
             cell(amountCell(p)),
             cell(el('span', 'badge badge--pay-' + p.type, t('payments.type.' + p.type))),
@@ -260,6 +274,11 @@ async function load(page = 1) {
 
     rows = data.data;
     summary = data.summary;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     renderSummary();
     currentPage = data.current_page;
     lastPage = data.last_page;

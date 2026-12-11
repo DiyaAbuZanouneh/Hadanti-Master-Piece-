@@ -5,12 +5,19 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="logs.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="logs.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
     </div>
 
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+    <div class="list-bar">
+    <form class="toolbar toolbar--row" id="filterForm">
+        <div class="toolbar--search">
+            <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+        </div>
 
+        <div class="toolbar__field">
         <select id="groupFilter" class="input input--auto">
             <option value="" data-i18n="status.all"></option>
             <option value="nursery" data-i18n="logs.group.nursery"></option>
@@ -19,14 +26,18 @@
             <option value="ticket" data-i18n="logs.group.ticket"></option>
             <option value="review" data-i18n="logs.group.review"></option>
             <option value="age_group" data-i18n="logs.group.age_group"></option>
+            <option value="faq" data-i18n="logs.group.faq"></option>
+            <option value="contact_message" data-i18n="logs.group.contact_message"></option>
             <option value="commission_setting" data-i18n="logs.group.commission_setting"></option>
             <option value="cancellation_policy" data-i18n="logs.group.cancellation_policy"></option>
             <option value="cancellation_request" data-i18n="logs.group.cancellation_request"></option>
             <option value="profile" data-i18n="logs.group.profile"></option>
         </select>
+        </div>
 
-        <button type="submit" class="btn" data-i18n="common.search"></button>
+        <button type="submit" class="btn" data-i18n="common.search" hidden></button>
     </form>
+    </div>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -122,11 +133,19 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((log) => {
+        const when = new Date(log.created_at);
+        const adminName = log.user?.name ?? '-';
+        const who = el('div', 'log-who');
+        who.append(el('span', 'log-who__avatar', adminName.trim().charAt(0).toUpperCase()), el('span', '', adminName));
+
         const tr = el('tr');
         tr.append(
-            cell(new Date(log.created_at).toLocaleString(getLang())),
-            cell(log.user?.name ?? '-'),
-            cell(el('strong', '', label('logs.action.' + log.action, log.action))),
+            cell(stacked(when.toLocaleDateString(getLang()), when.toLocaleTimeString(getLang(), {
+                hour: '2-digit',
+                minute: '2-digit'
+            }))),
+            cell(who),
+            cell(el('span', 'log-action', label('logs.action.' + log.action, log.action))),
             cell(subjectText(log)),
             cell(detailsBox(log.details))
         );
@@ -160,6 +179,11 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();

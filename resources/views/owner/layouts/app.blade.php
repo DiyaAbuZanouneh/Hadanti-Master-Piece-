@@ -13,13 +13,13 @@
 <body class="admin">
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
-        <div class="sidebar__brand">
+        <a href="/" class="sidebar__brand" aria-label="Hadanti">
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="sidebar__logo">
             <div>
                 <div class="sidebar__name" data-i18n="login.brand"></div>
                 <div class="sidebar__sub" data-i18n="owner.panel"></div>
             </div>
-        </div>
+        </a>
         <nav class="sidebar__nav">
             <a href="/owner" class="sidebar__link {{ request()->is('owner') ? 'is-active' : '' }}"
                 data-i18n="owner.nav.nursery">حضانتي</a>

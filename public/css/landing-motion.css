@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Landing polish: floating nav, hero glow, spotlight cards, scroll reveal.
+   Loads after landing.css. Everything is scoped to body.landing.
+   ========================================================================== */
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --lp-glow: rgba(255, 107, 107, 0.35);
+}
+
+html[data-theme="dark"] {
+    --lp-glow: rgba(255, 107, 107, 0.22);
+}
+
+@keyframes lp-rise    { from { opacity: 0; transform: translateY(22px); } }
+@keyframes lp-fade    { from { opacity: 0; } }
+@keyframes lp-float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes lp-drift   { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -24px) scale(1.08); } }
+@keyframes lp-shine   { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+@keyframes lp-pop     { from { opacity: 0; transform: scale(0.94) translateY(12px); } }
+
+body.landing {
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.landing ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* ---------- Navbar: floating glass bar ---------- */
+body.landing .lp-nav {
+    top: 0.75rem;
+    width: min(1120px, 94%);
+    margin: 0.75rem auto 0;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    transition: box-shadow 0.3s ease, background 0.3s ease;
+    animation: lp-fade 0.6s var(--ease-out) backwards;
+}
+
+body.landing .lp-nav.is-scrolled {
+    box-shadow: 0 18px 40px -22px rgba(31, 36, 48, 0.45);
+}
+
+body.landing .lp-nav__row {
+    width: 100%;
+    min-height: 62px;
+    padding-inline: 1rem;
+}
+
+body.landing .lp-brand__logo {
+    transition: transform 0.4s var(--ease-out);
+}
+
+body.landing .lp-brand:hover .lp-brand__logo {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+body.landing .lp-nav__links {
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+body.landing .lp-nav__links a {
+    padding: 0.4rem 0.95rem;
+    border: 0;
+    border-radius: 9px;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+body.landing .lp-nav__links a:hover {
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+
+body.landing .lp-nav__links a.is-active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.08), 0 4px 10px -6px rgba(31, 36, 48, 0.3);
+}
+
+body.landing .lp-icon-btn {
+    border-radius: 10px;
+    transition: transform 0.25s var(--ease-out), border-color 0.2s ease;
+}
+
+body.landing .lp-icon-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+}
+
+body.landing .lp-icon-btn:active {
+    transform: scale(0.94);
+}
+
+/* ---------- Buttons: soft glow, shine sweep ---------- */
+body.landing .lp-btn {
+    position: relative;
+    overflow: hidden;
+    border-radius: 11px;
+    transition: transform 0.25s var(--ease-out), box-shadow 0.3s ease, background 0.2s ease;
+}
+
+body.landing .lp-btn:not(.lp-btn--ghost):not(.lp-btn--outline):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -12px var(--lp-glow);
+}
+
+body.landing .lp-btn:active {
+    transform: scale(0.97);
+}
+
+body.landing .lp-btn::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+body.landing .lp-btn:hover::after {
+    animation: lp-shine 0.8s var(--ease-out);
+}
+
+/* ---------- Hero ---------- */
+body.landing .lp-hero {
+    position: relative;
+    padding-block: 4.5rem 3rem;
+    isolation: isolate;
+}
+
+/* two soft blobs behind the hero, they drift slowly */
+body.landing .lp-hero::before,
+body.landing .lp-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    animation: lp-drift 14s ease-in-out infinite;
+}
+
+body.landing .lp-hero::before {
+    top: -60px;
+    inset-inline-start: -80px;
+    width: 340px;
+    height: 340px;
+    background: rgba(255, 138, 122, 0.32);
+}
+
+body.landing .lp-hero::after {
+    bottom: -40px;
+    inset-inline-end: -60px;
+    width: 300px;
+    height: 300px;
+    background: rgba(255, 209, 102, 0.32);
+    animation-delay: -6s;
+}
+
+html[data-theme="dark"] body.landing .lp-hero::before,
+html[data-theme="dark"] body.landing .lp-hero::after {
+    opacity: 0.55;
+}
+
+body.landing .lp-hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.3rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, var(--text) 35%, var(--primary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: lp-rise 0.8s var(--ease-out) 0.1s backwards;
+}
+
+body.landing .lp-hero__sub {
+    max-width: 52ch;
+    font-size: 1.08rem;
+    animation: lp-rise 0.8s var(--ease-out) 0.22s backwards;
+}
+
+body.landing .lp-search {
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.04), 0 30px 50px -30px rgba(31, 36, 48, 0.4);
+    transition: box-shadow 0.35s ease, border-color 0.25s ease;
+    animation: lp-rise 0.8s var(--ease-out) 0.34s backwards;
+}
+
+body.landing .lp-search:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent),
+        0 30px 50px -30px rgba(31, 36, 48, 0.45);
+}
+
+body.landing .lp-search__field select {
+    min-height: 42px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+body.landing .lp-search__field select:hover {
+    border-color: color-mix(in srgb, var(--muted) 45%, var(--border));
+}
+
+body.landing .lp-search__field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+body.landing .lp-search__btn svg {
+    transition: transform 0.3s var(--ease-out);
+}
+
+body.landing .lp-search__btn:hover svg {
+    transform: scale(1.15) rotate(-8deg);
+}
+
+body.landing .lp-chip {
+    border-radius: 999px;
+    transition: transform 0.25s var(--ease-out), border-color 0.2s ease;
+    animation: lp-pop 0.6s var(--ease-out) backwards;
+}
+
+body.landing .lp-chip:nth-child(1) { animation-delay: 0.5s; }
+body.landing .lp-chip:nth-child(2) { animation-delay: 0.6s; }
+body.landing .lp-chip:nth-child(3) { animation-delay: 0.7s; }
+
+body.landing .lp-chip:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+
+/* hero picture: frame, slow float, tilt follows the pointer (landing-motion.js) */
+body.landing .lp-hero__art {
+    position: relative;
+    perspective: 1000px;
+    animation: lp-fade 1s var(--ease-out) 0.3s backwards, lp-float 7s ease-in-out 1.3s infinite;
+}
+
+body.landing .lp-hero__art svg {
+    border-radius: 28px;
+    box-shadow: 0 2px 4px rgba(31, 36, 48, 0.05), 0 40px 70px -35px rgba(239, 83, 80, 0.55);
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.35s var(--ease-out);
+}
+
+body.landing .lp-hero__art::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -1;
+    border-radius: 36px;
+    background: linear-gradient(135deg, rgba(255, 138, 122, 0.4), rgba(255, 209, 102, 0.35), rgba(106, 167, 255, 0.3));
+    filter: blur(26px);
+    opacity: 0.7;
+}
+
+/* ---------- Sections ---------- */
+body.landing .lp-section {
+    padding-block: 5rem;
+}
+
+body.landing .lp-section__title {
+    position: relative;
+    margin-block-end: 2.2rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* small colored bar under every section title */
+body.landing .lp-section__title::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-block-start: 0.7rem;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--primary), #ffd166);
+    transition: width 0.6s var(--ease-out) 0.2s;
+}
+
+body.landing .lp-section__title.lp-r:not(.is-in)::after {
+    width: 0;
+}
+
+/* ---------- Cards: spotlight that follows the pointer ---------- */
+body.landing .lp-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 1.4rem;
+    box-shadow: none;
+    transition: transform 0.35s var(--ease-out), border-color 0.25s ease, box-shadow 0.35s ease;
+}
+
+body.landing .lp-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%),
+        color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+body.landing .lp-cards .lp-card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    box-shadow: 0 28px 44px -30px rgba(31, 36, 48, 0.5);
+}
+
+body.landing .lp-card:hover::before {
+    opacity: 1;
+}
+
+body.landing .lp-card > * {
+    position: relative;
+}
+
+body.landing .lp-card h3 {
+    font-size: 1.12rem;
+    font-weight: 800;
+}
+
+body.landing .lp-card p {
+    font-size: 0.92rem;
+    line-height: 1.75;
+}
+
+body.landing .lp-card__icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    transition: transform 0.45s var(--ease-out);
+}
+
+body.landing .lp-card:hover .lp-card__icon {
+    transform: rotate(-8deg) scale(1.1);
+}
+
+/* step numbers on the "how it works" cards */
+body.landing .lp-cards--4 {
+    counter-reset: lp-step;
+}
+
+body.landing .lp-cards--4 .lp-card::after {
+    counter-increment: lp-step;
+    content: "0" counter(lp-step);
+    position: absolute;
+    top: 0.9rem;
+    inset-inline-end: 1.2rem;
+    color: color-mix(in srgb, var(--muted) 38%, transparent);
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease, transform 0.4s var(--ease-out);
+}
+
+body.landing .lp-cards--4 .lp-card:hover::after {
+    color: var(--primary);
+    transform: translateY(-3px);
+}
+
+/* feature cards: number badge before the title */
+body.landing .lp-cards--3 {
+    counter-reset: lp-feat;
+}
+
+body.landing .lp-card--plain {
+    background: var(--bg);
+}
+
+body.landing .lp-card--plain h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+body.landing .lp-card--plain h3::before {
+    counter-increment: lp-feat;
+    content: counter(lp-feat);
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 800;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.4s var(--ease-out);
+}
+
+body.landing .lp-card--plain:hover h3::before {
+    background: var(--primary);
+    color: #fff;
+    transform: rotate(-8deg) scale(1.1);
+}
+
+/* ---------- Call to action ---------- */
+body.landing .lp-cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 4rem 1.5rem;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #ff8a7a, #ff6b6b 55%, #ef5350);
+    box-shadow: 0 40px 70px -40px rgba(239, 83, 80, 0.8);
+}
+
+body.landing .lp-cta::before,
+body.landing .lp-cta::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: lp-drift 12s ease-in-out infinite;
+}
+
+body.landing .lp-cta::before {
+    top: -90px;
+    inset-inline-start: -60px;
+    width: 280px;
+    height: 280px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+body.landing .lp-cta::after {
+    bottom: -110px;
+    inset-inline-end: -40px;
+    width: 320px;
+    height: 320px;
+    background: rgba(255, 209, 102, 0.28);
+    animation-delay: -5s;
+}
+
+body.landing .lp-cta h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+body.landing .lp-cta .lp-btn {
+    padding: 0.75rem 1.7rem;
+    font-size: 1rem;
+}
+
+/* ---------- Footer ---------- */
+body.landing .lp-footer {
+    padding-block: 2rem;
+}
+
+/* ---------- Scroll reveal (classes added by landing-motion.js) ---------- */
+body.landing .lp-r {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    transition-delay: var(--d, 0ms);
+}
+
+body.landing .lp-r.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* a card keeps its fast hover once it has appeared */
+body.landing .lp-card.lp-r.is-in {
+    transition: transform 0.35s var(--ease-out), border-color 0.25s ease, box-shadow 0.35s ease,
+        opacity 0.7s var(--ease-out);
+    transition-delay: 0ms;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 960px) {
+    body.landing .lp-nav {
+        top: 0.5rem;
+        width: 96%;
+    }
+
+    body.landing .lp-hero {
+        padding-block: 3rem 2rem;
+    }
+
+    body.landing .lp-section {
+        padding-block: 3.5rem;
+    }
+}
+
+/* ---------- Reduced motion (keep last) ---------- */
+@media (prefers-reduced-motion: reduce) {
+    body.landing *,
+    body.landing *::before,
+    body.landing *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    body.landing .lp-r {
+        opacity: 1;
+        transform: none;
+    }
+}

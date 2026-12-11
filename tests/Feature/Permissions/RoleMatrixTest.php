@@ -23,6 +23,11 @@ class RoleMatrixTest extends TestCase
         'POST api/password/reset',
         'POST api/email/verification/send',
         'POST api/email/verification/verify',
+        'GET api/site/nurseries',
+        'GET api/site/pricing',
+        'GET api/site/stats',
+        'GET api/site/faqs',
+        'POST api/site/contact',
     ];
 
     /** @return array<int, array{LaravelRoute, string}> */

@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing');
+Route::view('/nurseries', 'site.nurseries');
+Route::view('/pricing', 'site.pricing');
+Route::view('/for-nurseries', 'site.for-nurseries');
+Route::view('/contact', 'site.contact');
+Route::view('/faq', 'site.faq');
 Route::view('/login', 'auth.login')->name('login');
 Route::view('/register', 'auth.register');
 Route::view('/verify-email', 'auth.verify-email');
@@ -27,6 +32,8 @@ Route::view('/admin/nurseries', 'admin.nurseries.index');
 Route::view('/admin/users', 'admin.users.index');
 Route::view('/admin/tickets', 'admin.tickets.index');
 Route::view('/admin/age-groups', 'admin.age-groups.index');
+Route::view('/admin/faqs', 'admin.faqs.index');
+Route::view('/admin/contact-messages', 'admin.contact-messages.index');
 Route::view('/admin/bookings', 'admin.bookings.index');
 Route::view('/parent/children', 'parent.children');
 Route::view('/parent/nurseries', 'parent.nurseries');

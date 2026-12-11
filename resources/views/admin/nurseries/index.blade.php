@@ -5,7 +5,13 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="nurseries.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="nurseries.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-status="pending" data-i18n="status.pending"></button>
             <button type="button" class="tab" data-status="approved" data-i18n="status.approved"></button>
@@ -14,31 +20,16 @@
             <button type="button" class="tab" data-status="renewal" data-i18n="nurseries.tab.renewal"></button>
             <button type="button" class="tab" data-status="" data-i18n="status.all"></button>
         </div>
-    </div>
 
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
-        <button type="submit" class="btn" data-i18n="common.search"></button>
-    </form>
+        <form class="toolbar toolbar--search" id="filterForm">
+            <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+            <button type="submit" class="btn" data-i18n="common.search"></button>
+        </form>
+    </div>
 
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="nurseries.col.name"></th>
-                    <th data-i18n="nurseries.col.owner"></th>
-                    <th data-i18n="nurseries.col.region"></th>
-                    <th data-i18n="nurseries.col.documents"></th>
-                    <th data-i18n="nurseries.col.date"></th>
-                    <th data-i18n="nurseries.col.status"></th>
-                    <th data-i18n="nurseries.col.actions"></th>
-                </tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
-    </div>
+    <div class="n-grid" id="tbody"></div>
 
     <p class="muted" id="emptyMsg" data-i18n="nurseries.empty" hidden></p>
 
@@ -56,8 +47,10 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
+        <div class="nd-hero" id="ndHero" hidden></div>
         <div class="money-grid" id="summaryBox" hidden></div>
-        <dl class="details" id="details"></dl>
+        <div class="tabs nd-tabs" id="ndTabs"></div>
+        <div class="details" id="details"></div>
         <div id="relatedBox"></div>
 
         <div id="reviewArea" hidden>
@@ -215,14 +208,36 @@ function hidePageError() {
     pageError.hidden = true;
 }
 
-function stackedCell(main, sub) {
-    const td = el('td');
-    td.append(el('strong', '', main), el('small', 'cell-sub', sub));
-    return td;
+// The logo when there is one, otherwise the first letter of the name
+function nurseryAvatar(n) {
+    const avatar = el('div', 'n-card__avatar');
+    const logo = photoUrl(n.logo);
+
+    if (logo) {
+        const img = el('img');
+        img.src = logo;
+        img.alt = '';
+        img.loading = 'lazy';
+        avatar.appendChild(img);
+    } else {
+        avatar.textContent = (n.name ?? '?').trim().charAt(0).toUpperCase();
+    }
+
+    return avatar;
+}
+
+// A small label over its value, used in the card body
+function metaItem(labelKey, value, sub = null) {
+    const item = el('div', 'n-card__meta-item');
+    const text = el('div', 'n-card__value');
+    text.appendChild(el('strong', '', value));
+    if (sub) text.appendChild(el('small', 'cell-sub', sub));
+    item.append(el('span', 'n-card__label', t(labelKey)), text);
+    return item;
 }
 
 function documentsCell(n) {
-    const td = el('td');
+    const td = el('div', 'n-card__docs');
 
     [
         ['license', 'nurseries.licenseShort', n.license_number, n.license_file],
@@ -249,10 +264,7 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((n) => {
-        const tdStatus = el('td');
-        tdStatus.appendChild(statusBadge(n.status));
-
-        const actions = el('div', 'actions');
+        const actions = el('div', 'actions n-card__actions');
 
         if (n.status === 'pending') {
             actions.append(
@@ -263,23 +275,38 @@ function renderRows() {
 
         actions.appendChild(actionButton('btn btn--ghost', 'common.view', () => openModal(n.id)));
 
-        const tdActions = el('td');
-        tdActions.appendChild(actions);
+        const avatar = nurseryAvatar(n);
 
-        const tdName = el('td', '', n.name);
-        if (n.pending_renewals_count > 0) tdName.appendChild(el('div', 'badge badge--pending', t('nurseries.renewalBadge')));
+        const title = el('div', 'n-card__title');
+        title.append(el('h3', '', n.name), el('span', 'n-card__region', n.region ?? '-'));
 
-        const tr = el('tr');
-        tr.append(
-            tdName,
-            stackedCell(n.owner?.name ?? '-', n.phone ?? '-'),
-            el('td', '', n.region),
-            documentsCell(n),
-            el('td', '', formatDate(n.created_at)),
-            tdStatus,
-            tdActions
+        const top = el('div', 'n-card__top');
+        top.append(avatar, title, statusBadge(n.status));
+
+        const card = el('article', 'n-card n-card--' + n.status);
+        card.appendChild(top);
+
+        if (n.pending_renewals_count > 0) {
+            card.appendChild(el('div', 'badge badge--pending n-card__renewal', t('nurseries.renewalBadge')));
+        }
+
+        const meta = el('div', 'n-card__meta');
+        meta.append(
+            metaItem('nurseries.col.owner', n.owner?.name ?? '-', n.phone ?? '-'),
+            metaItem('nurseries.col.date', formatDate(n.created_at))
         );
-        tbody.appendChild(tr);
+
+        const docs = el('div', 'n-card__section');
+        docs.append(el('span', 'n-card__label', t('nurseries.col.documents')), documentsCell(n));
+
+        card.append(meta, docs, actions);
+
+        // a click anywhere on the card, except on its own buttons, opens the details
+        card.addEventListener('click', (e) => {
+            if (!e.target.closest('button, a')) openModal(n.id);
+        });
+
+        tbody.appendChild(card);
     });
 }
 
@@ -315,6 +342,11 @@ async function load(page = 1) {
     rows = data.data;
     currentPage = data.current_page;
     lastPage = data.last_page;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     renderRows();
     renderPager();
 }
@@ -344,8 +376,41 @@ async function approveRow(nursery, button) {
     load(currentPage);
 }
 
+// The details window is split into groups, one per tab; a group is a block of fields
+let currentGroup = null;
+
+function addGroup(titleKey) {
+    const group = el('div', 'nd-group');
+    group.dataset.title = t(titleKey);
+    details.appendChild(group);
+    return group;
+}
+
 function addSection(titleKey) {
-    details.appendChild(el('div', 'details__section', t(titleKey)));
+    currentGroup = addGroup(titleKey);
+}
+
+function renderTabs() {
+    const bar = document.getElementById('ndTabs');
+    const groups = [...details.querySelectorAll(':scope > .nd-group')];
+
+    // keep the sliding pill that motion.js put in the bar
+    bar.querySelectorAll('.tab').forEach((tab) => tab.remove());
+
+    groups.forEach((group, index) => {
+        const tab = el('button', 'tab' + (index === 0 ? ' is-active' : ''), group.dataset.title);
+        tab.type = 'button';
+        tab.addEventListener('click', () => showGroup(index));
+        bar.appendChild(tab);
+        group.hidden = index !== 0;
+    });
+}
+
+function showGroup(index) {
+    document.querySelectorAll('#ndTabs .tab').forEach((tab, i) => tab.classList.toggle('is-active', i === index));
+    details.querySelectorAll(':scope > .nd-group').forEach((group, i) => {
+        group.hidden = i !== index;
+    });
 }
 
 function addDetail(labelKey, value) {
@@ -355,7 +420,11 @@ function addDetail(labelKey, value) {
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(el('dt', '', t(labelKey)), dd);
+
+    // each label and value sit together in one block so they can be styled as a unit
+    const item = el('dl', 'details__item');
+    item.append(el('dt', '', t(labelKey)), dd);
+    currentGroup.appendChild(item);
 }
 
 // onRemove(index) adds a delete button under each picture
@@ -446,10 +515,10 @@ async function openFile(id, type, onError) {
 }
 
 function addTable(titleKey, headKeys, list, toCells) {
-    relatedBox.appendChild(el('div', 'details__section details__section--block', t(titleKey)));
+    const group = addGroup(titleKey);
 
     if (list.length === 0) {
-        relatedBox.appendChild(el('p', 'muted', t('users.noRecords')));
+        group.appendChild(el('p', 'muted', t('users.noRecords')));
         return;
     }
 
@@ -470,7 +539,7 @@ function addTable(titleKey, headKeys, list, toCells) {
 
     const wrap = el('div', 'table-wrap');
     wrap.appendChild(table);
-    relatedBox.appendChild(wrap);
+    group.appendChild(wrap);
 }
 
 function summaryItem(labelKey, value) {
@@ -515,9 +584,33 @@ function renderRelated(n) {
 }
 
 
+// Name, status and contact chips at the top of the details window
+function renderHero(n) {
+    const ndHero = document.getElementById('ndHero');
+    ndHero.className = 'nd-hero n-card--' + n.status;
+
+    const title = el('div', 'n-card__title');
+    title.append(
+        el('h3', '', n.name),
+        el('span', 'n-card__region', [n.region, n.owner?.name].filter(Boolean).join(' · '))
+    );
+
+    const chips = el('div', 'nd-hero__chips');
+    if (n.phone) chips.appendChild(el('span', 'nd-chip', n.phone));
+    chips.appendChild(el('span', 'nd-chip', t('nurseries.col.date') + ': ' + formatDate(n.created_at)));
+
+    const main = el('div', 'nd-hero__main');
+    main.append(title, chips);
+
+    ndHero.replaceChildren(nurseryAvatar(n), main, statusBadge(n.status));
+    ndHero.hidden = false;
+}
+
 function renderDetails() {
     details.replaceChildren();
     const n = selected;
+
+    renderHero(n);
 
     addSection('nurseries.sectionInfo');
     addDetail('nurseries.col.name', n.name);
@@ -561,7 +654,7 @@ function renderDetails() {
     activateBtn.hidden = n.status !== 'suspended';
     renderRenewal(n);
     renderRelated(n);
-
+    renderTabs();
 }
 
 // A license renewal waiting for the admin
@@ -576,7 +669,9 @@ function renderRenewal(n) {
         const dd = el('dd');
         if (value instanceof Node) dd.appendChild(value);
         else dd.textContent = value ?? '-';
-        renewalDetails.append(el('dt', '', t(labelKey)), dd);
+        const item = el('div', 'details__item');
+        item.append(el('dt', '', t(labelKey)), dd);
+        renewalDetails.appendChild(item);
     };
 
     addRow('nurseries.licenseNumber', renewal.license_number);
@@ -864,6 +959,11 @@ function applySearchPlaceholder() {
 filterForm.addEventListener('submit', (e) => {
     e.preventDefault();
     load(1);
+});
+
+// the clear (x) button inside the search box shows everything again
+searchInput.addEventListener('search', () => {
+    if (searchInput.value === '') load(1);
 });
 
 document.addEventListener('langchange', () => {

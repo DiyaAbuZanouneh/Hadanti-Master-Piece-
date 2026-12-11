@@ -3,7 +3,7 @@
 @section('title_key', 'profits.title')
 
 @section('content')
-<div class="stats-grid stats-grid--mini profit-stats">
+<div class="stats-grid stats-grid--kpi stats-grid--four profit-stats">
     <div class="stat stat--blue">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-card)"></span>
@@ -38,8 +38,10 @@
     <div class="card__head">
         <h2 class="chart__title" data-i18n="profits.listTitle"></h2>
         <div class="toolbar toolbar--head">
-            <label for="monthInput" data-i18n="profits.month"></label>
-            <input type="month" id="monthInput" class="input input--auto">
+            <div class="toolbar__field">
+                <label for="monthInput" data-i18n="profits.month"></label>
+                <input type="month" id="monthInput" class="input input--auto">
+            </div>
             <button type="button" id="csvBtn" class="btn" data-i18n="profits.exportCsv" disabled></button>
             <button type="button" id="printBtn" class="btn btn--ghost" data-i18n="profits.print" disabled></button>
         </div>
@@ -109,7 +111,11 @@ function shareBar(value, total) {
 
 function buildRow(name, item) {
     const tr = el('tr');
-    tr.appendChild(el('td', '', name));
+    const nameCell = el('td');
+    const who = el('div', 'log-who');
+    who.append(el('span', 'log-who__avatar', String(name).trim().charAt(0).toUpperCase()), el('span', '', name));
+    nameCell.appendChild(who);
+    tr.appendChild(nameCell);
 
     [item.paid, item.refunded, item.net, item.commission].forEach((value) => {
         const td = el('td');

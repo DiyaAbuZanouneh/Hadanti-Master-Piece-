@@ -5,7 +5,13 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="users.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="users.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-role="" data-i18n="status.all"></button>
             <button type="button" class="tab" data-role="admin" data-i18n="role.admin"></button>
@@ -13,21 +19,23 @@
             <button type="button" class="tab" data-role="teacher" data-i18n="role.teacher"></button>
             <button type="button" class="tab" data-role="parent" data-i18n="role.parent"></button>
         </div>
+
+        <form class="toolbar toolbar--row" id="filterForm">
+            <div class="toolbar--search">
+                <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+            </div>
+
+            <select id="statusFilter" class="input input--auto">
+                <option value="" data-i18n="status.all"></option>
+                <option value="active" data-i18n="status.active"></option>
+                <option value="inactive" data-i18n="status.inactive"></option>
+                <option value="suspended" data-i18n="status.suspended"></option>
+            </select>
+
+            <button type="submit" class="btn" data-i18n="common.search" hidden></button>
+            <button type="button" id="addAdminBtn" class="btn btn--add" data-i18n="users.addAdmin"></button>
+        </form>
     </div>
-
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
-
-        <select id="statusFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="active" data-i18n="status.active"></option>
-            <option value="inactive" data-i18n="status.inactive"></option>
-            <option value="suspended" data-i18n="status.suspended"></option>
-        </select>
-
-        <button type="submit" class="btn" data-i18n="common.search"></button>
-        <button type="button" id="addAdminBtn" class="btn btn--ghost" data-i18n="users.addAdmin"></button>
-    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -63,7 +71,9 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
-        <dl class="details" id="details"></dl>
+        <div class="nd-hero" id="ndHero" hidden></div>
+        <div class="tabs nd-tabs" id="ndTabs"></div>
+        <div class="details" id="details"></div>
 
         <div class="modal__actions">
             <button type="button" id="editBtn" class="btn btn--ghost" data-i18n="users.edit"></button>
@@ -298,6 +308,11 @@ async function load(page = 1) {
     rows = data.data;
     currentPage = data.current_page;
     lastPage = data.last_page;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     renderRows();
     renderPager();
 }
@@ -327,8 +342,77 @@ const editPassword = document.getElementById('editPassword');
 const adminPassword = document.getElementById('adminPassword');
 
 
+// The details window is split into groups, one per tab
+let currentGroup = null;
+
+function addGroup(title) {
+    const group = el('div', 'nd-group');
+    group.dataset.title = title;
+    details.appendChild(group);
+    return group;
+}
+
 function addSection(labelKey) {
-    details.appendChild(el('div', 'details__section', t(labelKey)));
+    currentGroup = addGroup(t(labelKey));
+}
+
+function renderTabs() {
+    const bar = document.getElementById('ndTabs');
+    const groups = [...details.querySelectorAll(':scope > .nd-group')];
+
+    // keep the sliding pill that motion.js put in the bar
+    bar.querySelectorAll('.tab').forEach((tab) => tab.remove());
+
+    groups.forEach((group, index) => {
+        const tab = el('button', 'tab' + (index === 0 ? ' is-active' : ''), group.dataset.title);
+        tab.type = 'button';
+        tab.addEventListener('click', () => showGroup(index));
+        bar.appendChild(tab);
+        group.hidden = index !== 0;
+    });
+}
+
+function showGroup(index) {
+    document.querySelectorAll('#ndTabs .tab').forEach((tab, i) => tab.classList.toggle('is-active', i === index));
+    details.querySelectorAll(':scope > .nd-group').forEach((group, i) => {
+        group.hidden = i !== index;
+    });
+}
+
+// Photo (or first letter), name, role and status at the top of the window
+function renderHero(u) {
+    const ndHero = document.getElementById('ndHero');
+    const tone = {
+        active: 'approved',
+        inactive: 'suspended',
+        suspended: 'rejected'
+    };
+    ndHero.className = 'nd-hero n-card--' + (tone[u.status] ?? 'suspended');
+
+    const avatar = el('div', 'n-card__avatar');
+    const photo = photoUrl(u.photo);
+    if (photo) {
+        const img = el('img');
+        img.src = photo;
+        img.alt = '';
+        avatar.appendChild(img);
+    } else {
+        avatar.textContent = u.name.trim().charAt(0).toUpperCase();
+    }
+
+    const title = el('div', 'n-card__title');
+    title.append(el('h3', '', u.name), el('span', 'n-card__region', u.email));
+
+    const chips = el('div', 'nd-hero__chips');
+    chips.appendChild(el('span', 'badge badge--role-' + u.role, t('role.' + u.role)));
+    if (u.phone) chips.appendChild(el('span', 'nd-chip', u.phone));
+    chips.appendChild(el('span', 'nd-chip', t('users.col.date') + ': ' + formatDate(u.created_at)));
+
+    const main = el('div', 'nd-hero__main');
+    main.append(title, chips);
+
+    ndHero.replaceChildren(avatar, main, statusBadge(u.status));
+    ndHero.hidden = false;
 }
 
 function addDetail(labelKey, value) {
@@ -338,15 +422,18 @@ function addDetail(labelKey, value) {
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(el('dt', '', t(labelKey)), dd);
+
+    const item = el('dl', 'details__item');
+    item.append(el('dt', '', t(labelKey)), dd);
+    currentGroup.appendChild(item);
 }
 
 function addTable(titleKey, headKeys, list, toCells, total) {
     const title = t(titleKey) + (total === undefined ? '' : ` (${total})`);
-    relatedBox.appendChild(el('div', 'details__section details__section--block', title));
+    const group = addGroup(title);
 
     if (list.length === 0) {
-        relatedBox.appendChild(el('p', 'muted', t('users.noRecords')));
+        group.appendChild(el('p', 'muted', t('users.noRecords')));
         return;
     }
 
@@ -367,13 +454,15 @@ function addTable(titleKey, headKeys, list, toCells, total) {
 
     const wrap = el('div', 'table-wrap');
     wrap.appendChild(table);
-    relatedBox.appendChild(wrap);
+    group.appendChild(wrap);
 }
 
 function renderDetails() {
     const u = selected;
     details.replaceChildren();
     relatedBox.replaceChildren();
+
+    renderHero(u);
 
     addSection('users.section.account');
     addDetail('users.col.name', u.name);
@@ -422,6 +511,8 @@ function renderDetails() {
             (item) => [item.id, t('type.' + item.type), statusBadge(item.status), formatDate(item.created_at)],
             u.tickets_count);
     }
+
+    renderTabs();
 }
 
 async function openModal(id) {

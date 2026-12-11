@@ -5,7 +5,13 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="cancelReq.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="cancelReq.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-status="open" data-i18n="status.open"></button>
             <button type="button" class="tab" data-status="closed" data-i18n="status.closed"></button>
@@ -49,14 +55,14 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
-        <dl class="details" id="details"></dl>
+        <div class="nd-hero" id="ndHero" hidden></div>
 
         <p class="ticket-text" id="description"></p>
 
-        <div class="details__section details__section--block" data-i18n="cancelReq.section.money"></div>
-        <div class="money-grid" id="moneyBox"></div>
+        <div class="tabs nd-tabs" id="ndTabs"></div>
+        <div class="details" id="details"></div>
 
-        <div id="actionArea">
+        <div id="actionArea" class="decision-card">
             <div class="details__section details__section--block" data-i18n="cancelReq.section.decision"></div>
 
             <div class="form-group">
@@ -88,7 +94,6 @@ const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
 const details = document.getElementById('details');
 const description = document.getElementById('description');
-const moneyBox = document.getElementById('moneyBox');
 const actionArea = document.getElementById('actionArea');
 const noteInput = document.getElementById('noteInput');
 const approveBtn = document.getElementById('approveBtn');
@@ -165,12 +170,12 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(tk.id),
+            cell(el('span', 'ticket-id', '#' + tk.id)),
             cell(stacked(tk.user?.name ?? '-', tk.user?.email ?? '')),
             cell(stacked(tk.booking?.child?.name ?? '-', tk.booking?.nursery?.name ?? '-')),
             cell(formatDate(tk.booking?.start_date)),
             cell(formatDate(tk.created_at)),
-            cell(stacked(refundAmount(tk), percent)),
+            cell(stacked(el('strong', 'amount amount--out', refundAmount(tk)), percent)),
             cell(statusBadge(tk.status)),
             cell(button)
         );
@@ -203,14 +208,73 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();
     renderPager();
 }
 
+let currentGroup = null;
+
+function addGroup(title) {
+    const group = el('div', 'nd-group');
+    group.dataset.title = title;
+    details.appendChild(group);
+    return group;
+}
+
 function addSection(labelKey) {
-    details.appendChild(el('div', 'details__section', t(labelKey)));
+    currentGroup = addGroup(t(labelKey));
+}
+
+function renderTabs() {
+    const bar = document.getElementById('ndTabs');
+    const groups = [...details.querySelectorAll(':scope > .nd-group')];
+
+    bar.querySelectorAll('.tab').forEach((tab) => tab.remove());
+
+    groups.forEach((group, index) => {
+        const tab = el('button', 'tab' + (index === 0 ? ' is-active' : ''), group.dataset.title);
+        tab.type = 'button';
+        tab.addEventListener('click', () => showGroup(index));
+        bar.appendChild(tab);
+        group.hidden = index !== 0;
+    });
+}
+
+function showGroup(index) {
+    document.querySelectorAll('#ndTabs .tab').forEach((tab, i) => tab.classList.toggle('is-active', i === index));
+    details.querySelectorAll(':scope > .nd-group').forEach((group, i) => {
+        group.hidden = i !== index;
+    });
+}
+
+// Requester, child and nursery, request status at the top of the window
+function renderHero(tk) {
+    const ndHero = document.getElementById('ndHero');
+    ndHero.className = 'nd-hero n-card--' + (tk.status === 'closed' ? 'approved' : 'pending');
+
+    const avatar = el('div', 'n-card__avatar', (tk.user?.name ?? '?').trim().charAt(0).toUpperCase());
+
+    const title = el('div', 'n-card__title');
+    title.append(
+        el('h3', '', tk.user?.name ?? '-'),
+        el('span', 'n-card__region', [tk.booking?.child?.name, tk.booking?.nursery?.name].filter(Boolean).join(' · '))
+    );
+
+    const chips = el('div', 'nd-hero__chips');
+    chips.append(el('span', 'nd-chip', '#' + tk.id), el('span', 'nd-chip', formatDate(tk.created_at)));
+
+    const main = el('div', 'nd-hero__main');
+    main.append(title, chips);
+
+    ndHero.replaceChildren(avatar, main, statusBadge(tk.status));
+    ndHero.hidden = false;
 }
 
 function addDetail(labelKey, value) {
@@ -220,7 +284,10 @@ function addDetail(labelKey, value) {
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(el('dt', '', t(labelKey)), dd);
+
+    const item = el('dl', 'details__item');
+    item.append(el('dt', '', t(labelKey)), dd);
+    currentGroup.appendChild(item);
 }
 
 function moneyItem(label, value, modifier = '') {
@@ -232,6 +299,7 @@ function moneyItem(label, value, modifier = '') {
 function renderDetails() {
     details.replaceChildren();
     const tk = selected;
+    renderHero(tk);
     const preview = tk.refund_preview;
 
     addSection('cancelReq.section.booking');
@@ -258,11 +326,15 @@ function renderDetails() {
         t('cancelReq.refund') + ' (' + refundBasis(preview) + ')' :
         t('cancelReq.refund');
 
-    moneyBox.replaceChildren(
+    const moneyGroup = addGroup(t('cancelReq.section.money'));
+    const moneyGrid = el('div', 'money-grid');
+    moneyGrid.append(
         moneyItem(t('bookings.col.price'), tk.booking.price),
         moneyItem(t('cancelReq.paid'), Number(paid).toFixed(3)),
         moneyItem(refundLabel, refundAmount(tk), ' money-item--refund')
     );
+    moneyGroup.appendChild(moneyGrid);
+    renderTabs();
 
     actionArea.hidden = tk.status === 'closed';
 }

@@ -13,6 +13,7 @@ class AdminLogController extends Controller
     private const GROUPS = [
         'nursery', 'user', 'booking', 'ticket', 'review', 'age_group',
         'commission_setting', 'cancellation_policy', 'cancellation_request', 'profile',
+        'faq', 'contact_message',
     ];
 
     public function index(Request $request): JsonResponse

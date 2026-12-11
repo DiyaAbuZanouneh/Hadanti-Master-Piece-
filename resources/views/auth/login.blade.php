@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="auth.login.title">تسجيل الدخول - حضانتي</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/auth-motion.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>

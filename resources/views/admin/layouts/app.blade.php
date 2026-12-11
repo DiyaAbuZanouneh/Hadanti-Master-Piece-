@@ -6,20 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="@yield('title_key')">@yield('title_key')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/motion.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
+    <script>
+    // after the first page of a visit, the sidebar and topbar do not play their entrance again
+    try { if (sessionStorage.getItem('m-shell')) document.documentElement.classList.add('m-shell-seen'); } catch (e) {}
+    </script>
 </head>
 
 <body class="admin">
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
-        <div class="sidebar__brand">
+        <a href="/" class="sidebar__brand" aria-label="Hadanti">
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="sidebar__logo">
             <div>
                 <div class="sidebar__name" data-i18n="login.brand"></div>
                 <div class="sidebar__sub" data-i18n="nav.panel"></div>
             </div>
-        </div>
+        </a>
         <nav class="sidebar__nav">
             <a href="/admin" class="sidebar__link {{ request()->is('admin') ? 'is-active' : '' }}"
                 data-i18n="nav.home">الرئيسية</a>
@@ -49,6 +54,11 @@
                 data-i18n="nav.cancelRequests">طلبات الإلغاء</a>
             <a href="/admin/profits" class="sidebar__link {{ request()->is('admin/profits*') ? 'is-active' : '' }}"
                 data-i18n="nav.profits">الأرباح</a>
+            <a href="/admin/faqs" class="sidebar__link {{ request()->is('admin/faqs*') ? 'is-active' : '' }}"
+                data-i18n="nav.faqs">الأسئلة الشائعة</a>
+            <a href="/admin/contact-messages"
+                class="sidebar__link {{ request()->is('admin/contact-messages*') ? 'is-active' : '' }}"
+                data-i18n="nav.contactMessages">رسائل التواصل</a>
             <a href="/admin/logs" class="sidebar__link {{ request()->is('admin/logs*') ? 'is-active' : '' }}"
                 data-i18n="nav.logs">سجل العمليات</a>
         </nav>
@@ -59,15 +69,17 @@
             <button type="button" id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
             <div class="topbar__heading">
                 <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
-                <div class="crumbs">
-                    <a href="/admin" data-i18n="nav.home"></a>
-                    <span>/</span>
-                    <span data-i18n="@yield('title_key')"></span>
-                </div>
+                @unless (request()->is('admin'))
+                    <div class="crumbs">
+                        <a href="/admin" data-i18n="nav.home"></a>
+                        <span>/</span>
+                        <span data-i18n="@yield('title_key')"></span>
+                    </div>
+                @endunless
             </div>
             <div class="topbar__user">
                 <a href="/admin/notifications" class="btn btn--ghost notif" aria-label="Notifications">
-                    🔔<span class="notif__count" id="notifCount" hidden></span>
+                    <span class="notif__count" id="notifCount" hidden></span>
                 </a>
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
@@ -146,6 +158,7 @@
     refreshUnreadCount();
     setInterval(refreshUnreadCount, 60000);
     </script>
+    <script src="{{ asset('js/motion.js') }}"></script>
     @stack('scripts')
 </body>
 

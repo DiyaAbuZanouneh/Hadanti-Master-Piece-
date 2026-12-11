@@ -5,48 +5,43 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="reviews.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="reviews.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-hidden="" data-i18n="status.all"></button>
             <button type="button" class="tab" data-hidden="0" data-i18n="reviews.visible"></button>
             <button type="button" class="tab" data-hidden="1" data-i18n="reviews.hidden"></button>
         </div>
+
+        <form class="toolbar toolbar--row" id="filterForm">
+            <div class="toolbar--search">
+                <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+            </div>
+
+            <div class="toolbar__field">
+                <label for="starsFilter" data-i18n="reviews.col.stars"></label>
+                <select id="starsFilter" class="input input--auto">
+                    <option value="" data-i18n="status.all"></option>
+                    <option value="5">★ 5</option>
+                    <option value="4">★ 4</option>
+                    <option value="3">★ 3</option>
+                    <option value="2">★ 2</option>
+                    <option value="1">★ 1</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" data-i18n="common.search" hidden></button>
+        </form>
     </div>
-
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
-
-        <label for="starsFilter" data-i18n="reviews.col.stars"></label>
-        <select id="starsFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="5">★ 5</option>
-            <option value="4">★ 4</option>
-            <option value="3">★ 3</option>
-            <option value="2">★ 2</option>
-            <option value="1">★ 1</option>
-        </select>
-
-        <button type="submit" class="btn" data-i18n="common.search"></button>
-    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="reviews.col.id"></th>
-                    <th data-i18n="reviews.col.parentNursery"></th>
-                    <th data-i18n="reviews.col.stars"></th>
-                    <th data-i18n="reviews.col.comment"></th>
-                    <th data-i18n="reviews.col.status"></th>
-                    <th data-i18n="reviews.col.date"></th>
-                    <th data-i18n="nurseries.col.actions"></th>
-                </tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
-    </div>
+    <div class="n-grid" id="tbody"></div>
 
     <p class="muted" id="emptyMsg" data-i18n="reviews.empty" hidden></p>
 
@@ -64,7 +59,7 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
-        <dl class="details" id="details"></dl>
+        <div class="nd-hero" id="ndHero" hidden></div>
 
         <div class="details__section details__section--block" data-i18n="reviews.comment"></div>
         <p class="ticket-text" id="comment"></p>
@@ -94,7 +89,6 @@ const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
-const details = document.getElementById('details');
 const comment = document.getElementById('comment');
 const reply = document.getElementById('reply');
 const toggleBtn = document.getElementById('toggleBtn');
@@ -114,15 +108,6 @@ function starsNode(count) {
         el('span', 'stars__on', '★'.repeat(count)),
         el('span', 'stars__off', '★'.repeat(5 - count))
     );
-    return box;
-}
-
-function editedMark(review) {
-    const stars = starsNode(review.stars);
-    if (!review.edited_at) return stars;
-
-    const box = el('div');
-    box.append(stars, el('small', 'cell-sub', t('reviews.edited') + ' · ' + formatDate(review.edited_at)));
     return box;
 }
 
@@ -150,21 +135,45 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((r) => {
+        const avatar = el('div', 'n-card__avatar', (r.parent?.name ?? '?').trim().charAt(0).toUpperCase());
+
+        const title = el('div', 'n-card__title');
+        title.append(el('h3', '', r.parent?.name ?? '-'), el('span', 'n-card__region', r.nursery?.name ?? '-'));
+
+        const top = el('div', 'n-card__top');
+        top.append(avatar, title, visibilityBadge(r));
+
+        const rating = el('div', 'n-card__rating');
+        rating.append(
+            starsNode(r.stars),
+            el('small', 'cell-sub', formatDate(r.created_at) + (r.edited_at ? ' · ' + t('reviews.edited') : ''))
+        );
+
+        const quote = el('p', 'n-card__quote' + (r.comment ? '' : ' is-empty'), r.comment || t('reviews.noComment'));
+
         const button = el('button', 'btn btn--ghost', t('common.view'));
         button.type = 'button';
         button.addEventListener('click', () => openModal(r));
 
-        const tr = el('tr', r.is_hidden ? 'row-muted' : '');
-        tr.append(
-            cell(r.id),
-            cell(stacked(r.parent?.name ?? '-', r.nursery?.name ?? '-')),
-            cell(editedMark(r)),
-            cell(el('div', 'cell-clip', r.comment || '-')),
-            cell(visibilityBadge(r)),
-            cell(formatDate(r.created_at)),
-            cell(button)
-        );
-        tbody.appendChild(tr);
+        const actions = el('div', 'actions n-card__actions');
+        actions.appendChild(button);
+
+        // hidden reviews are grey, visible ones green
+        const card = el('article', 'n-card n-card--' + (r.is_hidden ? 'suspended' : 'approved'));
+        card.append(top, rating, quote);
+
+        if (r.reply) {
+            card.appendChild(el('div', 'n-card__reply', t('reviews.reply') + ': ' + r.reply));
+        }
+
+        card.appendChild(actions);
+
+        // a click anywhere on the card, except on its button, opens the details
+        card.addEventListener('click', (e) => {
+            if (!e.target.closest('button, a')) openModal(r);
+        });
+
+        tbody.appendChild(card);
     });
 }
 
@@ -200,30 +209,39 @@ async function load(page = 1) {
     rows = data.data;
     currentPage = data.current_page;
     lastPage = data.last_page;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     renderRows();
     renderPager();
 }
 
-function addDetail(labelKey, value) {
-    const dd = el('dd');
-    if (value instanceof Node) {
-        dd.appendChild(value);
-    } else {
-        dd.textContent = value ?? '-';
-    }
-    details.append(el('dt', '', t(labelKey)), dd);
+// Who wrote it, for which nursery, the stars and whether it is shown
+function renderHero(r) {
+    const ndHero = document.getElementById('ndHero');
+    ndHero.className = 'nd-hero n-card--' + (r.is_hidden ? 'suspended' : 'approved');
+
+    const avatar = el('div', 'n-card__avatar', (r.parent?.name ?? '?').trim().charAt(0).toUpperCase());
+
+    const title = el('div', 'n-card__title');
+    title.append(el('h3', '', r.parent?.name ?? '-'), el('span', 'n-card__region', r.nursery?.name ?? '-'));
+
+    const chips = el('div', 'nd-hero__chips');
+    chips.append(starsNode(r.stars), el('span', 'nd-chip', '#' + r.id), el('span', 'nd-chip', formatDate(r.created_at)));
+
+    const main = el('div', 'nd-hero__main');
+    main.append(title, chips);
+
+    ndHero.replaceChildren(avatar, main, visibilityBadge(r));
+    ndHero.hidden = false;
 }
 
 function renderDetails() {
-    details.replaceChildren();
     const r = selected;
 
-    addDetail('reviews.col.id', r.id);
-    addDetail('reviews.col.parent', r.parent?.name);
-    addDetail('reviews.col.nursery', r.nursery?.name);
-    addDetail('reviews.col.stars', starsNode(r.stars));
-    addDetail('reviews.col.status', visibilityBadge(r));
-    addDetail('reviews.col.date', formatDate(r.created_at));
+    renderHero(r);
 
     comment.textContent = r.comment || t('reviews.noComment');
     reply.textContent = r.reply || t('reviews.noReply');

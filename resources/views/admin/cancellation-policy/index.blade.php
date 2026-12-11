@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="policy-grid">
-    <div class="card">
+    <div class="card card--section">
         <h2 class="chart__title" data-i18n="cancellation.formTitle"></h2>
 
         <form id="form">
@@ -31,7 +31,7 @@
         </form>
     </div>
 
-    <div class="card">
+    <div class="card card--section">
         <h2 class="chart__title" data-i18n="cancellation.previewTitle"></h2>
         <p class="info-note" data-i18n="cancellation.previewNote"></p>
         <ul class="tiers" id="tiers"></ul>

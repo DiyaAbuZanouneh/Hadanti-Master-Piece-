@@ -5,8 +5,11 @@
 @section('content')
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="notif.listTitle"></h2>
-        <button type="button" id="readAllBtn" class="btn" data-i18n="notif.readAll"></button>
+        <h2 class="chart__title">
+            <span data-i18n="notif.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+        <button type="button" id="readAllBtn" class="btn btn--ghost" data-i18n="notif.readAll"></button>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
@@ -33,6 +36,7 @@ const TYPE_STYLES = {
     new_booking: ['--i-calendar', 'blue'],
     new_payment: ['--i-card', 'green'],
     new_review: ['--i-star', 'amber'],
+    new_contact_message: ['--i-clipboard', 'blue'],
     license_expiring: ['--i-file', 'red'],
     license_expired: ['--i-file', 'red'],
     license_renewal_requested: ['--i-file', 'amber'],
@@ -85,7 +89,7 @@ function noteItem(n) {
     if (n.link) actions.append(actionButton('common.view', () => openNotification(n)));
     if (!n.read_at) actions.append(actionButton('notif.read', () => markRead(n)));
 
-    const item = el('li', n.read_at ? 'note' : 'note note--unread');
+    const item = el('li', (n.read_at ? 'note' : 'note note--unread') + ' note--' + tone);
     item.append(icon, info, actions);
     return item;
 }
@@ -117,6 +121,11 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();

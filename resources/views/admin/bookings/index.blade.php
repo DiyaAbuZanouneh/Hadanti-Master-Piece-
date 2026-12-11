@@ -3,7 +3,7 @@
 @section('title_key', 'bookings.title')
 
 @section('content')
-<div class="stats-grid stats-grid--mini">
+<div class="stats-grid stats-grid--kpi stats-grid--four">
     <div class="stat stat--blue">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-calendar)"></span>
@@ -36,7 +36,13 @@
 
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="bookings.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="bookings.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
             <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
@@ -47,20 +53,24 @@
             <button type="button" class="tab" data-status="completed" data-i18n="status.completed"></button>
             <button type="button" class="tab" data-status="expired" data-i18n="status.expired"></button>
         </div>
+
+        <form class="toolbar toolbar--row" id="filterForm">
+            <div class="toolbar--search">
+                <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
+            </div>
+
+            <div class="toolbar__field">
+                <label for="typeFilter" data-i18n="bookings.col.type"></label>
+                <select id="typeFilter" class="input input--auto">
+                    <option value="" data-i18n="status.all"></option>
+                    <option value="daily" data-i18n="bookings.type.daily"></option>
+                    <option value="monthly" data-i18n="bookings.type.monthly"></option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" data-i18n="common.search" hidden></button>
+        </form>
     </div>
-
-    <form class="toolbar" id="filterForm">
-        <input type="search" id="searchInput" class="input toolbar__search" maxlength="100">
-
-        <label for="typeFilter" data-i18n="bookings.col.type"></label>
-        <select id="typeFilter" class="input input--auto">
-            <option value="" data-i18n="status.all"></option>
-            <option value="daily" data-i18n="bookings.type.daily"></option>
-            <option value="monthly" data-i18n="bookings.type.monthly"></option>
-        </select>
-
-        <button type="submit" class="btn" data-i18n="common.search"></button>
-    </form>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -98,13 +108,9 @@
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
         </div>
 
-        <dl class="details" id="details"></dl>
-
-        <div class="details__section details__section--block" data-i18n="bookings.section.money"></div>
-        <div class="money-grid" id="moneyBox"></div>
-
-        <div class="details__section details__section--block" data-i18n="bookings.payments"></div>
-        <div id="paymentsBox"></div>
+        <div class="nd-hero" id="ndHero" hidden></div>
+        <div class="tabs nd-tabs" id="ndTabs"></div>
+        <div class="details" id="details"></div>
     </div>
 </div>
 @endsection
@@ -123,8 +129,6 @@ const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 const modal = document.getElementById('modal');
 const details = document.getElementById('details');
-const moneyBox = document.getElementById('moneyBox');
-const paymentsBox = document.getElementById('paymentsBox');
 
 let rows = [];
 let summary = null;
@@ -171,7 +175,7 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(b.id),
+            cell(el('span', 'ticket-id', '#' + b.id)),
             cell(stacked(b.child?.name ?? '-', b.parent?.name ?? '-')),
             cell(b.nursery?.name ?? '-'),
             cell(typeBadge(b.type)),
@@ -216,6 +220,11 @@ async function load(page = 1) {
 
     rows = data.data;
     summary = data.summary;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     renderSummary();
     currentPage = data.current_page;
     lastPage = data.last_page;
@@ -223,8 +232,77 @@ async function load(page = 1) {
     renderPager();
 }
 
+// The details window is split into groups, one per tab
+let currentGroup = null;
+
+function addGroup(title) {
+    const group = el('div', 'nd-group');
+    group.dataset.title = title;
+    details.appendChild(group);
+    return group;
+}
+
 function addSection(labelKey) {
-    details.appendChild(el('div', 'details__section', t(labelKey)));
+    currentGroup = addGroup(t(labelKey));
+}
+
+function renderTabs() {
+    const bar = document.getElementById('ndTabs');
+    const groups = [...details.querySelectorAll(':scope > .nd-group')];
+
+    // keep the sliding pill that motion.js put in the bar
+    bar.querySelectorAll('.tab').forEach((tab) => tab.remove());
+
+    groups.forEach((group, index) => {
+        const tab = el('button', 'tab' + (index === 0 ? ' is-active' : ''), group.dataset.title);
+        tab.type = 'button';
+        tab.addEventListener('click', () => showGroup(index));
+        bar.appendChild(tab);
+        group.hidden = index !== 0;
+    });
+}
+
+function showGroup(index) {
+    document.querySelectorAll('#ndTabs .tab').forEach((tab, i) => tab.classList.toggle('is-active', i === index));
+    details.querySelectorAll(':scope > .nd-group').forEach((group, i) => {
+        group.hidden = i !== index;
+    });
+}
+
+// Child, family, type and price at the top of the window
+function renderHero(b) {
+    const ndHero = document.getElementById('ndHero');
+    const tone = {
+        pending: 'pending',
+        accepted: 'progress',
+        paid: 'approved',
+        completed: 'approved',
+        rejected: 'rejected',
+        cancelled: 'rejected',
+        expired: 'suspended'
+    };
+    ndHero.className = 'nd-hero n-card--' + (tone[b.status] ?? 'suspended');
+
+    const avatar = el('div', 'n-card__avatar', (b.child?.name ?? '?').trim().charAt(0).toUpperCase());
+
+    const title = el('div', 'n-card__title');
+    title.append(
+        el('h3', '', b.child?.name ?? '-'),
+        el('span', 'n-card__region', [b.parent?.name, b.nursery?.name].filter(Boolean).join(' · '))
+    );
+
+    const chips = el('div', 'nd-hero__chips');
+    chips.append(
+        el('span', 'nd-chip', '#' + b.id),
+        typeBadge(b.type),
+        el('span', 'nd-chip', b.price)
+    );
+
+    const main = el('div', 'nd-hero__main');
+    main.append(title, chips);
+
+    ndHero.replaceChildren(avatar, main, statusBadge(b.status));
+    ndHero.hidden = false;
 }
 
 function addDetail(labelKey, value) {
@@ -234,7 +312,10 @@ function addDetail(labelKey, value) {
     } else {
         dd.textContent = value ?? '-';
     }
-    details.append(el('dt', '', t(labelKey)), dd);
+
+    const item = el('dl', 'details__item');
+    item.append(el('dt', '', t(labelKey)), dd);
+    currentGroup.appendChild(item);
 }
 
 function moneyItem(labelKey, value) {
@@ -245,9 +326,10 @@ function moneyItem(labelKey, value) {
 
 function renderPayments() {
     const list = selected.payments ?? [];
+    const group = addGroup(t('bookings.payments'));
 
     if (list.length === 0) {
-        paymentsBox.replaceChildren(el('p', 'muted', t('bookings.noPayments')));
+        group.appendChild(el('p', 'muted', t('bookings.noPayments')));
         return;
     }
 
@@ -275,12 +357,14 @@ function renderPayments() {
 
     const wrap = el('div', 'table-wrap');
     wrap.appendChild(table);
-    paymentsBox.replaceChildren(wrap);
+    group.appendChild(wrap);
 }
 
 function renderDetails() {
     details.replaceChildren();
     const b = selected;
+
+    renderHero(b);
 
     const commissionAmount = (Number(b.price) * Number(b.commission_rate) / 100).toFixed(3);
     const days = b.days_of_week ?
@@ -310,13 +394,17 @@ function renderDetails() {
     addDetail('bookings.email', b.parent?.email);
     addDetail('bookings.phone', b.parent?.phone);
 
-    moneyBox.replaceChildren(
+    const moneyGroup = addGroup(t('bookings.section.money'));
+    const moneyGrid = el('div', 'money-grid');
+    moneyGrid.append(
         moneyItem('bookings.col.price', b.price),
         moneyItem('bookings.commissionRate', b.commission_rate),
         moneyItem('bookings.commissionAmount', commissionAmount)
     );
+    moneyGroup.appendChild(moneyGrid);
 
     renderPayments();
+    renderTabs();
 }
 
 async function openModal(id) {

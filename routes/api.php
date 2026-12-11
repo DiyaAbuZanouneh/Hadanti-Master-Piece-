@@ -4,6 +4,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\Parents\CancellationPolicyController as ParentCancellationPolicyController;
 use App\Http\Controllers\Api\SupportTicketController;
+use App\Http\Controllers\Api\Site\NurseryController as SiteNurseryController;
+use App\Http\Controllers\Api\Site\PricingController as SitePricingController;
+use App\Http\Controllers\Api\Site\StatsController as SiteStatsController;
+use App\Http\Controllers\Api\Site\FaqController as SiteFaqController;
+use App\Http\Controllers\Api\Site\ContactController as SiteContactController;
+use App\Http\Controllers\Api\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Api\Admin\ContactMessageController as AdminContactMessageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\LicenseRenewalController as AdminLicenseRenewalController;
@@ -58,6 +65,14 @@ Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->midd
 Route::post('/password/otp', [PasswordResetController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:otp-reset');
 
+// Pages any visitor can open, no account needed
+Route::prefix('site')->middleware('throttle:60,1,site')->group(function () {
+    Route::get('/nurseries', [SiteNurseryController::class, 'index']);
+    Route::get('/pricing', [SitePricingController::class, 'show']);
+    Route::get('/stats', [SiteStatsController::class, 'show']);
+    Route::get('/faqs', [SiteFaqController::class, 'index']);
+    Route::post('/contact', [SiteContactController::class, 'store'])->middleware('throttle:5,60,site-contact');
+});
 
 // Parent, owner and teacher manage their own account here; the admin has a page of their own.
 // A teacher still on the temporary password must change it first
@@ -124,6 +139,12 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
     Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
     Route::get('/logs', [AdminLogController::class, 'index']);
+    Route::get('/faqs', [AdminFaqController::class, 'index']);
+    Route::post('/faqs', [AdminFaqController::class, 'store']);
+    Route::put('/faqs/{faq}', [AdminFaqController::class, 'update']);
+    Route::delete('/faqs/{faq}', [AdminFaqController::class, 'destroy']);
+    Route::get('/contact-messages', [AdminContactMessageController::class, 'index']);
+    Route::patch('/contact-messages/{contactMessage}', [AdminContactMessageController::class, 'update']);
 
 
 });

@@ -1,0 +1,2810 @@
+/* ==========================================================================
+   Motion and polish layer for the admin panel.
+   Loaded after admin.css. It only adds transitions, animations and small
+   interaction details: colors, icons and layout stay as they are.
+   Everything is switched off by prefers-reduced-motion at the bottom.
+   ========================================================================== */
+
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --nudge: -4px;
+}
+
+html[dir="ltr"] { --nudge: 4px; }
+
+/* ---------- Keyframes ---------- */
+@keyframes m-fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes m-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes m-pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes m-modal {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes m-slide-in {
+    from { opacity: 0; transform: translateX(var(--nudge)) translateY(0); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes m-bounce {
+    0%   { transform: scale(0.4); }
+    60%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+@keyframes m-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(247, 183, 51, 0.55); }
+    70%  { box-shadow: 0 0 0 7px rgba(247, 183, 51, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(247, 183, 51, 0); }
+}
+
+@keyframes m-ripple {
+    to { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes m-load {
+    0%   { transform: scaleX(0.05); }
+    100% { transform: scaleX(0.9); }
+}
+
+/* ---------- Page entrance ----------
+   "backwards" fill keeps the final state free, so hover transforms still work. */
+body.admin .topbar {
+    animation: m-fade-in 0.5s var(--ease-out) backwards;
+}
+
+body.admin .sidebar__brand {
+    animation: m-fade-in 0.6s var(--ease-out) backwards;
+}
+
+body.admin .sidebar__link {
+    animation: m-slide-in 0.45s var(--ease-out) backwards;
+}
+
+body.admin .sidebar__link:nth-child(1)  { animation-delay: 0.04s; }
+body.admin .sidebar__link:nth-child(2)  { animation-delay: 0.08s; }
+body.admin .sidebar__link:nth-child(3)  { animation-delay: 0.12s; }
+body.admin .sidebar__link:nth-child(4)  { animation-delay: 0.16s; }
+body.admin .sidebar__link:nth-child(5)  { animation-delay: 0.20s; }
+body.admin .sidebar__link:nth-child(6)  { animation-delay: 0.24s; }
+body.admin .sidebar__link:nth-child(7)  { animation-delay: 0.28s; }
+body.admin .sidebar__link:nth-child(8)  { animation-delay: 0.32s; }
+body.admin .sidebar__link:nth-child(n+9) { animation-delay: 0.36s; }
+
+body.admin .content > * {
+    animation: m-fade-up 0.55s var(--ease-out) backwards;
+}
+
+body.admin .content > *:nth-child(2) { animation-delay: 0.07s; }
+body.admin .content > *:nth-child(3) { animation-delay: 0.14s; }
+body.admin .content > *:nth-child(4) { animation-delay: 0.21s; }
+body.admin .content > *:nth-child(n+5) { animation-delay: 0.28s; }
+
+body.admin .stats-grid > .stat {
+    animation: m-fade-up 0.6s var(--ease-out) backwards;
+}
+
+body.admin .stats-grid > .stat:nth-child(1) { animation-delay: 0.05s; }
+body.admin .stats-grid > .stat:nth-child(2) { animation-delay: 0.12s; }
+body.admin .stats-grid > .stat:nth-child(3) { animation-delay: 0.19s; }
+body.admin .stats-grid > .stat:nth-child(4) { animation-delay: 0.26s; }
+body.admin .stats-grid > .stat:nth-child(5) { animation-delay: 0.33s; }
+body.admin .stats-grid > .stat:nth-child(6) { animation-delay: 0.40s; }
+body.admin .stats-grid > .stat:nth-child(n+7) { animation-delay: 0.46s; }
+
+body.admin .dash-grid > * {
+    animation: m-fade-up 0.6s var(--ease-out) 0.2s backwards;
+}
+
+/* Table rows come in one after another (rows are filled in by scripts) */
+body.admin .table tbody tr {
+    animation: m-fade-up 0.4s var(--ease-out) backwards;
+}
+
+body.admin .table tbody tr:nth-child(1)  { animation-delay: 0.02s; }
+body.admin .table tbody tr:nth-child(2)  { animation-delay: 0.05s; }
+body.admin .table tbody tr:nth-child(3)  { animation-delay: 0.08s; }
+body.admin .table tbody tr:nth-child(4)  { animation-delay: 0.11s; }
+body.admin .table tbody tr:nth-child(5)  { animation-delay: 0.14s; }
+body.admin .table tbody tr:nth-child(6)  { animation-delay: 0.17s; }
+body.admin .table tbody tr:nth-child(7)  { animation-delay: 0.20s; }
+body.admin .table tbody tr:nth-child(8)  { animation-delay: 0.23s; }
+body.admin .table tbody tr:nth-child(9)  { animation-delay: 0.26s; }
+body.admin .table tbody tr:nth-child(10) { animation-delay: 0.29s; }
+body.admin .table tbody tr:nth-child(n+11) { animation-delay: 0.32s; }
+
+/* ---------- Topbar ---------- */
+body.admin .topbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    padding-block-end: 0.75rem;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+body.admin .topbar.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 1px 0 var(--border), 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Sidebar ---------- */
+body.admin .sidebar__link {
+    position: relative;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-out);
+}
+
+body.admin .sidebar__link:hover {
+    transform: translateX(var(--nudge));
+}
+
+body.admin .sidebar__link::before {
+    transition: transform 0.3s var(--ease-spring), border-radius 0.3s ease;
+}
+
+body.admin .sidebar__link:hover::before {
+    transform: scale(1.35) rotate(45deg);
+    border-radius: 3px;
+}
+
+body.admin .sidebar__link.is-active::before {
+    transform: scale(1.2);
+}
+
+body.admin .sidebar__link.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: -1rem;
+    inset-block: 20%;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--primary);
+    animation: m-fade-in 0.4s ease backwards;
+}
+
+html[dir="rtl"] body.admin .sidebar__link.is-active::after {
+    border-radius: 4px 0 0 4px;
+}
+
+body.admin .sidebar__logo {
+    transition: transform 0.4s var(--ease-spring);
+}
+
+body.admin .sidebar__brand:hover .sidebar__logo {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+/* ---------- Cards and stats ---------- */
+body.admin .card {
+    transition: box-shadow 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+body.admin .card:hover {
+    box-shadow: 0 12px 32px rgba(43, 143, 214, 0.13);
+}
+
+body.admin .stat {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+/* soft light that sweeps over a stat card on hover */
+body.admin .stat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-out);
+    pointer-events: none;
+}
+
+body.admin .stat:hover::after {
+    transform: translateX(120%);
+}
+
+
+/* ---------- Buttons ---------- */
+body.admin .btn {
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.2s ease, transform 0.2s var(--ease-out),
+        box-shadow 0.25s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+body.admin .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(207, 70, 66, 0.22);
+}
+
+body.admin .btn--ghost:hover:not(:disabled) {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+body.admin .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
+}
+
+body.admin .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.m-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(0);
+    animation: m-ripple 0.6s ease-out forwards;
+    pointer-events: none;
+}
+
+body.admin .btn--ghost .m-ripple {
+    background: rgba(207, 70, 66, 0.18);
+}
+
+/* ---------- Inputs ---------- */
+body.admin .input,
+body.admin select,
+body.admin textarea {
+    transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+body.admin .input:focus,
+body.admin select:focus,
+body.admin textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+body.admin :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* ---------- Tables ---------- */
+body.admin .table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+body.admin .table tbody tr:hover {
+    background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+body.admin .table th {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--hover, var(--surface));
+}
+
+/* ---------- Badges ---------- */
+body.admin .badge {
+    transition: transform 0.2s var(--ease-spring);
+}
+
+body.admin .badge:hover {
+    transform: scale(1.08);
+}
+
+body.admin .badge--pending,
+body.admin .badge--open {
+    animation: m-pulse 2.4s ease-out infinite;
+}
+
+body.admin .notif__count {
+    animation: m-bounce 0.5s var(--ease-spring) backwards;
+}
+
+/* ---------- Pagination and tabs ---------- */
+body.admin .pagination .btn,
+body.admin .tab {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+/* ---------- User menu ---------- */
+body.admin .usermenu__list:not([hidden]) {
+    animation: m-pop 0.22s var(--ease-out);
+    transform-origin: top;
+}
+
+
+/* ---------- Modals and confirm dialog ---------- */
+body.admin .modal {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+body.admin .modal:not([hidden]) {
+    animation: m-fade-in 0.25s ease;
+}
+
+body.admin .modal:not([hidden]) .modal__box {
+    animation: m-modal 0.35s var(--ease-out);
+}
+
+body.admin .confirm[open] {
+    animation: m-modal 0.3s var(--ease-out);
+}
+
+body.admin .confirm[open]::backdrop {
+    animation: m-fade-in 0.25s ease;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+/* ---------- Alerts and gallery ---------- */
+body.admin .alert {
+    animation: m-fade-up 0.35s var(--ease-out);
+}
+
+body.admin .gallery__item {
+    overflow: hidden;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+body.admin .gallery__item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+
+body.admin .gallery__item img {
+    transition: transform 0.5s var(--ease-out);
+}
+
+body.admin .gallery__item:hover img {
+    transform: scale(1.06);
+}
+
+body.admin .nursery-logo {
+    transition: transform 0.3s var(--ease-spring);
+}
+
+body.admin .nursery-logo:hover {
+    transform: scale(1.12);
+}
+
+/* ---------- Top loading bar (created by motion.js) ---------- */
+.m-loadbar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    z-index: 100;
+    background: linear-gradient(90deg, var(--c1), var(--primary), var(--c3));
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+html[dir="rtl"] .m-loadbar { transform-origin: right; }
+
+.m-loadbar.is-running {
+    opacity: 1;
+    animation: m-load 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+
+.m-loadbar.is-done {
+    opacity: 0;
+    transform: scaleX(1);
+    transition: transform 0.25s ease, opacity 0.45s ease 0.25s;
+}
+
+/* ---------- Theme switch: colors fade instead of jumping ---------- */
+html.m-theme-anim body.admin,
+html.m-theme-anim body.admin *:not(.m-loadbar):not(.m-ripple) {
+    transition: background-color 0.35s ease, color 0.35s ease,
+        border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
+/* ---------- Small details ---------- */
+html { scroll-behavior: smooth; }
+
+body.admin ::selection {
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+body.admin ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.admin ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 40%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+body.admin ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted) 70%, transparent);
+    background-clip: content-box;
+}
+body.admin ::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   Dashboard KPI cards (home page): nine cards of one size in a 3 x 3 grid.
+   Each card takes a tone (--tone) from its stat--blue / amber / green / red
+   class, used for the icon tile, the corner glow and the top accent line.
+   Layout of a card: icon on one side, label / value / hint on the other.
+   ========================================================================== */
+html[dir="rtl"] { --flip: -1; --glow-x: 100%; }
+html[dir="ltr"] { --flip: 1;  --glow-x: 0%; }
+
+body.admin .stat--blue  { --tone: #3f7fb8; }
+body.admin .stat--amber { --tone: #c98a0a; }
+body.admin .stat--green { --tone: var(--brand, #4f7f61); }
+body.admin .stat--red   { --tone: #cf4642; }
+
+body.admin .stats-grid--kpi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1rem;
+}
+
+body.admin .stats-grid--kpi .stat {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 1.1rem;
+    row-gap: 0.15rem;
+    min-height: 118px;
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background:
+        radial-gradient(120% 110% at var(--glow-x) -15%,
+            color-mix(in srgb, var(--tone) 13%, transparent), transparent 62%),
+        var(--surface);
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05),
+        0 12px 26px -18px color-mix(in srgb, var(--tone) 55%, transparent);
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+body.admin .stats-grid--kpi .stat:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--tone) 45%, var(--border));
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05),
+        0 18px 34px -16px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+/* accent line that grows on hover */
+body.admin .stats-grid--kpi .stat::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 1.25rem;
+    height: 3px;
+    border-radius: 0 0 6px 6px;
+    background: var(--tone);
+    opacity: 0.9;
+    transform: scaleX(0.28);
+    transition: transform 0.5s var(--ease-out);
+}
+
+body.admin .stats-grid--kpi .stat:hover::before {
+    transform: scaleX(1);
+}
+
+/* the head wrapper steps aside so icon and label join the card grid */
+body.admin .stats-grid--kpi .stat__head {
+    display: contents;
+}
+
+body.admin .stats-grid--kpi .stat__icon {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+    color: var(--tone);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+
+body.admin .stats-grid--kpi .stat__icon::before {
+    width: 25px;
+    height: 25px;
+}
+
+body.admin .stats-grid--kpi .stat__label {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+body.admin .stats-grid--kpi .stat__value {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.admin .stats-grid--kpi .stat__hint {
+    grid-column: 2;
+    grid-row: 3;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* small arrow at the end of the card, slides in on hover */
+body.admin .stats-grid--kpi .stat::after {
+    inset: auto;
+    inset-block-start: 1.1rem;
+    inset-inline-end: 1.2rem;
+    width: 18px;
+    height: 18px;
+    background: var(--tone);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+    transform: translateX(calc(var(--flip) * -6px)) scaleX(var(--flip));
+    transition: opacity 0.25s ease, transform 0.3s var(--ease-out);
+}
+
+body.admin .stats-grid--kpi .stat:hover::after {
+    opacity: 1;
+    transform: translateX(0) scaleX(var(--flip));
+}
+
+@media (max-width: 1100px) {
+    body.admin .stats-grid--kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    body.admin .stats-grid--kpi { grid-template-columns: minmax(0, 1fr); }
+    body.admin .stats-grid--kpi .stat { min-height: 104px; }
+}
+
+/* ==========================================================================
+   Dashboard: expiring-licenses table and chart cards
+   ========================================================================== */
+body.admin .card--section {
+    padding: 1.4rem 1.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05), 0 14px 30px -22px rgba(60, 40, 25, 0.35);
+}
+
+body.admin .card--section .table-wrap {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+}
+
+body.admin .card--section .table {
+    border-collapse: separate;
+    border-spacing: 0 4px;
+}
+
+body.admin .card--section .table th {
+    border: 0;
+    padding: 0.65rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+}
+
+body.admin .card--section .table th:first-child { border-radius: 10px 0 0 10px; }
+body.admin .card--section .table th:last-child  { border-radius: 0 10px 10px 0; }
+html[dir="rtl"] body.admin .card--section .table th:first-child { border-radius: 0 10px 10px 0; }
+html[dir="rtl"] body.admin .card--section .table th:last-child  { border-radius: 10px 0 0 10px; }
+
+body.admin .card--section .table td {
+    border: 0;
+    padding: 0.8rem 1rem;
+    background: transparent;
+    transition: background-color 0.2s ease;
+}
+
+body.admin .card--section .table td:first-child {
+    font-weight: 700;
+    border-radius: 12px 0 0 12px;
+}
+
+body.admin .card--section .table td:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+html[dir="rtl"] body.admin .card--section .table td:first-child { border-radius: 0 12px 12px 0; }
+html[dir="rtl"] body.admin .card--section .table td:last-child  { border-radius: 12px 0 0 12px; }
+
+body.admin .card--section .table tbody tr:hover {
+    background: transparent;
+}
+
+body.admin .card--section .table tbody tr:hover td {
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+body.admin .card--section .table .badge {
+    padding: 0.28rem 0.75rem;
+    font-weight: 600;
+}
+
+/* chart cards */
+body.admin .dash-grid .card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.3rem 1.4rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05), 0 14px 30px -22px rgba(60, 40, 25, 0.35);
+}
+
+body.admin .dash-grid .card:hover {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05), 0 20px 38px -22px rgba(60, 40, 25, 0.45);
+}
+
+body.admin .dash-grid .chart__title,
+body.admin .card--section .chart__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* small colored square before each title */
+body.admin .dash-grid .chart__title::before,
+body.admin .card--section .chart__title::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background: var(--primary);
+    transform: rotate(45deg);
+}
+
+body.admin .dash-grid .chart-box {
+    flex: 1;
+    min-height: 260px;
+}
+
+body.admin .dash-grid .chart-box--donut {
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 220px;
+}
+
+body.admin .chart-box > p {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    text-align: center;
+}
+
+body.admin .chart-total {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    animation: m-fade-in 0.6s ease 0.5s backwards;
+}
+
+body.admin .legend--center li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+body.admin .legend--center li:hover {
+    background: var(--hover, transparent);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Topbar icons: bell, theme, language, menu, user chevron
+   ========================================================================== */
+@keyframes m-ring {
+    0%, 100% { transform: rotate(0); }
+    15% { transform: rotate(16deg); }
+    30% { transform: rotate(-14deg); }
+    45% { transform: rotate(10deg); }
+    60% { transform: rotate(-7deg); }
+    75% { transform: rotate(3deg); }
+}
+
+/* a short shake, then a long rest */
+@keyframes m-ring-loop {
+    0% { transform: rotate(0); }
+    1.5% { transform: rotate(16deg); }
+    3% { transform: rotate(-14deg); }
+    4.5% { transform: rotate(10deg); }
+    6% { transform: rotate(-7deg); }
+    7.5% { transform: rotate(3deg); }
+    9%, 100% { transform: rotate(0); }
+}
+
+@keyframes m-icon-swap {
+    from { transform: rotate(-120deg) scale(0.4); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+
+@keyframes m-flip {
+    from { transform: perspective(300px) rotateX(-90deg); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+
+@keyframes m-nudge-down {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+}
+
+body.admin .topbar__user .btn::before,
+body.admin #menuBtn::before {
+    transition: transform 0.3s var(--ease-spring);
+}
+
+body.admin .topbar__user .btn:hover::before {
+    transform: scale(1.15);
+}
+
+/* bell: rings on hover, and keeps ringing now and then while there is something unread */
+body.admin .notif::before {
+    transform-origin: 50% 10%;
+}
+
+body.admin .notif:hover::before {
+    animation: m-ring 0.8s ease-in-out;
+    transform: none;
+}
+
+body.admin .notif:has(.notif__count:not([hidden]))::before {
+    animation: m-ring-loop 7s ease-in-out 1.5s infinite;
+}
+
+body.admin .notif:has(.notif__count:not([hidden])):hover::before {
+    animation: m-ring 0.8s ease-in-out;
+}
+
+/* theme: the moon rolls into the sun and back */
+body.admin #themeBtn:hover::before {
+    transform: rotate(25deg) scale(1.15);
+}
+
+body.admin #themeBtn.is-switching::before {
+    animation: m-icon-swap 0.6s var(--ease-spring);
+}
+
+/* language: the label flips over */
+body.admin #langBtn.is-switching {
+    animation: m-flip 0.45s var(--ease-out);
+}
+
+body.admin #menuBtn:hover::before {
+    transform: scale(1.15);
+}
+
+/* user menu chevron bobs when hovered */
+body.admin .usermenu__toggle:hover .usermenu__chevron {
+    animation: m-nudge-down 0.7s ease-in-out infinite;
+}
+
+body.admin .usermenu__toggle[aria-expanded="true"]:hover .usermenu__chevron {
+    animation: none;
+}
+
+/* ==========================================================================
+   User menu dropdown
+   ========================================================================== */
+body.admin .usermenu__list {
+    width: 260px;
+    padding: 0.5rem;
+    gap: 0.2rem;
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.06), 0 22px 44px -12px rgba(60, 40, 25, 0.28);
+    overflow: visible;
+}
+
+/* little pointer toward the button */
+body.admin .usermenu__list::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -7px;
+    inset-inline-end: 22px;
+    width: 12px;
+    height: 12px;
+    background: var(--surface);
+    border-inline-start: 1px solid var(--border);
+    border-block-start: 1px solid var(--border);
+    border-radius: 3px 0 0 0;
+    transform: rotate(45deg);
+}
+
+/* name and email on a softly tinted block */
+body.admin .usermenu__head {
+    margin-block-end: 0.3rem;
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    border-radius: 13px;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--primary) 10%, transparent),
+        color-mix(in srgb, var(--primary) 3%, transparent));
+}
+
+body.admin .usermenu__head strong {
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
+body.admin .usermenu__head small {
+    margin-block-start: 0.1rem;
+    font-size: 0.8rem;
+}
+
+body.admin .usermenu__item {
+    position: relative;
+    gap: 0.75rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-out);
+}
+
+/* icon sits on its own small tile */
+body.admin .usermenu__item svg {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--muted) 13%, transparent);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.35s var(--ease-spring);
+}
+
+body.admin .usermenu__item:hover {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+    transform: translateX(var(--nudge));
+}
+
+body.admin .usermenu__item:hover svg {
+    background: var(--primary);
+    color: #fff;
+    transform: rotate(-8deg) scale(1.08);
+}
+
+body.admin .usermenu__item--danger svg {
+    background: rgba(220, 38, 38, 0.1);
+}
+
+body.admin .usermenu__item--danger:hover {
+    background: rgba(220, 38, 38, 0.09);
+}
+
+body.admin .usermenu__item--danger:hover svg {
+    background: #dc2626;
+}
+
+/* head and items arrive one after another when the menu opens */
+body.admin .usermenu__list:not([hidden]) > * {
+    animation: m-fade-up 0.35s var(--ease-out) backwards;
+}
+
+body.admin .usermenu__list:not([hidden]) > :nth-child(1) { animation-delay: 0.04s; }
+body.admin .usermenu__list:not([hidden]) > :nth-child(2) { animation-delay: 0.09s; }
+body.admin .usermenu__list:not([hidden]) > :nth-child(3) { animation-delay: 0.14s; }
+
+/* the toggle itself */
+body.admin .usermenu__toggle {
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.admin .usermenu__toggle[aria-expanded="true"] .avatar {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* ==========================================================================
+   Profile page: summary card with banner, form fields, file picker
+   ========================================================================== */
+@keyframes m-avatar-in {
+    from { opacity: 0; transform: scale(0.6) rotate(-12deg); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes m-ring-out {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 35%, transparent); }
+    100% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--primary) 0%, transparent); }
+}
+
+body.admin .profile-grid {
+    gap: 1.5rem;
+}
+
+body.admin .profile-grid > .card {
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05), 0 14px 30px -22px rgba(60, 40, 25, 0.35);
+    animation: m-fade-up 0.55s var(--ease-out) backwards;
+}
+
+body.admin .profile-grid > .card:nth-child(1) { animation-delay: 0.05s; }
+body.admin .profile-grid > .card:nth-child(2) { animation-delay: 0.15s; }
+
+/* ---- summary card ---- */
+body.admin .profile-card {
+    overflow: hidden;
+    gap: 0.45rem;
+    padding-block-end: 1.5rem;
+}
+
+/* banner across the top */
+body.admin .profile-card::before {
+    content: "";
+    align-self: stretch;
+    flex-shrink: 0;
+    height: 112px;
+    margin: -1.5rem -1.5rem 0;
+    background:
+        radial-gradient(circle at 18% 120%, rgba(255, 255, 255, 0.35) 0, transparent 45%),
+        radial-gradient(circle at 85% -20%, rgba(255, 255, 255, 0.28) 0, transparent 40%),
+        linear-gradient(120deg, var(--primary), var(--c1) 55%, var(--c3));
+    background-size: 160% 160%, 160% 160%, 100% 100%;
+    animation: m-banner 12s ease-in-out infinite alternate;
+}
+
+@keyframes m-banner {
+    from { background-position: 0% 0%, 100% 0%, 0 0; }
+    to   { background-position: 100% 100%, 0% 100%, 0 0; }
+}
+
+body.admin .profile-avatar {
+    position: relative;
+    flex-shrink: 0;
+    width: 116px;
+    height: 116px;
+    margin-block-start: -58px;
+    border: 5px solid var(--surface);
+    box-shadow: 0 10px 24px -8px rgba(60, 40, 25, 0.35);
+    animation: m-avatar-in 0.7s var(--ease-spring) 0.2s backwards;
+    transition: transform 0.4s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+body.admin .profile-avatar:hover {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 14px 28px -8px rgba(60, 40, 25, 0.45);
+}
+
+/* ring that spreads out once the page has loaded */
+body.admin .profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    animation: m-ring-out 1.4s ease-out 0.8s 2 backwards;
+    pointer-events: none;
+}
+
+body.admin .profile-name {
+    margin-block-start: 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+body.admin .profile-card .badge {
+    padding: 0.3rem 0.95rem;
+    font-weight: 700;
+}
+
+body.admin .profile-card #summarySince {
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+
+body.admin .profile-card #summarySince:empty { display: none; }
+
+/* security block */
+body.admin .profile-security {
+    margin-block-start: 1rem;
+    padding: 1rem 1.1rem;
+    border: 0;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--muted) 8%, transparent);
+    text-align: start;
+}
+
+body.admin .profile-security strong {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+body.admin .profile-security strong::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background: var(--primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.admin .profile-security .btn {
+    justify-content: center;
+    text-align: center;
+}
+
+/* ---- form card ---- */
+body.admin .profile-grid .chart__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-block-end: 1.25rem;
+}
+
+body.admin .profile-grid .chart__title::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background: var(--primary);
+    transform: rotate(45deg);
+}
+
+body.admin .profile-grid .form-group {
+    animation: m-fade-up 0.45s var(--ease-out) backwards;
+}
+
+body.admin .profile-grid .form-group:nth-of-type(1) { animation-delay: 0.25s; }
+body.admin .profile-grid .form-group:nth-of-type(2) { animation-delay: 0.31s; }
+body.admin .profile-grid .form-group:nth-of-type(3) { animation-delay: 0.37s; }
+body.admin .profile-grid .form-group:nth-of-type(4) { animation-delay: 0.43s; }
+body.admin .profile-grid .form-group:nth-of-type(5) { animation-delay: 0.49s; }
+
+body.admin .profile-grid .form-group label {
+    margin-block-end: 0.4rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: color 0.2s ease;
+}
+
+body.admin .profile-grid .form-group:focus-within label {
+    color: var(--primary);
+}
+
+body.admin .profile-grid .input {
+    min-height: 46px;
+    padding-inline: 0.95rem;
+    border-radius: 12px;
+}
+
+body.admin .profile-grid .input:disabled {
+    background: color-mix(in srgb, var(--muted) 8%, transparent);
+    cursor: not-allowed;
+}
+
+/* file picker */
+body.admin .profile-grid input[type="file"] {
+    padding: 0.45rem 0.6rem;
+    cursor: pointer;
+}
+
+body.admin .profile-grid input[type="file"]::file-selector-button {
+    margin-inline-end: 0.8rem;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.admin .profile-grid input[type="file"]:hover::file-selector-button {
+    background: var(--primary);
+    color: #fff;
+}
+
+body.admin .profile-grid .modal__actions .btn {
+    min-width: 150px;
+    padding-block: 0.7rem;
+}
+
+/* ==========================================================================
+   List pages (nurseries, users, tickets...): header, tabs, search, table,
+   pager, empty message, detail modal. Shared building blocks, so every page
+   that uses them gets the same look.
+   ========================================================================== */
+body.admin .card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block-end: 1.1rem;
+}
+
+/* the title row above a tabs-and-search bar has no divider line of its own */
+body.admin .card__head:has(+ .list-bar) {
+    margin-block-end: 0.9rem;
+    padding-block-end: 0;
+    border-block-end: 0;
+}
+
+/* tabs on the left, search on the right, wrapping on narrow screens */
+body.admin .list-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block-end: 1.25rem;
+}
+
+/* tabs: a quiet segmented control; one light pill glides between them
+   (motion.js adds .m-tabs__pill) */
+body.admin .tabs {
+    position: relative;
+    gap: 0;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+
+body.admin .tab {
+    position: relative;
+    z-index: 1;
+    padding: 0.42rem 0.95rem;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+body.admin .tab:hover {
+    color: var(--text);
+}
+
+body.admin .tabs.has-pill .tab.is-active {
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+}
+
+.m-tabs__pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--muted) 16%, transparent),
+        0 2px 6px -1px rgba(0, 0, 0, 0.12);
+    transition: transform 0.4s var(--ease-out), width 0.4s var(--ease-out), height 0.4s var(--ease-out);
+    pointer-events: none;
+}
+
+/* table */
+body.admin .table th {
+    padding: 0.8rem 1rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+}
+
+body.admin .table td {
+    padding: 0.95rem 1rem;
+    vertical-align: middle;
+}
+
+body.admin .table td > strong {
+    font-weight: 700;
+}
+
+body.admin .table .actions {
+    flex-wrap: nowrap;
+}
+
+body.admin .table .actions .btn {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+}
+
+body.admin .doc-line {
+    padding-block: 0.15rem;
+}
+
+body.admin .link-btn {
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.1);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+body.admin .link-btn:hover {
+    background: #3b82f6;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* empty message */
+body.admin #emptyMsg:not([hidden]) {
+    display: block;
+    margin-block: 1rem;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    text-align: center;
+    animation: m-fade-up 0.45s var(--ease-out);
+}
+
+/* pager */
+body.admin .pagination {
+    justify-content: center;
+}
+
+body.admin .pagination #pageInfo,
+body.admin .pagination > span {
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    font-weight: 700;
+}
+
+/* detail modal */
+body.admin .modal__head h2 {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+body.admin .modal__head .btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+body.admin .modal__head .btn:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: transparent;
+    color: #dc2626;
+    transform: rotate(90deg);
+    box-shadow: none;
+}
+
+body.admin .details__section {
+    border-inline-start: 4px solid var(--brand, var(--primary));
+    border-radius: 10px;
+}
+
+body.admin .details dt {
+    font-weight: 600;
+}
+
+body.admin .details dd {
+    font-weight: 500;
+}
+
+body.admin .thumbs img {
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+body.admin .thumbs a {
+    display: block;
+    border-radius: 12px;
+}
+
+body.admin .thumbs a:hover img {
+    transform: scale(1.06);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.4);
+}
+
+body.admin .money-item {
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+
+body.admin .money-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -14px rgba(60, 40, 25, 0.4);
+}
+
+/* ==========================================================================
+   Nursery cards (admin nurseries list). Same idea as the template galleries:
+   one card per item, a small status tag, little text, actions at the bottom.
+   ========================================================================== */
+body.admin .count-chip {
+    display: inline-block;
+    min-width: 28px;
+    margin-inline-start: 0.4rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-align: center;
+    animation: m-bounce 0.5s var(--ease-spring) backwards;
+}
+
+body.admin .count-chip[hidden] { display: none; }
+
+body.admin .n-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+    gap: 1.1rem;
+}
+
+body.admin .n-card {
+    --tone: var(--muted);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.15rem 1.2rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background:
+        radial-gradient(110% 80% at var(--glow-x, 100%) -20%,
+            color-mix(in srgb, var(--tone) 11%, transparent), transparent 60%),
+        var(--surface);
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05), 0 12px 26px -20px rgba(60, 40, 25, 0.4);
+    cursor: pointer;
+    overflow: hidden;
+    animation: m-fade-up 0.5s var(--ease-out) backwards;
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+body.admin .n-card--pending   { --tone: #c98a0a; }
+body.admin .n-card--approved  { --tone: var(--brand, #4f7f61); }
+body.admin .n-card--rejected  { --tone: #cf4642; }
+body.admin .n-card--suspended { --tone: #7a6a60; }
+
+body.admin .n-card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 1.2rem;
+    height: 3px;
+    border-radius: 0 0 6px 6px;
+    background: var(--tone);
+    transform: scaleX(0.25);
+    transition: transform 0.5s var(--ease-out);
+}
+
+body.admin .n-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--tone) 45%, var(--border));
+    box-shadow: 0 1px 2px rgba(60, 40, 25, 0.05),
+        0 20px 36px -18px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+body.admin .n-card:hover::before { transform: scaleX(1); }
+
+body.admin .n-card:nth-child(1)  { animation-delay: 0.02s; }
+body.admin .n-card:nth-child(2)  { animation-delay: 0.07s; }
+body.admin .n-card:nth-child(3)  { animation-delay: 0.12s; }
+body.admin .n-card:nth-child(4)  { animation-delay: 0.17s; }
+body.admin .n-card:nth-child(5)  { animation-delay: 0.22s; }
+body.admin .n-card:nth-child(6)  { animation-delay: 0.27s; }
+body.admin .n-card:nth-child(n+7) { animation-delay: 0.32s; }
+
+/* top: logo, name and region, status tag */
+body.admin .n-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+body.admin .n-card__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+    color: var(--tone);
+    font-size: 1.45rem;
+    font-weight: 800;
+    transition: transform 0.35s var(--ease-spring);
+}
+
+body.admin .n-card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+body.admin .n-card:hover .n-card__avatar {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+body.admin .n-card__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+body.admin .n-card__title h3 {
+    overflow: hidden;
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.admin .n-card__region {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+body.admin .n-card__top .badge {
+    flex-shrink: 0;
+    align-self: flex-start;
+    font-weight: 700;
+}
+
+body.admin .n-card__renewal {
+    align-self: flex-start;
+    margin-block-start: -0.2rem;
+}
+
+/* body: owner and date side by side */
+body.admin .n-card__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    padding-block: 0.8rem;
+    border-block: 1px dashed var(--border);
+}
+
+body.admin .n-card__meta-item,
+body.admin .n-card__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+body.admin .n-card__label {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+body.admin .n-card__value strong {
+    display: block;
+    overflow: hidden;
+    font-size: 0.92rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.admin .n-card__docs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+/* footer: actions */
+body.admin .n-card__actions {
+    flex-wrap: wrap;
+    margin-block-start: auto;
+    padding-block-start: 0.2rem;
+}
+
+body.admin .n-card__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.84rem;
+}
+
+/* ---------- Search: one flat field with an icon, a clear (x) and a "/" hint ---------- */
+body.admin .toolbar--search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 260px;
+    max-width: 340px;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease, max-width 0.35s var(--ease-out);
+}
+
+body.admin .toolbar--search:hover {
+    border-color: color-mix(in srgb, var(--muted) 40%, var(--border));
+}
+
+body.admin .toolbar--search:focus-within {
+    max-width: 420px;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+body.admin .toolbar--search::before {
+    content: "";
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    background: var(--muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: background-color 0.25s ease;
+}
+
+body.admin .toolbar--search:focus-within::before {
+    background: var(--primary);
+}
+
+body.admin .toolbar--search .toolbar__search {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    min-height: 40px;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+body.admin .toolbar--search .toolbar__search:focus,
+body.admin .toolbar--search .toolbar__search:focus-visible {
+    border: 0;
+    box-shadow: none;
+    outline: none;
+}
+
+body.admin .toolbar--search .toolbar__search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    background: var(--muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: background-color 0.2s ease;
+}
+
+body.admin .toolbar--search .toolbar__search::-webkit-search-cancel-button:hover {
+    background: #dc2626;
+}
+
+/* Enter submits the form, so the button is not needed */
+body.admin .toolbar--search .btn {
+    display: none;
+}
+
+/* "/" key hint, gone while typing or when there is text */
+body.admin .toolbar--search::after {
+    content: "/";
+    flex-shrink: 0;
+    min-width: 22px;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--muted) 8%, transparent);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+}
+
+body.admin .toolbar--search:focus-within::after,
+body.admin .toolbar--search:has(.toolbar__search:not(:placeholder-shown))::after {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    body.admin .toolbar--search {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+/* ---------- Card buttons: icon + label, View as a full-width row ---------- */
+body.admin .n-card__actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+body.admin .n-card__actions .btn::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: currentColor;
+    -webkit-mask: var(--btn-ico) center / contain no-repeat;
+    mask: var(--btn-ico) center / contain no-repeat;
+    transition: transform 0.3s var(--ease-spring);
+}
+
+body.admin .n-card__actions .btn:hover::before {
+    transform: scale(1.2) rotate(-6deg);
+}
+
+/* approve = check */
+body.admin .n-card__actions .btn:not(.btn--ghost):not(.btn--danger) {
+    --btn-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+}
+
+/* reject = cross */
+body.admin .n-card__actions .btn--danger {
+    --btn-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* view = eye, on its own row, with an arrow that slides in */
+body.admin .n-card__actions .btn--ghost {
+    --btn-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+    flex-basis: 100%;
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--muted) 7%, transparent);
+    color: var(--text);
+}
+
+body.admin .n-card__actions .btn--ghost::after {
+    content: "";
+    width: 15px;
+    height: 15px;
+    margin-inline-start: auto;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0.45;
+    transform: scaleX(var(--flip, 1));
+    transition: transform 0.3s var(--ease-out), opacity 0.2s ease;
+}
+
+body.admin .n-card__actions .btn--ghost:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+body.admin .n-card__actions .btn--ghost:hover::after {
+    opacity: 1;
+    transform: translateX(calc(var(--flip, 1) * 4px)) scaleX(var(--flip, 1));
+}
+
+/* ==========================================================================
+   Fixes found in screenshots + nursery details window
+   ========================================================================== */
+
+/* tabs: keyboard focus shows as a ring on the pill, not as a second outline */
+body.admin .tabs.has-pill .tab:focus-visible {
+    outline: none;
+}
+
+body.admin .tabs.has-pill:has(.tab:focus-visible) .m-tabs__pill {
+    box-shadow: 0 0 0 2px var(--primary), 0 2px 6px -1px rgba(0, 0, 0, 0.12);
+}
+
+/* empty message gets a small icon */
+body.admin #emptyMsg:not([hidden])::before {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 0.9rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--muted) 10%, transparent)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6a60' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.5 5.1L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.5-6.9A2 2 0 0016.8 4H7.2a2 2 0 00-1.7 1.1z'/%3E%3C/svg%3E")
+        center / 28px no-repeat;
+}
+
+/* ---- details window ---- */
+
+/* hero: logo, name, status, contact chips */
+body.admin .nd-hero {
+    --tone: var(--muted);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background:
+        radial-gradient(110% 130% at var(--glow-x, 100%) -30%,
+            color-mix(in srgb, var(--tone) 16%, transparent), transparent 62%),
+        var(--surface);
+    animation: m-fade-up 0.4s var(--ease-out) 0.1s backwards;
+}
+
+body.admin .nd-hero[hidden] { display: none; }
+
+body.admin .nd-hero .n-card__avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    font-size: 1.7rem;
+}
+
+body.admin .nd-hero__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+body.admin .nd-hero .n-card__title h3 {
+    font-size: 1.2rem;
+}
+
+body.admin .nd-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+body.admin .nd-chip {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    direction: ltr;
+}
+
+body.admin .nd-hero > .badge {
+    align-self: flex-start;
+    font-weight: 700;
+}
+
+/* summary numbers: four in a row, two on narrow screens */
+body.admin .money-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-block-start: 0.9rem;
+}
+
+body.admin .money-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--muted) 6%, transparent);
+}
+
+body.admin .money-item strong {
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+/* tab bar inside the window */
+body.admin .nd-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block: 1rem 0.9rem;
+}
+
+body.admin .nd-tabs:empty { display: none; }
+
+/* info: one small card per field, two columns; one group is shown at a time */
+body.admin .details {
+    display: block;
+}
+
+body.admin .nd-group,
+body.admin #renewalDetails {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    align-items: stretch;
+}
+
+body.admin .nd-group[hidden] { display: none; }
+
+body.admin .nd-group:not([hidden]) {
+    animation: m-fade-up 0.35s var(--ease-out);
+}
+
+body.admin .nd-group > .table-wrap,
+body.admin .nd-group > p {
+    grid-column: 1 / -1;
+}
+
+body.admin dl.details__item {
+    margin: 0;
+}
+
+body.admin .details__section {
+    margin-block: 1.1rem 0.2rem;
+}
+
+body.admin .details__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+body.admin .details__item:hover {
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+    background: color-mix(in srgb, var(--primary) 3%, var(--surface));
+}
+
+body.admin .details__item dt,
+body.admin .details__item dd {
+    padding: 0;
+    border: 0;
+}
+
+body.admin .details__item dt {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+body.admin .details__item dd {
+    font-size: 0.94rem;
+    font-weight: 600;
+}
+
+/* long values take the full row */
+body.admin .details__item:has(.thumbs),
+body.admin .details__item:has(p) {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+    body.admin .details { grid-template-columns: minmax(0, 1fr); }
+    body.admin .money-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.admin .nd-hero { flex-wrap: wrap; }
+}
+
+/* ==========================================================================
+   Users page: tools row, add button, user cells, status pill
+   ========================================================================== */
+body.admin .toolbar--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 420px;
+    gap: 0.6rem;
+    margin: 0;
+}
+
+body.admin .toolbar--row .toolbar--search {
+    flex: 1 1 220px;
+}
+
+/* the filter list matches the search field */
+body.admin .toolbar--row select.input {
+    width: auto;
+    min-height: 42px;
+    padding: 0 0.9rem;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* main action with a plus */
+body.admin .btn--add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 42px;
+    padding-inline: 1.1rem;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+}
+
+body.admin .btn--add::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 0.35s var(--ease-spring);
+}
+
+body.admin .btn--add:hover::before {
+    transform: rotate(90deg) scale(1.15);
+}
+
+/* user cell: bigger round photo with a soft ring */
+body.admin .user-cell {
+    gap: 0.8rem;
+}
+
+body.admin .user-cell__avatar {
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border);
+    font-size: 1rem;
+    transition: transform 0.3s var(--ease-spring), box-shadow 0.25s ease;
+}
+
+body.admin .table tbody tr:hover .user-cell__avatar {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+body.admin .user-cell strong {
+    font-weight: 700;
+}
+
+body.admin .user-cell .cell-sub {
+    margin-block-start: 0.1rem;
+}
+
+/* status pill with a colored dot */
+body.admin .status-select {
+    min-height: 34px;
+    padding: 0.25rem 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+body.admin .status-select:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+body.admin .status-select:disabled {
+    opacity: 0.55;
+}
+
+/* ==========================================================================
+   Tickets page: labelled filters, id chip, message block, reply area
+   ========================================================================== */
+body.admin .n-card--progress { --tone: #3f7fb8; }
+
+/* a filter with its label inside the same rounded field: "Type | All v" */
+body.admin .toolbar__field {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 42px;
+    padding: 0 0.5rem 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+html[dir="rtl"] body.admin .toolbar__field {
+    padding: 0 0.9rem 0 0.5rem;
+}
+
+body.admin .toolbar__field:hover {
+    border-color: color-mix(in srgb, var(--muted) 40%, var(--border));
+}
+
+body.admin .toolbar__field:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+body.admin .toolbar__field label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.admin .toolbar__field select.input,
+body.admin .toolbar__field input.input {
+    width: auto;
+    min-height: 38px;
+    padding: 0 0.3rem;
+    border: 0;
+    border-radius: 8px;
+    background-color: transparent;
+    box-shadow: none;
+    outline: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.admin .toolbar__field select.input:focus,
+body.admin .toolbar__field input.input:focus {
+    border: 0;
+    box-shadow: none;
+    outline: none;
+}
+
+body.admin .ticket-id {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .table .cell-clip {
+    max-width: 300px;
+}
+
+/* the ticket text reads like a quoted message */
+body.admin .ticket-text {
+    position: relative;
+    margin-block: 0.9rem 0.2rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-inline-start: 4px solid var(--brand, var(--primary));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--muted) 6%, transparent);
+    font-size: 0.95rem;
+    animation: m-fade-up 0.4s var(--ease-out) 0.15s backwards;
+}
+
+body.admin .ticket-text:empty {
+    display: none;
+}
+
+/* the field cards under the message */
+body.admin #modal .details .nd-group {
+    margin-block-start: 0.9rem;
+}
+
+/* reply area as its own card */
+body.admin #replyArea {
+    margin-block-start: 1.2rem;
+    padding: 1rem 1.1rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+body.admin #replyArea[hidden] {
+    display: none;
+}
+
+body.admin #replyArea .details__section {
+    margin-block: 0 0.9rem;
+    padding: 0 0 0 0.75rem;
+    border: 0;
+    border-inline-start: 4px solid var(--brand, var(--primary));
+    border-radius: 2px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   Bookings page: four summary cards, money block inside the details window
+   ========================================================================== */
+@media (min-width: 1101px) {
+    body.admin .stats-grid--kpi.stats-grid--four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* summary cards that are not links have no arrow and no pointer */
+body.admin .stats-grid--kpi div.stat {
+    cursor: default;
+}
+
+body.admin .stats-grid--kpi div.stat::after {
+    content: none;
+}
+
+body.admin .nd-group > .money-grid {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block-start: 0;
+}
+
+@media (max-width: 560px) {
+    body.admin .nd-group > .money-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================================================
+   Payments page: amounts, reference codes, date fields
+   ========================================================================== */
+body.admin .toolbar__field input[type="date"].input {
+    min-width: 128px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+body.admin .toolbar__field input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+}
+
+body.admin .toolbar__field input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* amounts: bigger, in a soft pill that carries the sign color */
+body.admin .amount {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .amount--in   { background: rgba(31, 157, 116, 0.12); }
+body.admin .amount--out  { background: rgba(220, 38, 38, 0.1); }
+body.admin .amount--idle { background: color-mix(in srgb, var(--muted) 10%, transparent); }
+
+/* gateway reference: small monospace chip */
+body.admin .ref-code {
+    display: inline-block;
+    max-width: 150px;
+    overflow: hidden;
+    padding: 0.15rem 0.55rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* failed refund: the retry button sits under the reason */
+body.admin .table td .badge + .cell-sub,
+body.admin .table td .cell-sub + .btn {
+    margin-block-start: 0.3rem;
+}
+
+body.admin .table td .cell-sub + .btn {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+}
+
+/* ==========================================================================
+   Reviews page: review cards with stars and a quoted comment
+   ========================================================================== */
+body.admin .n-card__rating {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+body.admin .n-card .stars {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
+/* filled stars get a warm gradient */
+body.admin .n-card .stars__on {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.admin .n-card__quote {
+    position: relative;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    min-height: 4.8em;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border-inline-start: 3px solid color-mix(in srgb, var(--tone) 55%, transparent);
+    border-radius: 4px 12px 12px 4px;
+    background: color-mix(in srgb, var(--muted) 6%, transparent);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+html[dir="rtl"] body.admin .n-card__quote {
+    border-radius: 12px 4px 4px 12px;
+}
+
+body.admin .n-card__quote.is-empty {
+    color: var(--muted);
+    font-style: italic;
+}
+
+/* the nursery's answer, one or two lines */
+body.admin .n-card__reply {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding-inline-start: 0.9rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+/* hidden reviews look quieter */
+body.admin .n-card--suspended .n-card__quote,
+body.admin .n-card--suspended .n-card__rating {
+    opacity: 0.7;
+}
+
+/* in the details window: stars inside the hero chips */
+body.admin .nd-hero .stars {
+    font-size: 1rem;
+}
+
+body.admin .nd-hero .stars__on {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+   Commissions page: default-rate form, info notes, editable rate cells
+   ========================================================================== */
+body.admin .default-form {
+    align-items: center;
+    gap: 0.75rem;
+}
+
+body.admin .toolbar__field .rate-field {
+    gap: 0.2rem;
+}
+
+body.admin .toolbar__field .rate-field__input {
+    width: 5.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .info-note {
+    border: 1px solid color-mix(in srgb, #3b82f6 22%, transparent);
+    border-inline-start: 4px solid #3b82f6;
+    border-radius: 12px;
+    background: color-mix(in srgb, #3b82f6 7%, transparent);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* the rate inside the table keeps its own bordered field */
+body.admin .table .rate-field {
+    padding-inline: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+body.admin .table .rate-field:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+body.admin .table .rate-field__input {
+    width: 4.8rem;
+    min-height: 36px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .table .rate-field:has(.rate-field__input:disabled) {
+    background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+/* ==========================================================================
+   Logs page: admin avatar, action pill, change chips
+   ========================================================================== */
+body.admin .log-who {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+}
+
+body.admin .log-who__avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+body.admin .log-action {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.admin .log-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+body.admin .log-details .cell-sub {
+    padding: 0.15rem 0.55rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+
+/* ==========================================================================
+   Profits page: month field, numbers, commission share bar, totals row
+   ========================================================================== */
+body.admin .toolbar--head {
+    align-items: center;
+    gap: 0.6rem;
+}
+
+body.admin .toolbar__field input[type="month"].input {
+    min-width: 140px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .profit-table .num {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .profit-table td:not(:first-child),
+body.admin .profit-table th:not(:first-child) {
+    text-align: end;
+}
+
+body.admin .share-bar {
+    height: 6px;
+    margin-block-start: 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+
+body.admin .share-bar__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #fbbf24));
+    transform-origin: left center;
+    animation: m-bar-grow 0.8s var(--ease-out) 0.2s backwards;
+}
+
+html[dir="rtl"] body.admin .share-bar__fill { transform-origin: right center; }
+
+@keyframes m-bar-grow { from { transform: scaleX(0); } }
+
+body.admin .profit-table tfoot td {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+    font-weight: 800;
+}
+
+/* ==========================================================================
+   Age groups page: add button in the list bar, age range bars
+   ========================================================================== */
+body.admin .list-bar__add {
+    margin-inline-start: auto;
+}
+
+body.admin .age-bar {
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+
+body.admin .age-bar__fill {
+    background: linear-gradient(90deg, #1f9d74, color-mix(in srgb, #1f9d74 55%, #fbbf24));
+    border-radius: 999px;
+    animation: m-bar-grow 0.8s var(--ease-out) 0.2s backwards;
+}
+
+body.admin .age-icon {
+    border-radius: 12px;
+}
+
+/* ==========================================================================
+   Cancellation policy page: form card and live refund tiers
+   ========================================================================== */
+body.admin .policy-grid {
+    align-items: start;
+}
+
+body.admin .policy-grid .card--section {
+    margin-block-end: 0;
+}
+
+body.admin .policy-grid .form-group label {
+    display: block;
+    margin-block-end: 0.35rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+body.admin .policy-grid textarea.input {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+body.admin .tier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-inline-start-width: 4px;
+    border-radius: 14px;
+    background: var(--surface);
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+
+body.admin .tier:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -18px rgba(60, 40, 25, 0.5);
+}
+
+body.admin .tier__value {
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin .tier--full .tier__value    { background: rgba(5, 150, 105, 0.12); }
+body.admin .tier--partial .tier__value { background: rgba(217, 119, 6, 0.12); }
+body.admin .tier--none .tier__value    { background: rgba(220, 38, 38, 0.1); }
+
+/* ==========================================================================
+   Cancellation requests: decision card in the details window
+   ========================================================================== */
+body.admin .decision-card {
+    margin-block-start: 1.2rem;
+    padding: 1rem 1.1rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+body.admin .decision-card[hidden] {
+    display: none;
+}
+
+body.admin .decision-card .details__section {
+    margin-block: 0 0.9rem;
+    padding: 0 0 0 0.75rem;
+    border: 0;
+    border-inline-start: 4px solid var(--brand, var(--primary));
+    border-radius: 2px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+body.admin .money-item--refund {
+    border-color: color-mix(in srgb, #dc2626 35%, var(--border));
+    background: color-mix(in srgb, #dc2626 6%, transparent);
+}
+
+/* ==========================================================================
+   Notifications page: tinted cards, unread dot, actions on hover
+   ========================================================================== */
+body.admin .note {
+    --tone: #3f7fb8;
+    position: relative;
+    padding: 1rem 1.15rem;
+    border-radius: 16px;
+    background: var(--surface);
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.2s ease;
+    animation: m-fade-up 0.4s var(--ease-out) backwards;
+}
+
+body.admin .note--blue  { --tone: #3f7fb8; }
+body.admin .note--green { --tone: #1f9d74; }
+body.admin .note--amber { --tone: #d9930b; }
+body.admin .note--red   { --tone: #cf4642; }
+
+body.admin .note:nth-child(2) { animation-delay: 0.04s; }
+body.admin .note:nth-child(3) { animation-delay: 0.08s; }
+body.admin .note:nth-child(4) { animation-delay: 0.12s; }
+body.admin .note:nth-child(5) { animation-delay: 0.16s; }
+body.admin .note:nth-child(n+6) { animation-delay: 0.2s; }
+
+body.admin .note:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--tone) 40%, var(--border));
+    box-shadow: 0 16px 28px -20px rgba(60, 40, 25, 0.5);
+}
+
+body.admin .note--unread {
+    border-inline-start: 4px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+}
+
+body.admin .note .stat__icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 14px;
+}
+
+body.admin .note__body {
+    color: var(--text);
+    line-height: 1.55;
+}
+
+body.admin .note .actions {
+    margin-inline-start: auto;
+}
+
+/* ---------- Scroll reveal (classes added by motion.js) ---------- */
+body.admin .m-hidden,
+body.admin .m-seen {
+    animation: none !important;
+}
+
+body.admin .m-reveal-ready {
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out), box-shadow 0.3s ease;
+}
+
+body.admin .m-hidden {
+    opacity: 0;
+    transform: translateY(26px);
+}
+
+/* sidebar and topbar are the same on every page: they animate in only on the
+   first page of a visit, so moving between pages does not look like a full reload */
+html.m-shell-seen body.admin .topbar,
+html.m-shell-seen body.admin .sidebar__brand,
+html.m-shell-seen body.admin .sidebar__link {
+    animation: none;
+}
+
+/* ---------- Skeleton shimmer for charts that have not drawn yet ---------- */
+body.admin .chart-box:empty {
+    border-radius: 16px;
+    background: linear-gradient(100deg,
+        color-mix(in srgb, var(--muted) 8%, transparent) 30%,
+        color-mix(in srgb, var(--muted) 18%, transparent) 50%,
+        color-mix(in srgb, var(--muted) 8%, transparent) 70%);
+    background-size: 220% 100%;
+    animation: m-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes m-shimmer {
+    from { background-position: 120% 0; }
+    to   { background-position: -120% 0; }
+}
+
+/* ---------- Stat icons and avatar ---------- */
+body.admin .stat__icon {
+    transition: transform 0.35s var(--ease-spring);
+}
+
+body.admin .stat:hover .stat__icon {
+    transform: translateY(-2px) rotate(-8deg) scale(1.12);
+}
+
+body.admin .avatar {
+    transition: box-shadow 0.25s ease, transform 0.25s var(--ease-spring);
+}
+
+body.admin .usermenu__toggle:hover .avatar {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* ---------- Mobile drawer ---------- */
+body.admin .sidebar {
+    transition: transform 0.35s var(--ease-out);
+}
+
+body.admin.menu-open .overlay {
+    animation: m-fade-in 0.3s ease;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+
+/* ---------- Back to top ---------- */
+.m-top {
+    position: fixed;
+    inset-block-end: 1.25rem;
+    inset-inline-end: 1.25rem;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.35s var(--ease-spring), background-color 0.2s ease;
+}
+
+.m-top.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.m-top:hover { background: var(--primary-dark); transform: translateY(-3px); }
+.m-top:active { transform: scale(0.92); }
+
+.m-top svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Quick navigation (Ctrl+K) ---------- */
+.m-palette {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 1rem 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: m-fade-in 0.2s ease;
+}
+
+.m-palette[hidden] { display: none; }
+
+.m-palette__box {
+    width: min(520px, 100%);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: m-modal 0.28s var(--ease-out);
+}
+
+.m-palette__input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-block-end: 1px solid var(--border);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.05rem;
+    outline: none;
+}
+
+.m-palette__list {
+    list-style: none;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 0.4rem;
+}
+
+.m-palette__item,
+.m-palette__empty {
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+}
+
+.m-palette__item {
+    cursor: pointer;
+    transition: background-color 0.12s ease, padding-inline-start 0.18s var(--ease-out);
+}
+
+.m-palette__item.is-active {
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    padding-inline-start: 1.15rem;
+}
+
+.m-palette__empty { color: var(--muted); text-align: center; }
+
+.m-palette__foot {
+    padding: 0.5rem 1rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}

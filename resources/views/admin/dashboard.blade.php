@@ -5,7 +5,7 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
-<div class="stats-grid stats-grid--main">
+<div class="stats-grid stats-grid--kpi">
     <a class="stat stat--blue" href="/admin/nurseries">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-building)"></span>
@@ -22,14 +22,6 @@
         <div class="stat__value" id="statPending">-</div>
         <div class="stat__hint" data-i18n="dashboard.hints.pending"></div>
     </a>
-    <a class="stat stat--green" href="/admin/profits">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-card)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.commission"></span>
-        </div>
-        <div class="stat__value" id="statCommission">-</div>
-        <div class="stat__hint" data-i18n="dashboard.hints.commission"></div>
-    </a>
     <a class="stat stat--red" href="/admin/tickets">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-chat)"></span>
@@ -38,9 +30,6 @@
         <div class="stat__value" id="statTickets">-</div>
         <div class="stat__hint" data-i18n="dashboard.hints.tickets"></div>
     </a>
-</div>
-
-<div class="stats-grid stats-grid--mini">
     <a class="stat stat--blue" href="/admin/users">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-users)"></span>
@@ -55,6 +44,13 @@
         </div>
         <div class="stat__value" id="statBookings">-</div>
     </a>
+    <a class="stat stat--blue" href="/admin/reviews">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.reviews"></span>
+        </div>
+        <div class="stat__value" id="statReviews">-</div>
+    </a>
     <a class="stat stat--green" href="/admin/payments">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-chart)"></span>
@@ -62,12 +58,13 @@
         </div>
         <div class="stat__value" id="statRevenue">-</div>
     </a>
-    <a class="stat stat--blue" href="/admin/reviews">
+    <a class="stat stat--green" href="/admin/profits">
         <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.reviews"></span>
+            <span class="stat__icon" style="--icon: var(--i-card)"></span>
+            <span class="stat__label" data-i18n="dashboard.cards.commission"></span>
         </div>
-        <div class="stat__value" id="statReviews">-</div>
+        <div class="stat__value" id="statCommission">-</div>
+        <div class="stat__hint" data-i18n="dashboard.hints.commission"></div>
     </a>
     <a class="stat stat--amber" href="/admin/reviews">
         <div class="stat__head">
@@ -127,9 +124,9 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>
-const BLUE = '#3b82f6';
-const AMBER = '#d97706';
-const RED = '#dc2626';
+const BLUE = '#4f7f61';
+const AMBER = '#f7b733';
+const RED = '#cf4642';
 
 const pageError = document.getElementById('pageError');
 const charts = {};
@@ -188,12 +185,40 @@ function tooltipStyle() {
     return {
         rtl: isRtl(),
         textDirection: isRtl() ? 'rtl' : 'ltr',
-        backgroundColor: '#111827',
-        padding: 10,
-        cornerRadius: 8,
+        backgroundColor: '#3b2f2a',
+        titleFont: {
+            weight: 'bold'
+        },
+        padding: 12,
+        cornerRadius: 12,
+        caretSize: 6,
+        caretPadding: 8,
         displayColors: false,
     };
 }
+
+// Soft fade from the line color down to transparent, sized to the plot area
+function fadeFill(color) {
+    return (context) => {
+        const {
+            chart
+        } = context;
+        if (!chart.chartArea) return color + '1f';
+
+        const gradient = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+        gradient.addColorStop(0, color + '55');
+        gradient.addColorStop(1, color + '00');
+
+        return gradient;
+    };
+}
+
+// Bars grow one after another
+const barAnimation = {
+    duration: 900,
+    easing: 'easeOutQuart',
+    delay: (context) => context.type === 'data' && context.mode === 'default' ? context.dataIndex * 80 : 0,
+};
 
 function axes(horizontal) {
     const valueAxis = {
@@ -263,6 +288,7 @@ function baseOptions(horizontal = false) {
             },
             tooltip: tooltipStyle(),
         },
+        animation: barAnimation,
         scales: axes(horizontal),
     };
 }
@@ -284,12 +310,13 @@ function renderRevenue() {
             datasets: [{
                 data: values,
                 borderColor: color,
-                borderWidth: 2,
-                backgroundColor: color + '1f',
+                borderWidth: 3,
+                backgroundColor: fadeFill(color),
                 fill: 'origin',
                 cubicInterpolationMode: 'monotone',
-                pointRadius: 4,
-                pointHoverRadius: 6,
+                pointRadius: 0,
+                pointHoverRadius: 7,
+                pointHitRadius: 16,
                 pointBackgroundColor: values.map((v) => v < 0 ? RED : color),
                 pointBorderColor: cssVar('--surface'),
                 pointBorderWidth: 2,
@@ -307,8 +334,10 @@ function renderColumns(id, labels, values, color, horizontal = false) {
             datasets: [{
                 data: values,
                 backgroundColor: color,
-                borderRadius: 4,
-                maxBarThickness: 24,
+                hoverBackgroundColor: color + 'cc',
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 28,
             }],
         },
         options: baseOptions(horizontal),
@@ -331,13 +360,19 @@ function renderBookingTypes() {
                 data: values,
                 backgroundColor: colors,
                 borderColor: cssVar('--surface'),
-                borderWidth: 2,
+                borderWidth: 3,
+                borderRadius: 8,
+                hoverOffset: 8,
             }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '72%',
+            cutout: '74%',
+            animation: {
+                duration: 1100,
+                easing: 'easeOutQuart',
+            },
             plugins: {
                 legend: {
                     display: false
@@ -400,8 +435,12 @@ function renderLicenses() {
         if (item.days_left < 0) text = t('dashboard.licenses.expired') + ' (' + Math.abs(item.days_left) + ')';
 
         const remaining = el('td');
-        remaining.appendChild(el('span', 'badge badge--' + (item.days_left < 0 ? 'rejected' : 'pending'),
-            text));
+        // red when expired or within a week, amber within a month, green after that
+        let urgency = 'approved';
+        if (item.days_left <= 7) urgency = 'rejected';
+        else if (item.days_left <= 30) urgency = 'pending';
+
+        remaining.appendChild(el('span', 'badge badge--' + urgency, text));
 
         const status = el('td');
         status.appendChild(el('span', 'badge badge--' + item.status, t('status.' + item.status)));

@@ -3,7 +3,7 @@
 @section('title_key', 'ageGroups.title')
 
 @section('content')
-<div class="stats-grid stats-grid--mini">
+<div class="stats-grid stats-grid--kpi">
     <div class="stat stat--blue">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-smile)"></span>
@@ -29,15 +29,19 @@
 
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="ageGroups.listTitle"></h2>
-        <div class="head-actions">
+        <h2 class="chart__title">
+            <span data-i18n="ageGroups.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
             <div class="tabs" id="tabs">
                 <button type="button" class="tab is-active" data-filter="" data-i18n="status.all"></button>
                 <button type="button" class="tab" data-filter="active" data-i18n="status.active"></button>
                 <button type="button" class="tab" data-filter="inactive" data-i18n="status.inactive"></button>
             </div>
-            <button type="button" id="addBtn" class="btn" data-i18n="ageGroups.add"></button>
-        </div>
+            <button type="button" id="addBtn" class="btn btn--add list-bar__add" data-i18n="ageGroups.add"></button>
     </div>
 
     <div class="alert" id="pageError" hidden></div>
@@ -179,6 +183,10 @@ function rangeBox(group, scale) {
 
 function renderStats() {
     document.getElementById('statTotal').textContent = rows.length;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = rows.length;
+    totalCount.hidden = false;
     document.getElementById('statActive').textContent = rows.filter((g) => g.is_active).length;
     document.getElementById('statClassrooms').textContent =
         rows.reduce((sum, g) => sum + g.classrooms_count, 0);

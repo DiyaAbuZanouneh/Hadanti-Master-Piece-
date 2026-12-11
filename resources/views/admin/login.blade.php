@@ -6,19 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="login.title">تسجيل دخول الأدمن</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/auth-motion.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
 <body class="login">
     <header class="login__header">
-        <div class="login__brand">
+        <a href="/" class="login__brand" aria-label="Hadanti">
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
             <div>
                 <div class="login__name" data-i18n="login.brand"></div>
                 <div class="login__sub" data-i18n="login.panelName"></div>
             </div>
-        </div>
+        </a>
         <div class="login__tools">
             <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
             <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">English</button>

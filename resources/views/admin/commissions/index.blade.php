@@ -7,15 +7,20 @@
     <h2 class="chart__title" data-i18n="commissions.default.title"></h2>
     <p class="info-note" data-i18n="commissions.default.hint"></p>
 
-    <form class="toolbar" id="defaultForm">
-        <div class="rate-field" dir="ltr">
-            <input type="number" id="defaultRate" class="input rate-field__input" min="0" max="100" step="0.01"
-                required>
-            <span class="rate-field__unit">%</span>
+    <form class="toolbar toolbar--row default-form" id="defaultForm">
+        <div class="toolbar__field">
+            <label for="defaultRate" data-i18n="bookings.commissionRate"></label>
+            <div class="rate-field" dir="ltr">
+                <input type="number" id="defaultRate" class="input rate-field__input" min="0" max="100" step="0.01"
+                    required>
+                <span class="rate-field__unit">%</span>
+            </div>
         </div>
-        <label for="paymentDays" data-i18n="commissions.paymentDays"></label>
-        <div class="rate-field">
-            <input type="number" id="paymentDays" class="input rate-field__input" min="1" max="30" step="1" required>
+        <div class="toolbar__field">
+            <label for="paymentDays" data-i18n="commissions.paymentDays"></label>
+            <div class="rate-field">
+                <input type="number" id="paymentDays" class="input rate-field__input" min="1" max="30" step="1" required>
+            </div>
         </div>
         <button type="submit" id="defaultBtn" class="btn" data-i18n="common.save" disabled></button>
     </form>
@@ -25,7 +30,13 @@
 
 <div class="card">
     <div class="card__head">
-        <h2 class="chart__title" data-i18n="commissions.listTitle"></h2>
+        <h2 class="chart__title">
+            <span data-i18n="commissions.listTitle"></span>
+            <span class="count-chip" id="totalCount" hidden></span>
+        </h2>
+    </div>
+
+    <div class="list-bar">
         <div class="tabs" id="tabs">
             <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
             <button type="button" class="tab" data-status="pending" data-i18n="status.pending"></button>
@@ -119,7 +130,7 @@ function renderRows() {
         rateField.dir = 'ltr';
         rateField.append(input, el('span', 'rate-field__unit', '%'));
 
-        const amount = el('strong', '', commissionOf(b.price, b.commission_rate));
+        const amount = el('strong', 'amount amount--in', commissionOf(b.price, b.commission_rate));
 
         const saveBtn = el('button', 'btn', t('common.save'));
         saveBtn.type = 'button';
@@ -136,7 +147,7 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(b.id),
+            cell(el('span', 'ticket-id', '#' + b.id)),
             cell(stacked(b.parent?.name ?? '-', b.nursery?.name ?? '-')),
             cell(b.price),
             cell(el('span', 'badge badge--' + b.status, t('status.' + b.status))),
@@ -173,6 +184,11 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+
+    const totalCount = document.getElementById('totalCount');
+    totalCount.textContent = data.total ?? rows.length;
+    totalCount.hidden = false;
+
     currentPage = data.current_page;
     lastPage = data.last_page;
     renderRows();
