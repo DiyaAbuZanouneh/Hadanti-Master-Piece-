@@ -25,6 +25,7 @@ class RoleMatrixTest extends TestCase
         'POST api/email/verification/verify',
         'GET api/site/nurseries',
         'GET api/site/pricing',
+        'GET api/site/reviews',
         'GET api/site/stats',
         'GET api/site/faqs',
         'POST api/site/contact',

@@ -114,33 +114,39 @@
             </div>
         </section>
 
-        <section class="lp-section lp-section--alt" id="features">
+        <section class="lp-section lp-section--alt lp-why" id="features">
                 <img class="lp-deco lp-deco--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
                 <img class="lp-deco lp-deco--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap">
-                <h2 class="lp-section__title" data-i18n="landing.features.title"></h2>
-                <div class="lp-cards lp-cards--3">
-                    <article class="lp-card lp-card--plain">
+                <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
+                <div class="lp-why__grid">
+                    <article class="lp-why__item lp-why__item--yellow">
+                        <span class="lp-why__num">1</span>
                         <h3 data-i18n="landing.f1"></h3>
                         <p data-i18n="landing.f1Text"></p>
                     </article>
-                    <article class="lp-card lp-card--plain">
+                    <article class="lp-why__item lp-why__item--blue">
+                        <span class="lp-why__num">2</span>
                         <h3 data-i18n="landing.f2"></h3>
                         <p data-i18n="landing.f2Text"></p>
                     </article>
-                    <article class="lp-card lp-card--plain">
+                    <article class="lp-why__item lp-why__item--green">
+                        <span class="lp-why__num">3</span>
                         <h3 data-i18n="landing.f3"></h3>
                         <p data-i18n="landing.f3Text"></p>
                     </article>
-                    <article class="lp-card lp-card--plain">
+                    <article class="lp-why__item lp-why__item--purple">
+                        <span class="lp-why__num">4</span>
                         <h3 data-i18n="landing.f4"></h3>
                         <p data-i18n="landing.f4Text"></p>
                     </article>
-                    <article class="lp-card lp-card--plain">
+                    <article class="lp-why__item lp-why__item--orange">
+                        <span class="lp-why__num">5</span>
                         <h3 data-i18n="landing.f5"></h3>
                         <p data-i18n="landing.f5Text"></p>
                     </article>
-                    <article class="lp-card lp-card--plain">
+                    <article class="lp-why__item lp-why__item--red">
+                        <span class="lp-why__num">6</span>
                         <h3 data-i18n="landing.f6"></h3>
                         <p data-i18n="landing.f6Text"></p>
                     </article>
@@ -148,14 +154,81 @@
             </div>
         </section>
 
+        <section class="lp-reviews" id="reviews" hidden>
+            <div class="lp-wrap">
+                <h2 class="lp-reviews__title" data-i18n="landing.reviews.title"></h2>
+            </div>
+            <div class="lp-reviews__viewport" dir="ltr">
+                <div class="lp-reviews__track" id="reviewsTrack"></div>
+            </div>
+        </section>
+
     </main>
 
-    <footer class="lp-footer">
-        <div class="lp-wrap">
-            © {{ date('Y') }} <span data-i18n="login.footer"></span>
-        </div>
-    </footer>
+    @include('site.partials.footer')
 
+    <script>
+        // Parent reviews slide sideways, right to left, without stopping
+        (function () {
+            var section = document.getElementById('reviews');
+            var track = document.getElementById('reviewsTrack');
+
+            function card(r) {
+                var el = document.createElement('article');
+                el.className = 'lp-reviews__card';
+                el.setAttribute('dir', document.documentElement.getAttribute('dir') || 'rtl');
+
+                var stars = document.createElement('div');
+                stars.className = 'lp-reviews__stars';
+                stars.textContent = '\u2605'.repeat(r.stars) + '\u2606'.repeat(5 - r.stars);
+
+                var text = document.createElement('p');
+                text.textContent = r.comment;
+
+                var who = document.createElement('div');
+                who.className = 'lp-reviews__who';
+                var name = document.createElement('strong');
+                name.textContent = r.parent;
+                var nursery = document.createElement('span');
+                nursery.textContent = r.nursery || '';
+                who.append(name, nursery);
+
+                el.append(stars, text, who);
+                return el;
+            }
+
+            function build(reviews) {
+                track.replaceChildren(...reviews.map(card));
+                var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (!reduce) {
+                    // A second copy makes the loop seamless
+                    reviews.forEach(function (r) {
+                        var copy = card(r);
+                        copy.setAttribute('aria-hidden', 'true');
+                        track.appendChild(copy);
+                    });
+                    track.style.setProperty('--lp-rev-time', Math.max(reviews.length * 7, 28) + 's');
+                    track.classList.add('is-moving');
+                }
+            }
+
+            fetch('/api/site/reviews', { headers: { Accept: 'application/json' } })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (!data || !data.reviews || !data.reviews.length) return;
+                    build(data.reviews);
+                    section.hidden = false;
+                })
+                .catch(function () {});
+
+            // Cards keep the direction of the page
+            window.addEventListener('langchange', function () {
+                var dir = document.documentElement.getAttribute('dir') || 'rtl';
+                track.querySelectorAll('.lp-reviews__card').forEach(function (c) { c.setAttribute('dir', dir); });
+            });
+        })();
+    </script>
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/site-nav.js') }}"></script>
     <script src="{{ asset('js/hero-slider.js') }}"></script>

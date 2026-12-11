@@ -25,11 +25,7 @@
         @yield('content')
     </main>
 
-    <footer class="lp-footer">
-        <div class="lp-wrap">
-            © {{ date('Y') }} <span data-i18n="login.footer"></span>
-        </div>
-    </footer>
+    @include('site.partials.footer')
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/site-nav.js') }}"></script>

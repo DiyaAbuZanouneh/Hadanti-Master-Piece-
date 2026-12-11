@@ -70,7 +70,7 @@ class PublicSiteTest extends TestCase
     public function test_hidden_reviews_do_not_count_in_the_public_rating(): void
     {
         $nursery = $this->makeNursery();
-        $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id]);
+        $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id, 'nursery' => $nursery]);
         Review::create([
             'booking_id' => $booking->id, 'nursery_id' => $nursery->id, 'parent_id' => $booking->parent_id,
             'stars' => 5, 'comment' => 'Great', 'is_hidden' => false,
@@ -80,6 +80,59 @@ class PublicSiteTest extends TestCase
 
         $this->assertSame(1, $row['reviews_count']);
         $this->assertEquals(5, $row['reviews_avg_stars']);
+    }
+
+    // ---- parent reviews on the home page ----
+
+    public function test_the_home_page_reviews_show_only_visible_commented_reviews_with_a_first_name(): void
+    {
+        $nursery = $this->makeNursery(null, ['name' => 'Open Nursery']);
+        $parent = $this->makeUser('parent', ['name' => 'Sara Ahmad Hassan', 'email' => 'sara.secret@example.test']);
+
+        foreach ([['Lovely place', false], ['Hidden one', true], [null, false]] as [$comment, $hidden]) {
+            $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id, 'parent' => $parent, 'nursery' => $nursery]);
+            Review::create([
+                'booking_id' => $booking->id, 'nursery_id' => $nursery->id, 'parent_id' => $parent->id,
+                'stars' => 5, 'comment' => $comment, 'is_hidden' => $hidden,
+            ]);
+        }
+
+        $response = $this->getJson('/api/site/reviews')->assertOk();
+
+        $this->assertCount(1, $response->json('reviews'));
+        $this->assertSame('Sara', $response->json('reviews.0.parent'));
+        $this->assertSame('Lovely place', $response->json('reviews.0.comment'));
+        $this->assertStringNotContainsString('secret', $response->getContent());
+        $this->assertStringNotContainsString('Hassan', $response->getContent());
+    }
+
+    public function test_the_home_page_shows_only_reviews_of_three_stars_or_more(): void
+    {
+        $nursery = $this->makeNursery();
+
+        foreach ([[2, 'Not great'], [3, 'Fine'], [5, 'Great']] as [$stars, $comment]) {
+            $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id, 'nursery' => $nursery]);
+            Review::create([
+                'booking_id' => $booking->id, 'nursery_id' => $nursery->id, 'parent_id' => $booking->parent_id,
+                'stars' => $stars, 'comment' => $comment,
+            ]);
+        }
+
+        $comments = collect($this->getJson('/api/site/reviews')->assertOk()->json('reviews'))->pluck('comment')->sort()->values()->all();
+
+        $this->assertSame(['Fine', 'Great'], $comments);
+    }
+
+    public function test_reviews_of_nurseries_that_are_not_open_are_not_shown(): void
+    {
+        $nursery = $this->makeNursery(null, ['status' => 'pending']);
+        $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id, 'nursery' => $nursery]);
+        Review::create([
+            'booking_id' => $booking->id, 'nursery_id' => $nursery->id, 'parent_id' => $booking->parent_id,
+            'stars' => 4, 'comment' => 'Not public',
+        ]);
+
+        $this->assertSame([], $this->getJson('/api/site/reviews')->assertOk()->json('reviews'));
     }
 
     // ---- pricing and stats ----

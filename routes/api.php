@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Site\PricingController as SitePricingController;
 use App\Http\Controllers\Api\Site\StatsController as SiteStatsController;
 use App\Http\Controllers\Api\Site\FaqController as SiteFaqController;
 use App\Http\Controllers\Api\Site\ContactController as SiteContactController;
+use App\Http\Controllers\Api\Site\ReviewController as SiteReviewController;
 use App\Http\Controllers\Api\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Api\Admin\ContactMessageController as AdminContactMessageController;
 use Illuminate\Http\Request;
@@ -71,6 +72,7 @@ Route::prefix('site')->middleware('throttle:60,1,site')->group(function () {
     Route::get('/pricing', [SitePricingController::class, 'show']);
     Route::get('/stats', [SiteStatsController::class, 'show']);
     Route::get('/faqs', [SiteFaqController::class, 'index']);
+    Route::get('/reviews', [SiteReviewController::class, 'index']);
     Route::post('/contact', [SiteContactController::class, 'store'])->middleware('throttle:5,60,site-contact');
 });
 
