@@ -24,6 +24,7 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="parent.bookings.empty" hidden></p>
+    <a class="btn empty-cta" href="/nurseries" data-i18n="empty.findNursery"></a>
 </div>
 <div class="modal" id="reviewModal" hidden>
     <form class="modal__box" id="reviewForm">
@@ -271,10 +272,13 @@ function render() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/parent/bookings');
+
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

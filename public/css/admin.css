@@ -2257,3 +2257,114 @@ body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1
     html[data-theme="dark"] .lp-notif { background: #222136; color: #f4f1fb; }
     html[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) saturate(0.75) contrast(1.1); }
 }
+
+/* ===== Polish 1: type, spacing and shadows (dashboards and sign-in pages) ===== */
+@media screen {
+    :root { --shadow-layered: 0 1px 2px rgba(31, 27, 45, 0.05), 0 4px 10px -4px rgba(31, 27, 45, 0.08), 0 16px 32px -18px rgba(31, 27, 45, 0.18); }
+    body.admin h1, body.admin h2, body.admin h3, body.login h1 { line-height: 1.25; text-wrap: balance; }
+    body.admin p, body.login p { text-wrap: pretty; }
+    body.admin a, body.login a { text-underline-offset: 0.22em; }
+    body.admin .card { box-shadow: var(--shadow-layered); }
+    body.admin form + h2, body.admin .table-wrap + h2, body.admin p + h2.chart__title { margin-top: 1.75rem; }
+    body.admin h2.chart__title { margin-bottom: 0.85rem; }
+    body.admin table { font-variant-numeric: tabular-nums; }
+    body.admin .btn, body.login .btn { padding-inline: 1.25rem; }
+    body.admin .table .btn { padding-inline: 0.9rem; }
+    /* the destructive button stands apart from the others */
+    body.admin td .btn--danger:not(:first-child), body.admin .modal__actions .btn--danger:not(:first-child) { margin-inline-start: 1rem; }
+    .form-group small.cell-sub { display: block; margin-top: 0.35rem; }
+    .acc-box > small.cell-sub { display: block; margin-bottom: 0.9rem; }
+    .lp-notif__body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    html[lang="en"] body.admin p { hyphens: auto; }
+
+    /* empty lists: centred, with the next step under them */
+    body.admin #emptyMsg, body.admin #noChildren { text-align: center; padding: 1.5rem 1rem 0.75rem; }
+    .empty-cta { display: flex; width: fit-content; margin: 0 auto 1.25rem; text-decoration: none; }
+    [hidden] + .empty-cta { display: none; }
+
+    html[data-theme="dark"] body.admin img:not(.leaflet-tile), html[data-theme="dark"] body.login .auth-aside { filter: brightness(0.92) saturate(0.92); }
+}
+
+/* ===== Polish 2: motion (ease-out in, shorter ease-in out, from the trigger) ===== */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .usermenu__list, .lp-notif { animation: none; transform-origin: top left; transition: opacity 0.14s ease-in, transform 0.14s ease-in, display 0.14s allow-discrete; }
+    html[dir="ltr"] .usermenu__list, html[dir="ltr"] .lp-notif { transform-origin: top right; }
+    .usermenu__list:not([hidden]), .lp-notif:not([hidden]) { transition-duration: 0.18s; transition-timing-function: ease-out; }
+    .usermenu__list[hidden], .lp-notif[hidden] { opacity: 0; transform: translateY(-4px) scale(0.95); }
+    @starting-style { .usermenu__list:not([hidden]), .lp-notif:not([hidden]) { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+
+    /* press feedback, with no tween while the button is held */
+    body.admin .btn:active:not(:disabled), body.login .btn:active:not(:disabled), .acc-tab:active:not(:disabled), .role-card:active:not(:disabled) { transform: scale(0.97); transition: none; }
+
+    /* modals grow from the side of the button that opened them */
+    .modal { transition: opacity 0.16s ease-in, display 0.16s allow-discrete; }
+    .modal__box { transition: transform 0.16s ease-in; }
+    .modal:not([hidden]), .modal:not([hidden]) .modal__box { transition-duration: 0.2s; transition-timing-function: ease-out; }
+    .modal[hidden] { opacity: 0; }
+    .modal[hidden] .modal__box, .confirm:not([open]) { transform: translate(calc(var(--from-x, 0px) * 0.18), calc(var(--from-y, 0px) * 0.18)) scale(0.95); }
+    @starting-style {
+        .modal:not([hidden]) { opacity: 0; }
+        .modal:not([hidden]) .modal__box, .confirm[open] { transform: translate(calc(var(--from-x, 0px) * 0.18), calc(var(--from-y, 0px) * 0.18)) scale(0.95); }
+    }
+    .confirm { transition: transform 0.2s ease-out; }
+
+    body.admin tbody tr { animation: row-in 0.22s ease-out backwards; }
+    body.admin tbody tr:nth-child(1) { animation-delay: 0ms; }
+    body.admin tbody tr:nth-child(2) { animation-delay: 30ms; }
+    body.admin tbody tr:nth-child(3) { animation-delay: 60ms; }
+    body.admin tbody tr:nth-child(4) { animation-delay: 90ms; }
+    body.admin tbody tr:nth-child(5) { animation-delay: 120ms; }
+    body.admin tbody tr:nth-child(6) { animation-delay: 150ms; }
+    body.admin tbody tr:nth-child(7) { animation-delay: 180ms; }
+    body.admin tbody tr:nth-child(8) { animation-delay: 210ms; }
+    body.admin tbody tr:nth-child(9) { animation-delay: 240ms; }
+    body.admin tbody tr:nth-child(10) { animation-delay: 270ms; }
+    body.admin tbody tr:nth-child(n+11) { animation-delay: 300ms; }
+    .lp-notif__item { animation: row-in 0.22s ease-out backwards; }
+    .lp-notif__item:nth-child(1) { animation-delay: 0ms; }
+    .lp-notif__item:nth-child(2) { animation-delay: 30ms; }
+    .lp-notif__item:nth-child(3) { animation-delay: 60ms; }
+    .lp-notif__item:nth-child(4) { animation-delay: 90ms; }
+    .lp-notif__item:nth-child(5) { animation-delay: 120ms; }
+    .lp-notif__item:nth-child(6) { animation-delay: 150ms; }
+    .lp-notif__item:nth-child(7) { animation-delay: 180ms; }
+    .lp-notif__item:nth-child(8) { animation-delay: 210ms; }
+    .lp-notif__item:nth-child(9) { animation-delay: 240ms; }
+    .lp-notif__item:nth-child(10) { animation-delay: 270ms; }
+    .lp-notif__item:nth-child(n+11) { animation-delay: 300ms; }
+
+    /* a message slides in without overshooting; success pulses once */
+    .flash { animation-timing-function: ease-out; }
+    .flash:not(.flash--error)::before { animation: ok-pulse 0.6s ease-out 0.2s 1; }
+    @keyframes ok-pulse { from { box-shadow: 0 0 0 0 rgba(22, 163, 106, 0.45); } to { box-shadow: 0 0 0 10px rgba(22, 163, 106, 0); } }
+
+    @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes ico-in-light { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(-40deg); } }
+    @keyframes ico-in-dark { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(40deg); } }
+    html[data-theme="light"] body #themeBtn::before { animation: ico-in-light 0.25s ease-out; }
+    html[data-theme="dark"] body #themeBtn::before { animation: ico-in-dark 0.25s ease-out; }
+    html[dir="rtl"] body #langBtn::before { animation: ico-in-light 0.25s ease-out; }
+    html[dir="ltr"] body #langBtn::before { animation: ico-in-dark 0.25s ease-out; }
+}
+
+/* ===== Components 4: skeletons and tooltips ===== */
+.skeleton { display: block; min-height: 0.9rem; border-radius: 8px; background: var(--border); animation: skeleton 1.2s ease-in-out infinite alternate; }
+@keyframes skeleton { from { opacity: 0.35; } to { opacity: 0.8; } }
+.tip { position: fixed; z-index: 100; padding: 0.3rem 0.65rem; border-radius: 8px; background: var(--text); color: var(--surface); font-size: 0.8rem; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ----- nursery registration steps ----- */
+.step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.stepper { display: flex; gap: 0.5rem; list-style: none; margin: 0.5rem 0 1.25rem; padding: 0; counter-reset: step; }
+.stepper li { flex: 1; counter-increment: step; padding-top: 0.6rem; border-top: 4px solid var(--border); font-size: 0.85rem; color: var(--muted); }
+.stepper li::before { content: counter(step) ". "; }
+.stepper li.is-done { border-color: var(--primary); }
+.stepper li[aria-current] { border-color: var(--primary); color: var(--text); font-weight: 700; }
+
+/* ----- on phones a modal is a sheet from the bottom ----- */
+@media (max-width: 600px) {
+    body .modal { align-items: flex-end; padding: 0; }
+    body .modal .modal__box { max-width: none; max-height: 88vh; border-radius: 20px 20px 0 0; animation: none; }
+    body .modal[hidden] .modal__box { transform: translateY(100%); }
+    @starting-style { body .modal:not([hidden]) .modal__box { transform: translateY(100%); } }
+}

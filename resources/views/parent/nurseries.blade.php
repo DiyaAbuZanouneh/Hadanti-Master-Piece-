@@ -289,12 +289,15 @@ async function search() {
         if (value) params.set(name, value);
     });
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     searchBtn.disabled = true;
 
     const {
         ok,
         data
     } = await apiFetch('/parent/nurseries?' + params);
+
+    clearSkeleton();
 
     searchBtn.disabled = false;
 

@@ -18,6 +18,7 @@
 </div>
 
 <p class="muted" id="noChildren" data-i18n="parent.children.empty" hidden></p>
+<a class="btn empty-cta" href="/parent/children" data-i18n="parent.children.add"></a>
 
 <div id="alerts"></div>
 

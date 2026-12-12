@@ -128,7 +128,7 @@
         <div class="alert" id="pwError" hidden></div>
 
         <div class="modal__actions">
-            <button type="submit" id="pwSaveBtn" class="btn" data-i18n="common.save"></button>
+            <button type="submit" id="pwSaveBtn" class="btn" data-i18n="profile.changePassword"></button>
         </div>
     </form>
 </div>

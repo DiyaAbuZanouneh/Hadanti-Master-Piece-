@@ -26,6 +26,7 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="parent.children.empty" hidden></p>
+    <button type="button" class="btn empty-cta" onclick="document.getElementById('addBtn').click()" data-i18n="parent.children.add"></button>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -291,10 +292,13 @@ function closeModal() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/parent/children');
+
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

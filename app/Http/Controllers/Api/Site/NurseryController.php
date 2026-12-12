@@ -16,6 +16,8 @@ class NurseryController extends Controller
             'region' => ['nullable', 'string', 'max:100'],
             'q'      => ['nullable', 'string', 'max:100'],
             'sort'   => ['nullable', 'in:name,price,rating'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $today = today('Asia/Amman')->toDateString();
@@ -28,6 +30,15 @@ class NurseryController extends Controller
 
         if (! empty($filters['q'])) {
             $query->where('name', 'like', '%' . addcslashes($filters['q'], '%_\\') . '%');
+        }
+
+        // The range is on the monthly price; 0 is a real limit, so empty() is not used
+        if (isset($filters['min_price'])) {
+            $query->where('monthly_price', '>=', $filters['min_price']);
+        }
+
+        if (isset($filters['max_price'])) {
+            $query->where('monthly_price', '<=', $filters['max_price']);
         }
 
         // Reviews the admin hid do not count

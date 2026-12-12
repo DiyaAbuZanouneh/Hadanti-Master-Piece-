@@ -178,10 +178,13 @@ async function withdrawTicket(ticket) {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const [bookingsResult, ticketsResult] = await Promise.all([
         apiFetch('/parent/bookings'),
         apiFetch('/parent/tickets'),
     ]);
+
+    clearSkeleton();
 
     if (!bookingsResult.ok || !ticketsResult.ok) {
         showPageError('common.error');

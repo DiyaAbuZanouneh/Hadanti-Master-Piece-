@@ -51,7 +51,7 @@
                 </div>
 
                 <button type="submit" id="submitBtn" class="btn btn--block login__submit"
-                    data-i18n="common.save"></button>
+                    data-i18n="profile.changePassword"></button>
             </form>
         </div>
     </main>

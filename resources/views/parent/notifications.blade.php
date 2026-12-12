@@ -100,10 +100,13 @@ function render() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch(`/parent/notifications?page=${page}`);
+
+    clearSkeleton();
 
     if (!ok) {
         pageError.textContent = t('common.error');

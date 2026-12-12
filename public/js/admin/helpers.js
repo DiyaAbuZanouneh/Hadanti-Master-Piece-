@@ -34,3 +34,16 @@ function photoUrl(photo) {
     if (!photo) return null;
     return /^https?:\/\//.test(photo) ? photo : '/storage/' + encodeURI(photo);
 }
+
+// grey placeholder rows while a table is being loaded for the first time
+function skeletonRows(tbody, count = 4) {
+    if (!tbody || tbody.children.length) return () => {};
+    const cols = tbody.closest('table').querySelectorAll('thead th').length || 1;
+    const rows = Array.from({ length: count }, () => {
+        const tr = el('tr', 'skeleton-row');
+        for (let i = 0; i < cols; i++) tr.appendChild(el('td')).appendChild(el('span', 'skeleton'));
+        return tr;
+    });
+    tbody.append(...rows);
+    return () => rows.forEach((row) => row.remove());
+}

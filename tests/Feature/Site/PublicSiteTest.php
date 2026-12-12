@@ -67,6 +67,22 @@ class PublicSiteTest extends TestCase
         $this->getJson('/api/site/nurseries?sort=nonsense')->assertUnprocessable();
     }
 
+    public function test_nurseries_can_be_filtered_by_a_monthly_price_range(): void
+    {
+        $this->makeNursery(null, ['name' => 'Alpha', 'monthly_price' => 200]);
+        $this->makeNursery(null, ['name' => 'Beta', 'monthly_price' => 100]);
+        $this->makeNursery(null, ['name' => 'Gamma', 'monthly_price' => 150]);
+
+        $names = fn (string $query) => collect($this->getJson('/api/site/nurseries' . $query)->assertOk()->json('nurseries.data'))
+            ->pluck('name')->all();
+
+        $this->assertSame(['Alpha', 'Gamma'], $names('?min_price=150'));
+        $this->assertSame(['Beta', 'Gamma'], $names('?max_price=150'));
+        $this->assertSame(['Gamma'], $names('?min_price=120&max_price=180'));
+        $this->assertSame([], $names('?max_price=0'));
+        $this->getJson('/api/site/nurseries?min_price=-1')->assertUnprocessable();
+    }
+
     public function test_hidden_reviews_do_not_count_in_the_public_rating(): void
     {
         $nursery = $this->makeNursery();

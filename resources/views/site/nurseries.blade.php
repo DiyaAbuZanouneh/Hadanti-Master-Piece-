@@ -14,11 +14,15 @@
                 <option value="price" data-i18n="site.nurseries.sort.price"></option>
                 <option value="rating" data-i18n="site.nurseries.sort.rating"></option>
             </select>
+            <input type="number" id="minPrice" class="lp-input" min="0" step="1" inputmode="numeric">
+            <input type="number" id="maxPrice" class="lp-input" min="0" step="1" inputmode="numeric">
         </form>
+        <div class="lp-regions" id="regionChips"></div>
 
         <p class="lp-alert" id="pageError" hidden></p>
         <div class="lp-cards lp-cards--3" id="grid"></div>
         <p class="lp-empty" id="emptyMsg" data-i18n="site.nurseries.empty" hidden></p>
+        <a class="lp-btn empty-cta" href="/nurseries" data-i18n="empty.allNurseries"></a>
 
         <div class="lp-pager" id="pager" hidden>
             <button type="button" class="lp-btn lp-btn--ghost" id="prevBtn" data-i18n="site.nurseries.prev"></button>
@@ -38,6 +42,9 @@ const pager = document.getElementById('pager');
 const qInput = document.getElementById('qInput');
 const regionSelect = document.getElementById('regionSelect');
 const sortSelect = document.getElementById('sortSelect');
+const regionChips = document.getElementById('regionChips');
+const minPrice = document.getElementById('minPrice');
+const maxPrice = document.getElementById('maxPrice');
 
 let page = 1;
 let lastPage = 1;
@@ -102,16 +109,46 @@ function renderRegions() {
     regionSelect.replaceChildren(new Option(t('site.nurseries.allRegions'), ''));
     regions.forEach((region) => regionSelect.add(new Option(region, region)));
     regionSelect.value = current;
+
+    // the areas are picked with chips; the select only holds the choice
+    regionChips.replaceChildren(...[...regionSelect.options].map((option) => {
+        const chip = mk('button', 'lp-region', option.textContent);
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', String(option.value === regionSelect.value));
+        chip.addEventListener('click', () => {
+            regionSelect.value = option.value;
+            renderRegions();
+            reload();
+        });
+        return chip;
+    }));
+}
+
+function skeletonCard() {
+    const body = mk('div', 'lp-nursery__body');
+    body.append(mk('span', 'skeleton'), mk('span', 'skeleton'), mk('span', 'skeleton'));
+    const item = mk('article', 'lp-card lp-nursery lp-nursery--loading');
+    item.append(mk('div', 'lp-nursery__art skeleton'), body);
+    return item;
+}
+
+function priceInputs() {
+    minPrice.placeholder = t('site.nurseries.minPrice');
+    maxPrice.placeholder = t('site.nurseries.maxPrice');
 }
 
 async function load() {
     const query = new URLSearchParams({ page, sort: sortSelect.value });
     if (qInput.value.trim()) query.set('q', qInput.value.trim());
     if (regionSelect.value) query.set('region', regionSelect.value);
+    if (minPrice.value) query.set('min_price', Math.max(0, minPrice.value));
+    if (maxPrice.value) query.set('max_price', Math.max(0, maxPrice.value));
+    if (!grid.children.length) grid.append(skeletonCard(), skeletonCard(), skeletonCard());
 
     const { ok, data } = await siteFetch('/nurseries?' + query);
 
     if (!ok) {
+        grid.replaceChildren();
         pageError.textContent = t('site.error');
         pageError.hidden = false;
         return;
@@ -138,6 +175,10 @@ qInput.addEventListener('input', () => {
     timer = setTimeout(reload, 350);
 });
 regionSelect.addEventListener('change', reload);
+[minPrice, maxPrice].forEach((input) => input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(reload, 500);
+}));
 sortSelect.addEventListener('change', reload);
 document.getElementById('filters').addEventListener('submit', (e) => e.preventDefault());
 document.getElementById('prevBtn').addEventListener('click', () => { page--; load(); });
@@ -145,11 +186,14 @@ document.getElementById('nextBtn').addEventListener('click', () => { page++; loa
 
 document.addEventListener('langchange', () => {
     qInput.placeholder = t('site.nurseries.searchPlaceholder');
+    priceInputs();
     renderRegions();
     render();
 });
 
 qInput.placeholder = t('site.nurseries.searchPlaceholder');
+priceInputs();
+renderRegions();
 
 // A link from the footer can ask for one area
 const wanted = new URLSearchParams(location.search).get('region');

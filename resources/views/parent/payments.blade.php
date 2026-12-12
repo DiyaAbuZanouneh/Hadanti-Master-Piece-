@@ -33,6 +33,7 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="parent.payments.empty" hidden></p>
+    <a class="btn empty-cta" href="/parent/bookings" data-i18n="empty.myBookings"></a>
 
     <div class="pagination">
         <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
@@ -129,10 +130,13 @@ async function load(page = 1) {
     });
     if (currentType) query.set('type', currentType);
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/parent/payments?' + query);
+
+    clearSkeleton();
 
     if (!ok) {
         pageError.textContent = t('common.error');

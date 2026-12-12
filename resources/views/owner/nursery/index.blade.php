@@ -177,7 +177,14 @@
     <h2 class="chart__title" id="formTitle"></h2>
     <p class="muted" id="formHint"></p>
 
+    <ol class="stepper" id="stepper">
+        <li data-i18n="step.info"></li>
+        <li data-i18n="step.hours"></li>
+        <li data-i18n="step.license"></li>
+    </ol>
+
     <form id="form">
+        <fieldset class="step">
         <div class="form-group">
             <label for="name" data-i18n="owner.field.name"></label>
             <input type="text" id="name" class="input" maxlength="150" required>
@@ -198,6 +205,8 @@
             <input type="text" id="phone" class="input" dir="ltr" maxlength="20">
         </div>
 
+        </fieldset>
+        <fieldset class="step" hidden>
         <div class="form-group">
             <label for="startTime" data-i18n="owner.field.start"></label>
             <input type="time" id="startTime" class="input" value="07:00" required>
@@ -208,6 +217,8 @@
             <input type="time" id="endTime" class="input" value="14:00" required>
         </div>
 
+        </fieldset>
+        <fieldset class="step" hidden>
         <div class="form-group">
             <label for="licenseNumber" data-i18n="nurseries.licenseNumber"></label>
             <input type="text" id="licenseNumber" class="input" maxlength="100" required>
@@ -235,8 +246,12 @@
             <small class="cell-sub" data-i18n="owner.fileHint"></small>
         </div>
 
+        </fieldset>
+
         <div class="modal__actions">
-            <button type="submit" id="saveBtn" class="btn"></button>
+            <button type="button" id="stepBack" class="btn btn--ghost" data-i18n="step.back" hidden></button>
+            <button type="button" id="stepNext" class="btn" data-i18n="step.next"></button>
+            <button type="submit" id="saveBtn" class="btn" hidden disabled></button>
         </div>
     </form>
 </div>
@@ -381,6 +396,42 @@ function badFile(input) {
     const file = input.files[0];
     return file && (file.size > MAX_FILE_BYTES || !FILE_TYPES.includes(file.type));
 }
+
+// the registration form is filled in three steps
+const steps = [...form.querySelectorAll('.step')];
+const stepBack = document.getElementById('stepBack');
+const stepNext = document.getElementById('stepNext');
+let step = 0;
+
+function showStep(index) {
+    step = index;
+    const last = step === steps.length - 1;
+    steps.forEach((fields, i) => { fields.hidden = i !== step; });
+    document.querySelectorAll('#stepper li').forEach((li, i) => {
+        li.classList.toggle('is-done', i < step);
+        if (i === step) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+    });
+    stepBack.hidden = step === 0;
+    stepNext.hidden = last;
+    saveBtn.hidden = !last;
+    saveBtn.disabled = !last;
+}
+
+// only the fields that are on screen are checked before moving on
+function nextStep() {
+    if ([...steps[step].querySelectorAll('input')].every((input) => input.reportValidity())) showStep(step + 1);
+}
+
+stepNext.addEventListener('click', nextStep);
+stepBack.addEventListener('click', () => showStep(step - 1));
+form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && step < steps.length - 1) {
+        e.preventDefault();
+        nextStep();
+    }
+});
+showStep(0);
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
