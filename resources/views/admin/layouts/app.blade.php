@@ -78,11 +78,11 @@
                 @endunless
             </div>
             <div class="topbar__user">
+                <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
+                <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
                 <a href="/admin/notifications" class="btn btn--ghost notif" aria-label="Notifications">
                     <span class="notif__count" id="notifCount" hidden></span>
                 </a>
-                <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
-                <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
 
                 <div class="usermenu">
                     <button type="button" id="userBtn" class="usermenu__toggle" aria-expanded="false"

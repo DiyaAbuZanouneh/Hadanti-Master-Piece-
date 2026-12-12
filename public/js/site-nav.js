@@ -1,6 +1,6 @@
 // Shared by the landing page and the public pages: the account chip and the mobile menu
 (function () {
-    var HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher', parent: '/parent/workplace' };
+    var HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher', parent: '/parent/profile' };
     var home = null;
 
     // Pages that ask a visitor to sign up lead a signed-in user to their own page instead
@@ -39,6 +39,7 @@
                 document.getElementById('userChip').hidden = false;
                 document.body.classList.add('is-signed-in');
                 applySignedInLinks();
+                window.initNotifMenu(user.role, token);
             })
             .catch(function () {});
     }

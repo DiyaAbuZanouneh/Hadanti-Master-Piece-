@@ -20,7 +20,7 @@ Route::view('/owner/earnings', 'owner.earnings.index');
 Route::view('/owner/notifications', 'owner.notifications.index');
 Route::view('/owner/profile', 'owner.profile');
 Route::view('/owner/support', 'owner.support');
-Route::view('/parent/profile', 'parent.profile');
+Route::view('/parent/profile', 'parent.workplace'); // the first section, under the account boxes
 Route::view('/teacher/password', 'teacher.password');
 Route::view('/teacher', 'teacher.index');
 Route::view('/teacher/report', 'teacher.report');

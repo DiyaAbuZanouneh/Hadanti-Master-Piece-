@@ -20,6 +20,13 @@
                 <a href="/login" class="lp-btn lp-btn--ghost" data-i18n="landing.login"></a>
                 <a href="/register" class="lp-btn" data-i18n="landing.register"></a>
             </div>
+            <div class="lp-bellwrap">
+                <button type="button" id="navBell" class="lp-icon-btn lp-bell" aria-label="Notifications"
+                    aria-expanded="false" aria-controls="navNotif" hidden>
+                    <span class="lp-bell__count" id="navBellCount" hidden></span>
+                </button>
+                @include('partials.notif-panel')
+            </div>
             <a id="userChip" href="/" class="lp-user" hidden>
                 <span class="lp-user__avatar" id="userAvatar">👤</span>
                 <span class="lp-user__name" id="userName"></span>

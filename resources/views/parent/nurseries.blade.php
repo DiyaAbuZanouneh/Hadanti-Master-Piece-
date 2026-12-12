@@ -305,6 +305,19 @@ async function search() {
 
     result = data;
     render();
+    openWanted();
+}
+
+// Arriving from "book" on the public page: open the form for that nursery, once
+let wantedNursery = Number(new URLSearchParams(location.search).get('nursery')) || null;
+
+function openWanted() {
+    if (!wantedNursery) return;
+
+    const nursery = result.nurseries.find((item) => item.id === wantedNursery);
+    wantedNursery = null;
+    // the children must be in the list before the form copies them
+    if (nursery) childrenLoaded.then(() => openBooking(nursery));
 }
 
 async function loadChildren() {
@@ -587,7 +600,7 @@ document.addEventListener('langchange', () => {
     if (bookErrorKey) bookError.textContent = t(bookErrorKey);
 });
 
-loadChildren();
+const childrenLoaded = loadChildren();
 search();
 </script>
 @endpush

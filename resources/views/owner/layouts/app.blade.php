@@ -59,6 +59,9 @@
             <div class="topbar__user">
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
+                <a href="/owner/notifications" class="btn btn--ghost notif" aria-label="Notifications">
+                    <span class="notif__count" id="notifCountTop" hidden></span>
+                </a>
 
                 <div class="usermenu">
                     <button type="button" id="userBtn" class="usermenu__toggle" aria-expanded="false"
@@ -148,6 +151,9 @@
         unread = data.count;
         notifCount.textContent = unread;
         notifCount.style.display = unread ? '' : 'none';
+        const topCount = document.getElementById('notifCountTop');
+        topCount.textContent = unread > 99 ? '99+' : unread;
+        topCount.hidden = !unread;
     }
 
     refreshUnread();

@@ -16,6 +16,8 @@
 
     <main id="top">
         <section class="lp-hero">
+            <img class="lp-pal lp-pal--start lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap lp-hero__grid">
                 <div class="lp-hero__text">
                     <p class="lp-eyebrow" data-i18n="landing.hero.eyebrow"></p>
@@ -51,10 +53,9 @@
         </section>
 
         <section class="lp-edu">
+            <img class="lp-pal lp-pal--start lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--sway lp-pal--dog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
             <h2 class="lp-edu__big" data-i18n="landing.edu.big"></h2>
-            <img class="lp-deco lp-deco--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-deco lp-deco--edudog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-edu__bunny" src="{{ asset('images/play/an-01.png') }}" alt="" loading="lazy">
             <div class="lp-wrap lp-edu__grid">
                 <div class="lp-edu__photos">
                     <div class="lp-edu__ph lp-edu__ph--a"><img src="{{ asset('images/kids/sq-04-1024x1024.jpg') }}" alt="" loading="lazy"></div>
@@ -65,20 +66,67 @@
                     <p class="lp-edu__eyebrow" data-i18n="landing.edu.eyebrow"></p>
                     <h2 class="lp-edu__title" data-i18n="landing.edu.title"></h2>
                     <p class="lp-edu__p" data-i18n="landing.edu.text"></p>
-                    <ul class="lp-edu__list">
-                        <li data-i18n="landing.edu.l1"></li>
-                        <li data-i18n="landing.edu.l2"></li>
-                        <li data-i18n="landing.edu.l3"></li>
-                        <li data-i18n="landing.edu.l4"></li>
+                    <ul class="lp-edu__cards">
+                        <li class="lp-edu__card">
+                            <img src="{{ asset('images/play/ico-08.png') }}" alt="" aria-hidden="true" loading="lazy">
+                            <div>
+                                <h3 data-i18n="landing.edu.l1"></h3>
+                                <p data-i18n="landing.edu.d1"></p>
+                            </div>
+                        </li>
+                        <li class="lp-edu__card">
+                            <img src="{{ asset('images/play/ico-07.png') }}" alt="" aria-hidden="true" loading="lazy">
+                            <div>
+                                <h3 data-i18n="landing.edu.l2"></h3>
+                                <p data-i18n="landing.edu.d2"></p>
+                            </div>
+                        </li>
+                        <li class="lp-edu__card">
+                            <img src="{{ asset('images/play/ico-06.png') }}" alt="" aria-hidden="true" loading="lazy">
+                            <div>
+                                <h3 data-i18n="landing.edu.l3"></h3>
+                                <p data-i18n="landing.edu.d3"></p>
+                            </div>
+                        </li>
+                        <li class="lp-edu__card">
+                            <img src="{{ asset('images/play/ico-05.png') }}" alt="" aria-hidden="true" loading="lazy">
+                            <div>
+                                <h3 data-i18n="landing.edu.l4"></h3>
+                                <p data-i18n="landing.edu.d4"></p>
+                            </div>
+                        </li>
                     </ul>
                     <a class="lp-btn lp-btn--aqua" href="/nurseries" data-i18n="landing.edu.btn"></a>
                 </div>
             </div>
         </section>
 
+        <section class="lp-stats" id="stats" hidden>
+            <img class="lp-pal lp-pal--start lp-pal--hop lp-pal--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <div class="lp-wrap lp-stats__row">
+                <div class="lp-stats__item" data-stat="nurseries" hidden>
+                    <strong><span class="lp-stats__num">0</span></strong>
+                    <span data-i18n="landing.stat.nurseries"></span>
+                </div>
+                <div class="lp-stats__item" data-stat="regions" hidden>
+                    <strong><span class="lp-stats__num">0</span></strong>
+                    <span data-i18n="landing.stat.regions"></span>
+                </div>
+                <div class="lp-stats__item" data-stat="reviews" hidden>
+                    <strong><span class="lp-stats__num">0</span></strong>
+                    <span data-i18n="landing.stat.reviews"></span>
+                </div>
+                <div class="lp-stats__item" data-stat="rating" hidden>
+                    <strong><span class="lp-stats__num">0</span><i aria-hidden="true">★</i></strong>
+                    <span data-i18n="landing.stat.rating"></span>
+                </div>
+            </div>
+        </section>
+
         <section class="lp-section lp-section--lion" id="how">
-                <img class="lp-deco lp-deco--bee2" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
-                <img class="lp-deco lp-deco--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true">
+            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap lp-prog">
                 <div class="lp-prog__head">
                     <p class="lp-prog__eyebrow" data-i18n="landing.how.eyebrow"></p>
@@ -115,8 +163,8 @@
         </section>
 
         <section class="lp-section lp-section--alt lp-why" id="features">
-                <img class="lp-deco lp-deco--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
-                <img class="lp-deco lp-deco--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--start lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap">
                 <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
                 <div class="lp-why__grid">
@@ -155,6 +203,8 @@
         </section>
 
         <section class="lp-reviews" id="reviews" hidden>
+            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--dog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap">
                 <h2 class="lp-reviews__title" data-i18n="landing.reviews.title"></h2>
             </div>
@@ -167,6 +217,51 @@
 
     @include('site.partials.footer')
 
+    <script>
+        // Real numbers from the database; a number that is zero is left out, and the strip counts up when seen
+        (function () {
+            var section = document.getElementById('stats');
+
+            fetch('/api/site/stats', { headers: { Accept: 'application/json' } })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (!data || !data.nurseries) return;
+
+                    var shown = [];
+                    section.querySelectorAll('[data-stat]').forEach(function (item) {
+                        var value = Number(data[item.dataset.stat]) || 0;
+                        if (!value) return;
+                        item.hidden = false;
+                        shown.push({ num: item.querySelector('.lp-stats__num'), value: value, digits: value % 1 ? 1 : 0 });
+                    });
+                    section.hidden = false;
+
+                    function draw(progress) {
+                        shown.forEach(function (s) { s.num.textContent = (s.value * progress).toFixed(s.digits); });
+                    }
+
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) {
+                        draw(1);
+                        return;
+                    }
+
+                    draw(0);
+                    var observer = new IntersectionObserver(function (entries) {
+                        if (!entries[0].isIntersecting) return;
+                        observer.disconnect();
+                        var start = null;
+                        requestAnimationFrame(function step(time) {
+                            start = start || time;
+                            var p = Math.min((time - start) / 1200, 1);
+                            draw(1 - Math.pow(1 - p, 3));
+                            if (p < 1) requestAnimationFrame(step);
+                        });
+                    }, { threshold: 0.4 });
+                    observer.observe(section);
+                })
+                .catch(function () {});
+        })();
+    </script>
     <script>
         // Parent reviews slide sideways, right to left, without stopping
         (function () {
@@ -197,28 +292,55 @@
                 return el;
             }
 
-            function build(reviews) {
-                track.replaceChildren(...reviews.map(card));
-                var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var items = [];
+            var builtCopies = 0;
 
-                if (!reduce) {
-                    // A second copy makes the loop seamless
-                    reviews.forEach(function (r) {
-                        var copy = card(r);
-                        copy.setAttribute('aria-hidden', 'true');
-                        track.appendChild(copy);
-                    });
-                    track.style.setProperty('--lp-rev-time', Math.max(reviews.length * 7, 28) + 's');
-                    track.classList.add('is-moving');
-                }
+            function hidden(r) {
+                var copy = card(r);
+                copy.setAttribute('aria-hidden', 'true');
+                return copy;
             }
+
+            function build() {
+                track.classList.remove('is-moving');
+                track.replaceChildren(...items.map(card));
+                builtCopies = 0;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                // One set must be at least as wide as the screen, or the strip would run out before it repeats
+                var style = getComputedStyle(track);
+                var step = track.firstElementChild.offsetWidth + parseFloat(style.columnGap || 0);
+                var copies = Math.max(1, Math.ceil(section.clientWidth / (step * items.length)));
+
+                for (var i = 1; i < copies; i++) items.forEach(function (r) { track.appendChild(hidden(r)); });
+                // The second set makes the loop seamless
+                for (var j = 0; j < copies; j++) items.forEach(function (r) { track.appendChild(hidden(r)); });
+                builtCopies = copies;
+
+                // The same speed (45px a second) however many cards there are
+                track.style.setProperty('--lp-rev-time', (step * items.length * copies / 45) + 's');
+                track.classList.add('is-moving');
+            }
+
+            // A wider window may need more copies
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    if (!items.length || !builtCopies) return;
+                    var step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0);
+                    if (step * items.length * builtCopies < section.clientWidth) build();
+                }, 250);
+            });
 
             fetch('/api/site/reviews', { headers: { Accept: 'application/json' } })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (data) {
                     if (!data || !data.reviews || !data.reviews.length) return;
-                    build(data.reviews);
+                    items = data.reviews;
+                    // shown first, so the cards can be measured
                     section.hidden = false;
+                    build();
                 })
                 .catch(function () {});
 
@@ -230,6 +352,7 @@
         })();
     </script>
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
+    <script src="{{ asset('js/notif-menu.js') }}"></script>
     <script src="{{ asset('js/site-nav.js') }}"></script>
     <script src="{{ asset('js/hero-slider.js') }}"></script>
     <script src="{{ asset('js/landing-motion.js') }}"></script>

@@ -10,50 +10,23 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="admin">
-    <div class="overlay" id="overlay"></div>
-    <aside class="sidebar">
-        <a href="/" class="sidebar__brand" aria-label="Hadanti">
-            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="sidebar__logo">
-            <div>
-                <div class="sidebar__name" data-i18n="login.brand"></div>
-                <div class="sidebar__sub" data-i18n="parent.panel"></div>
-            </div>
-        </a>
-        <nav class="sidebar__nav">
-            <a href="/parent/workplace" class="sidebar__link {{ request()->is('parent/workplace') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.workplace">موقع عملي</a>
-            <a href="/parent/children" class="sidebar__link {{ request()->is('parent/children') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.children">أطفالي</a>
-            <a href="/parent/nurseries" class="sidebar__link {{ request()->is('parent/nurseries') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.search">البحث عن حضانة</a>
-            <a href="/parent/bookings" class="sidebar__link {{ request()->is('parent/bookings') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.bookings">حجوزاتي</a>
-            <a href="/parent/report" class="sidebar__link {{ request()->is('parent/report') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.report">تقرير طفلي</a>
-            <a href="/parent/notifications"
-                class="sidebar__link {{ request()->is('parent/notifications') ? 'is-active' : '' }}">
-                <span data-i18n="parent.nav.notifications">الإشعارات</span>
-                <span class="badge badge--rejected" id="notifCount" style="display: none"></span>
-            </a>
-            <a href="/parent/payments" class="sidebar__link {{ request()->is('parent/payments*') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.payments">مدفوعاتي</a>
-            <a href="/parent/tickets" class="sidebar__link {{ request()->is('parent/tickets') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.tickets">الشكاوى والإلغاء</a>
-            <a href="/parent/profile" class="sidebar__link {{ request()->is('parent/profile') ? 'is-active' : '' }}"
-                data-i18n="parent.nav.profile">ملفي</a>
-        </nav>
-    </aside>
-
+<body class="admin parent-area">
     <div class="main">
         <header class="topbar">
-            <button type="button" id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
-            <div class="topbar__heading">
-                <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
-            </div>
+            <a href="/" class="topbar__brand" aria-label="Hadanti">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="">
+                <span data-i18n="login.brand"></span>
+            </a>
             <div class="topbar__user">
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
+                <div class="lp-bellwrap">
+                    <button type="button" id="navBell" class="btn btn--ghost notif lp-bell" aria-label="Notifications"
+                        aria-expanded="false" aria-controls="navNotif" hidden>
+                        <span class="notif__count" id="navBellCount" hidden></span>
+                    </button>
+                    @include('partials.notif-panel')
+                </div>
 
                 <div class="usermenu">
                     <button type="button" id="userBtn" class="usermenu__toggle" aria-expanded="false"
@@ -91,6 +64,12 @@
         </header>
 
         <main class="content">
+            @if (request()->is('parent/profile', 'parent/workplace', 'parent/children', 'parent/bookings', 'parent/report', 'parent/payments*', 'parent/tickets'))
+                @include('parent.partials.account')
+            @endif
+
+            @include('parent.partials.tabs')
+
             @yield('content')
         </main>
     </div>
@@ -98,10 +77,9 @@
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
     <script src="{{ asset('js/admin/helpers.js') }}"></script>
+    <script src="{{ asset('js/notif-menu.js') }}"></script>
     <script>
     const body = document.body;
-    document.getElementById('menuBtn').addEventListener('click', () => body.classList.toggle('menu-open'));
-    document.getElementById('overlay').addEventListener('click', () => body.classList.remove('menu-open'));
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
     const userBtn = document.getElementById('userBtn');
@@ -126,8 +104,9 @@
     });
 
     requireRole('parent');
+    // the list under the bell; this layout does the counting, so the menu does not poll
+    initNotifMenu('parent', localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token'), { poll: false });
 
-    const notifCount = document.getElementById('notifCount');
     let unread = null;
 
     async function refreshUnread() {
@@ -141,8 +120,9 @@
         if (unread !== null && data.count > unread) flash('parent.flash.newNotification');
 
         unread = data.count;
-        notifCount.textContent = unread;
-        notifCount.style.display = unread ? '' : 'none';
+        const badge = document.getElementById('navBellCount');
+        badge.textContent = unread > 99 ? '99+' : unread;
+        badge.hidden = !unread;
     }
 
     refreshUnread();

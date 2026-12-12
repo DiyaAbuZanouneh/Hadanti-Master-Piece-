@@ -178,6 +178,27 @@ class PublicSiteTest extends TestCase
             ->assertJsonPath('commission_rate', 12.5);
     }
 
+    public function test_stats_count_covered_regions_once_and_average_only_visible_reviews(): void
+    {
+        $nursery = $this->makeNursery(null, ['region' => 'Amman']);
+        $this->makeNursery(null, ['region' => 'Amman']);
+        $this->makeNursery(null, ['region' => 'Irbid']);
+        $this->makeNursery(null, ['region' => 'Zarqa', 'status' => 'pending']);
+
+        foreach ([[5, false], [4, false], [1, true]] as [$stars, $hidden]) {
+            $booking = $this->makeBooking('completed', ['nursery_id' => $nursery->id, 'nursery' => $nursery]);
+            Review::create([
+                'booking_id' => $booking->id, 'nursery_id' => $nursery->id, 'parent_id' => $booking->parent_id,
+                'stars' => $stars, 'is_hidden' => $hidden,
+            ]);
+        }
+
+        $this->getJson('/api/site/stats')
+            ->assertOk()
+            ->assertJsonPath('regions', 2)
+            ->assertJsonPath('rating', 4.5);
+    }
+
     // ---- FAQ ----
 
     public function test_only_active_questions_are_shown_in_their_order(): void

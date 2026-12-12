@@ -70,7 +70,7 @@ function card(n) {
 
     const book = mk('a', 'lp-btn', t('site.nurseries.book'));
     book.href = '/register';
-    book.dataset.signedInHref = '/parent/nurseries';
+    book.dataset.signedInHref = '/parent/nurseries?nursery=' + n.id;
 
     const body = mk('div', 'lp-nursery__body');
     body.append(
@@ -150,6 +150,15 @@ document.addEventListener('langchange', () => {
 });
 
 qInput.placeholder = t('site.nurseries.searchPlaceholder');
+
+// A link from the footer can ask for one area
+const wanted = new URLSearchParams(location.search).get('region');
+if (wanted) {
+    regions = [wanted];
+    renderRegions();
+    regionSelect.value = wanted;
+}
+
 load();
 </script>
 @endpush
