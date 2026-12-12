@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Nursery;
 use App\Models\Teacher;
 use App\Models\User;
@@ -74,6 +75,8 @@ class TeacherController extends Controller
             ]);
         });
 
+        $this->tellAboutClassroom($teacher);
+
         return response()->json([
             'message' => 'Teacher created',
             'teacher' => $teacher->load('user:id,name,email,phone', 'classroom:id,name'),
@@ -96,6 +99,10 @@ class TeacherController extends Controller
         }
 
         $teacher->update($data);
+
+        if ($teacher->wasChanged('classroom_id')) {
+            $this->tellAboutClassroom($teacher);
+        }
 
         return response()->json([
             'message' => 'Classroom assigned',
@@ -217,6 +224,22 @@ class TeacherController extends Controller
         return $disk->response($path);
     }
 
+
+    // The teacher sees under the bell which class is theirs now
+    private function tellAboutClassroom(Teacher $teacher): void
+    {
+        if (! $teacher->classroom_id) {
+            return;
+        }
+
+        Notification::create([
+            'user_id' => $teacher->user_id,
+            'type'    => 'classroom_assigned',
+            'title'   => 'You were assigned to a class',
+            'body'    => $teacher->classroom()->value('name'),
+            'link'    => '/teacher',
+        ]);
+    }
 
     // Own classroom only, and one teacher per classroom
     private function classroomRules(Nursery $nursery, ?Teacher $teacher = null): array

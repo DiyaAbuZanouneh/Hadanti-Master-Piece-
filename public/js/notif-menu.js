@@ -1,4 +1,4 @@
-// The notification list under the bell, shared by the public pages and the parent page
+// The notification list under the bell, shared by the public, parent and teacher pages
 (function () {
     // The stored titles are English; these show them in the page language
     var TITLE_KEYS = {
@@ -8,6 +8,9 @@
             subscription_suspended: 'owner.notif.suspended', booking_cancelled: 'owner.notif.cancelled',
             ticket_replied: 'parent.notif.ticketReplied', nursery_edited: 'owner.notif.edited',
             license_renewal_approved: 'owner.notif.renewalApproved', license_renewal_rejected: 'owner.notif.renewalRejected',
+        },
+        teacher: {
+            ticket_replied: 'parent.notif.ticketReplied', classroom_assigned: 'teacher.notif.assigned',
         },
         parent: {
             booking_accepted: 'parent.notif.accepted', booking_rejected: 'parent.notif.rejected',
@@ -21,11 +24,11 @@
     };
     var ALERT_KEYS = { 'Fever': 'teacher.alert.kind.fever', 'Fall': 'teacher.alert.kind.fall', 'Health alert': 'teacher.alert.kind.other' };
 
-    // The bell only for roles that have notifications (teachers have none). It opens a list on the same page.
+    // The bell opens a list on the same page
     window.initNotifMenu = function (role, token, options) {
         var bell = document.getElementById('navBell');
 
-        if (!bell || ['admin', 'owner', 'parent'].indexOf(role) === -1) return;
+        if (!bell || ['admin', 'owner', 'teacher', 'parent'].indexOf(role) === -1) return;
 
         var panel = document.getElementById('navNotif');
         var list = document.getElementById('navNotifList');

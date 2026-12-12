@@ -925,3 +925,57 @@ body.landing .lp-hero .lp-pal--end { bottom: auto; top: 22%; }
 
 /* The content starts below the wave (stronger than the footer rule in landing-motion.css) */
 body.landing footer.lp-footer { padding-block: calc(var(--wv-h) + 2.5rem) 0.9rem; }
+
+/* ===== Dark mode: one navy palette; the coloured blocks lose their brown and maroon ===== */
+html[data-theme="dark"] { --bg: #171626; --surface: #222136; --border: #423f60; --text: #f4f1fb; --muted: #c3bfd6; }
+html[data-theme="dark"] body.landing section.lp-why,
+html[data-theme="dark"] body.landing .lp-pagehead {
+    background:
+        radial-gradient(520px 320px at 10% 10%, rgba(236, 119, 75, 0.22), transparent 70%),
+        radial-gradient(520px 340px at 92% 96%, rgba(116, 206, 228, 0.13), transparent 70%),
+        #2a2846;
+}
+html[data-theme="dark"] body.landing section.lp-hero,
+html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
+    background:
+        linear-gradient(to right, rgba(33, 31, 56, 0.96) 0%, rgba(38, 36, 66, 0.88) 55%, rgba(38, 36, 66, 0.7) 100%),
+        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
+}
+html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
+    background:
+        linear-gradient(to left, rgba(33, 31, 56, 0.96) 0%, rgba(38, 36, 66, 0.88) 55%, rgba(38, 36, 66, 0.7) 100%),
+        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
+}
+html[data-theme="dark"] body.landing .lp-footer { background: #24223d; }
+html[data-theme="dark"] body.landing .lp-hero .lp-chip { background: rgba(34, 33, 54, 0.92); }
+html[data-theme="dark"] .lp-notif { background: #222136; color: #f4f1fb; }
+html[data-theme="dark"] .lp-stats__item { filter: brightness(0.9); }
+/* the button on the orange card had white text on white */
+html[data-theme="dark"] body.landing section a.lp-prog__btn { background: #fff; color: #b9481b; -webkit-text-fill-color: #b9481b; }
+html[data-theme="dark"] body.landing .lp-pp__card--hot .lp-plan__price small { color: #fff; }
+/* the faded two-colour heading is hard to read on navy */
+html[data-theme="dark"] body.landing .lp-edu h2.lp-edu__big { background: none; -webkit-text-fill-color: #f08a62; color: #f08a62; }
+
+/* ===== Account menu under the name and photo ===== */
+.lp-account { position: relative; }
+.lp-account:has(.lp-user[hidden]) { display: none; }
+button.lp-user { background: none; font: inherit; cursor: pointer; }
+.lp-user__caret { width: 8px; height: 8px; margin-inline-start: 0.15rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.2s ease; }
+.lp-user[aria-expanded="true"] .lp-user__caret { transform: translateY(2px) rotate(225deg); }
+.lp-menu { position: absolute; top: calc(100% + 12px); inset-inline-end: 0; z-index: 60; width: 260px; padding: 0.5rem; background: #fff; color: #343434; border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 18px 40px -12px rgba(20, 18, 34, 0.3); text-align: start; }
+.lp-menu[hidden], .lp-menu__item[hidden] { display: none; }
+.lp-menu__head { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.8rem 0.9rem; margin-bottom: 0.35rem; border-radius: 12px; background: rgba(236, 119, 75, 0.08); }
+.lp-menu__head strong { font-size: 0.98rem; }
+.lp-menu__head small { font-size: 0.82rem; opacity: 0.7; overflow-wrap: anywhere; }
+.lp-menu__item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.55rem 0.5rem; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
+.lp-menu__item:hover { background: rgba(125, 120, 140, 0.12); }
+.lp-menu__icon { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: rgba(125, 120, 140, 0.14); }
+.lp-menu__icon::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.lp-menu__icon--home { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'/%3E%3C/svg%3E"); }
+.lp-menu__icon--user { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z'/%3E%3C/svg%3E"); }
+.lp-menu__icon--out { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E"); }
+.lp-menu__item--danger { color: #dc2626; }
+.lp-menu__item--danger .lp-menu__icon { background: rgba(220, 38, 38, 0.1); }
+html[data-theme="dark"] .lp-menu { background: #222136; color: #f4f1fb; }
+html[data-theme="dark"] .lp-menu__item--danger { color: #ff8b8b; }
+@media (max-width: 600px) { .lp-user__caret { display: none; } .lp-menu { width: min(260px, 80vw); } }

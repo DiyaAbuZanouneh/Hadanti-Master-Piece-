@@ -88,8 +88,8 @@ class TicketController extends Controller
         if ($replied || $closed) {
             rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket)));
 
-            // Parents and owners also see it in their notifications; teachers have no such page
-            $link = ['parent' => '/parent/tickets', 'owner' => '/owner/support'][$ticket->user->role] ?? null;
+            // The sender also sees it under the bell
+            $link = ['parent' => '/parent/tickets', 'owner' => '/owner/support', 'teacher' => '/teacher/support'][$ticket->user->role] ?? null;
 
             if ($link) {
                 Notification::create([

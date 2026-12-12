@@ -1,11 +1,9 @@
 @extends('teacher.layouts.app')
 
-@section('title_key', 'teacher.nav.profile')
+@section('title_key', 'teacher.nav.info')
 
 @section('content')
 <div class="alert" id="pageError" hidden></div>
-
-@include('partials.profile', ['role' => 'teacher'])
 
 <div class="card card--section">
     <h2 class="chart__title" data-i18n="teacher.profile.info"></h2>

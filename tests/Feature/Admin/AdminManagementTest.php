@@ -354,14 +354,14 @@ class AdminManagementTest extends TestCase
         $this->assertSame('open', $ticket->fresh()->status);
     }
 
-    public function test_a_teachers_ticket_is_answered_by_mail_without_an_app_notification(): void
+    public function test_a_teachers_ticket_is_answered_by_mail_and_an_app_notification(): void
     {
         $teacher = $this->makeTeacher($this->makeNursery());
         $ticket = Ticket::create(['user_id' => $teacher->id, 'type' => 'inquiry', 'description' => '?', 'status' => 'open']);
 
         $this->patchJson("/api/admin/tickets/{$ticket->id}", ['status' => 'closed', 'admin_note' => 'Answer'])->assertOk();
 
-        $this->assertSame(0, Notification::where('user_id', $teacher->id)->count());
+        $this->assertSame(1, Notification::where('user_id', $teacher->id)->count());
     }
 
     public function test_the_ticket_list_filters_by_the_role_of_the_sender(): void

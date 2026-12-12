@@ -205,6 +205,10 @@ Route::middleware(['auth:sanctum', 'role:teacher'])->prefix('teacher')->group(fu
     // Everything else waits until the temporary password is replaced
     Route::middleware(EnsurePasswordChanged::class)->group(function () {
         Route::get('/class', [TeacherClassController::class, 'today']);
+        Route::get('/notifications', [AdminNotificationController::class, 'index']);
+        Route::get('/notifications/unread-count', [AdminNotificationController::class, 'unreadCount']);
+        Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead']);
+        Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'markRead']);
         Route::get('/tickets', [SupportTicketController::class, 'index']);
         Route::post('/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:5,60,teacher-ticket');
         Route::post('/tickets/{ticket}/withdraw', [SupportTicketController::class, 'withdraw']);

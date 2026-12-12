@@ -27,10 +27,33 @@
                 </button>
                 @include('partials.notif-panel')
             </div>
-            <a id="userChip" href="/" class="lp-user" hidden>
-                <span class="lp-user__avatar" id="userAvatar">👤</span>
-                <span class="lp-user__name" id="userName"></span>
-            </a>
+            <div class="lp-account">
+                <button type="button" id="userChip" class="lp-user" aria-expanded="false" aria-controls="accountMenu" hidden>
+                    <span class="lp-user__avatar" id="userAvatar">👤</span>
+                    <span class="lp-user__name" id="userName"></span>
+                    <span class="lp-user__caret" aria-hidden="true"></span>
+                </button>
+
+                <div class="lp-menu" id="accountMenu" hidden>
+                    <div class="lp-menu__head">
+                        <strong id="menuName"></strong>
+                        <small id="menuEmail"></small>
+                    </div>
+                    {{-- only the admin and the nursery owner have a dashboard entry --}}
+                    <a href="/" class="lp-menu__item" id="menuDashboard" hidden>
+                        <span class="lp-menu__icon lp-menu__icon--home" aria-hidden="true"></span>
+                        <span data-i18n="account.dashboard"></span>
+                    </a>
+                    <a href="/" class="lp-menu__item" id="menuProfile">
+                        <span class="lp-menu__icon lp-menu__icon--user" aria-hidden="true"></span>
+                        <span data-i18n="profile.title"></span>
+                    </a>
+                    <button type="button" class="lp-menu__item lp-menu__item--danger" id="menuLogout">
+                        <span class="lp-menu__icon lp-menu__icon--out" aria-hidden="true"></span>
+                        <span data-i18n="topbar.logout"></span>
+                    </button>
+                </div>
+            </div>
             <button type="button" id="navToggle" class="lp-icon-btn lp-nav__toggle" aria-label="Menu"
                 aria-expanded="false" aria-controls="navLinks">☰</button>
         </div>

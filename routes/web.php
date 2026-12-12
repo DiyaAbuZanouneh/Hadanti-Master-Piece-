@@ -44,7 +44,8 @@ Route::view('/parent/tickets', 'parent.tickets');
 Route::view('/parent/payments', 'parent.payments');
 Route::view('/admin/payments', 'admin.payments.index');
 Route::view('/admin/reviews', 'admin.reviews.index');
-Route::view('/teacher/profile', 'teacher.profile');
+Route::view('/teacher/profile', 'teacher.index'); // the first section, under the account boxes
+Route::view('/teacher/info', 'teacher.info');
 Route::view('/teacher/support', 'teacher.support');
 Route::view('/admin/commissions', 'admin.commissions.index');
 Route::view('/admin/cancellation-policy', 'admin.cancellation-policy.index');

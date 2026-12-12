@@ -125,8 +125,35 @@ function flash(key, type = 'success') {
     item.append(text, close);
     box.appendChild(item);
 
-    close.addEventListener('click', () => item.remove());
-    setTimeout(() => item.remove(), FLASH_MS);
+
+    // fades out, then goes; hovering or focusing it holds the clock
+    let left = FLASH_MS;
+    let started = 0;
+    let timer = null;
+
+    const leave = () => {
+        clearTimeout(timer);
+        item.classList.add('is-leaving');
+        setTimeout(() => item.remove(), 220);
+    };
+    const run = () => {
+        clearTimeout(timer);
+        started = Date.now();
+        timer = setTimeout(leave, left);
+        item.classList.remove('is-paused');
+    };
+    const hold = () => {
+        clearTimeout(timer);
+        left = Math.max(left - (Date.now() - started), 0);
+        item.classList.add('is-paused');
+    };
+
+    close.addEventListener('click', leave);
+    item.addEventListener('mouseenter', hold);
+    item.addEventListener('mouseleave', run);
+    item.addEventListener('focusin', hold);
+    item.addEventListener('focusout', run);
+    run();
 }
 
 // For messages that must survive a redirect

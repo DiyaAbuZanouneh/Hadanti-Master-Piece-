@@ -1,4 +1,4 @@
-{{-- The three boxes above every section of the parent's page: photo, own details, password.
+{{-- The three boxes above every section of the parent's and the teacher's page: photo, own details, password.
      Ids start with "acc" so they never clash with the section below. --}}
 <div class="acc-grid">
     <div class="card acc-box acc-photo">

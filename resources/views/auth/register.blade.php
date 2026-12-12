@@ -11,7 +11,9 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="login">
+<body class="login login--split">
+    @include('auth.partials.aside', ['photo' => 'images/kids/sq-03-1-1024x1024.jpg'])
+
     <header class="login__header">
         <a href="/" class="login__brand">
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
@@ -34,6 +36,19 @@
             <div class="alert" id="errorBox" hidden></div>
 
             <form id="registerForm">
+                <fieldset class="role-pick">
+                    <legend data-i18n="auth.role"></legend>
+                    @foreach (['parent', 'owner'] as $role)
+                        <label class="role-card">
+                            <input type="radio" name="role" value="{{ $role }}" @checked($role === 'parent')>
+                            <span class="role-card__body">
+                                <strong data-i18n="auth.role.{{ $role }}"></strong>
+                                <small data-i18n="auth.role.{{ $role }}Hint"></small>
+                            </span>
+                        </label>
+                    @endforeach
+                </fieldset>
+
                 <div class="form-group">
                     <label for="name" data-i18n="auth.name"></label>
                     <div class="field">
@@ -41,20 +56,6 @@
                             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />
                         </svg>
                         <input type="text" id="name" class="input" required maxlength="150" autocomplete="name">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="role" data-i18n="auth.role"></label>
-                    <div class="field">
-                        <svg class="field__icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8" />
-                        </svg>
-                        <select id="role" class="input" required>
-                            <option value="parent" data-i18n="auth.role.parent"></option>
-                            <option value="owner" data-i18n="auth.role.owner"></option>
-                        </select>
                     </div>
                 </div>
 
@@ -176,7 +177,7 @@
                     phone: document.getElementById('phone').value.trim() || null,
                     password,
                     password_confirmation: password,
-                    role: document.getElementById('role').value,
+                    role: document.querySelector('input[name="role"]:checked').value,
                 }),
             });
 

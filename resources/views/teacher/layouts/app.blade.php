@@ -10,39 +10,23 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="admin">
-    <div class="overlay" id="overlay"></div>
-    <aside class="sidebar">
-        <a href="/" class="sidebar__brand" aria-label="Hadanti">
-            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="sidebar__logo">
-            <div>
-                <div class="sidebar__name" data-i18n="login.brand"></div>
-                <div class="sidebar__sub" data-i18n="teacher.panel"></div>
-            </div>
-        </a>
-        <nav class="sidebar__nav">
-            <a href="/teacher" class="sidebar__link {{ request()->is('teacher') ? 'is-active' : '' }}"
-                data-i18n="teacher.nav.today">صفي اليوم</a>
-            <a href="/teacher/profile" class="sidebar__link {{ request()->is('teacher/profile') ? 'is-active' : '' }}"
-                data-i18n="teacher.nav.profile">ملفي</a>
-            <a href="/teacher/report" class="sidebar__link {{ request()->is('teacher/report') ? 'is-active' : '' }}"
-                data-i18n="teacher.nav.report">تقرير اليوم</a>
-            <a href="/teacher/activities" class="sidebar__link {{ request()->is('teacher/activities') ? 'is-active' : '' }}"
-                data-i18n="teacher.nav.activities">الأنشطة</a>
-            <a href="/teacher/support" class="sidebar__link {{ request()->is('teacher/support') ? 'is-active' : '' }}"
-                data-i18n="support.nav">الدعم</a>
-        </nav>
-    </aside>
-
+<body class="admin account-area">
     <div class="main">
         <header class="topbar">
-            <button type="button" id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
-            <div class="topbar__heading">
-                <h1 class="topbar__title" data-i18n="@yield('title_key')"></h1>
-            </div>
+            <a href="/" class="topbar__brand" aria-label="Hadanti">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="">
+                <span data-i18n="login.brand"></span>
+            </a>
             <div class="topbar__user">
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
+                <div class="lp-bellwrap">
+                    <button type="button" id="navBell" class="btn btn--ghost notif lp-bell" aria-label="Notifications"
+                        aria-expanded="false" aria-controls="navNotif" hidden>
+                        <span class="notif__count" id="navBellCount" hidden></span>
+                    </button>
+                    @include('partials.notif-panel')
+                </div>
 
                 <div class="usermenu">
                     <button type="button" id="userBtn" class="usermenu__toggle" aria-expanded="false"
@@ -74,6 +58,10 @@
         </header>
 
         <main class="content">
+            @include('partials.account-boxes')
+
+            @include('teacher.partials.tabs')
+
             @yield('content')
         </main>
     </div>
@@ -81,10 +69,8 @@
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
     <script src="{{ asset('js/admin/helpers.js') }}"></script>
+    <script src="{{ asset('js/notif-menu.js') }}"></script>
     <script>
-    const body = document.body;
-    document.getElementById('menuBtn').addEventListener('click', () => body.classList.toggle('menu-open'));
-    document.getElementById('overlay').addEventListener('click', () => body.classList.remove('menu-open'));
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
     const userBtn = document.getElementById('userBtn');
@@ -109,6 +95,26 @@
     });
 
     requireRole('teacher');
+    // the list under the bell; this layout does the counting, so the menu does not poll
+    initNotifMenu('teacher', localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token'), { poll: false });
+
+    let unread = null;
+
+    async function refreshUnread() {
+        const { ok, data } = await apiFetch('/teacher/notifications/unread-count');
+        if (!ok) return;
+
+        // something new arrived since the last check
+        if (unread !== null && data.count > unread) flash('parent.flash.newNotification');
+
+        unread = data.count;
+        const badge = document.getElementById('navBellCount');
+        badge.textContent = unread > 99 ? '99+' : unread;
+        badge.hidden = !unread;
+    }
+
+    refreshUnread();
+    setInterval(refreshUnread, 30000);
     </script>
     @stack('scripts')
 </body>

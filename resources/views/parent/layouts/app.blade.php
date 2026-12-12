@@ -10,7 +10,7 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="admin parent-area">
+<body class="admin account-area">
     <div class="main">
         <header class="topbar">
             <a href="/" class="topbar__brand" aria-label="Hadanti">
@@ -65,7 +65,7 @@
 
         <main class="content">
             @if (request()->is('parent/profile', 'parent/workplace', 'parent/children', 'parent/bookings', 'parent/report', 'parent/payments*', 'parent/tickets'))
-                @include('parent.partials.account')
+                @include('partials.account-boxes')
             @endif
 
             @include('parent.partials.tabs')

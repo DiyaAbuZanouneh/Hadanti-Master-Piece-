@@ -11,7 +11,9 @@
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
-<body class="login">
+<body class="login login--split">
+    @include('auth.partials.aside', ['photo' => 'images/kids/sq-02.jpg'])
+
     <header class="login__header">
         <a href="/" class="login__brand" aria-label="Hadanti">
             <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
