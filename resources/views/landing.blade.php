@@ -46,6 +46,72 @@
             </div>
         </section>
 
+        <section class="lp-section lp-section--alt lp-why" id="features">
+            <img class="lp-pal lp-pal--start lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <div class="lp-wrap">
+                <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
+                <div class="lp-why__grid">
+                    <article class="lp-why__item lp-why__item--yellow">
+                        <span class="lp-why__num">1</span>
+                        <h3 data-i18n="landing.f1"></h3>
+                        <p data-i18n="landing.f1Text"></p>
+                    </article>
+                    <article class="lp-why__item lp-why__item--purple">
+                        <span class="lp-why__num">2</span>
+                        <h3 data-i18n="landing.f4"></h3>
+                        <p data-i18n="landing.f4Text"></p>
+                    </article>
+                    <article class="lp-why__item lp-why__item--orange">
+                        <span class="lp-why__num">3</span>
+                        <h3 data-i18n="landing.f5"></h3>
+                        <p data-i18n="landing.f5Text"></p>
+                    </article>
+                    <article class="lp-why__item lp-why__item--red">
+                        <span class="lp-why__num">4</span>
+                        <h3 data-i18n="landing.f6"></h3>
+                        <p data-i18n="landing.f6Text"></p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section lp-section--lion" id="how">
+            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <img class="lp-pal lp-pal--end lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
+            <div class="lp-wrap lp-prog">
+                <div class="lp-prog__head">
+                    <p class="lp-prog__eyebrow" data-i18n="landing.how.eyebrow"></p>
+                    <h2 class="lp-prog__title" data-i18n="landing.how.title"></h2>
+                    <p class="lp-prog__sub" data-i18n="landing.how.sub"></p>
+                </div>
+                <div class="lp-road" aria-hidden="true">
+                    <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M125 30 C205 -4 295 -4 375 30 S545 64 625 30 S795 -4 875 30" /></svg>
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <article class="lp-prog__card">
+                        <img src="{{ asset('images/play/ico-05.png') }}" alt="" aria-hidden="true" loading="lazy">
+                        <h3 data-i18n="landing.how.parents"></h3>
+                        <p data-i18n="landing.how.parentsText"></p>
+                    </article>
+                <article class="lp-prog__card">
+                        <img src="{{ asset('images/play/ico-04.png') }}" alt="" aria-hidden="true" loading="lazy">
+                        <h3 data-i18n="landing.how.nurseries"></h3>
+                        <p data-i18n="landing.how.nurseriesText"></p>
+                    </article>
+                <article class="lp-prog__card">
+                        <img src="{{ asset('images/play/ico-06.png') }}" alt="" aria-hidden="true" loading="lazy">
+                        <h3 data-i18n="landing.how.teachers"></h3>
+                        <p data-i18n="landing.how.teachersText"></p>
+                    </article>
+                <article class="lp-prog__card">
+                        <img src="{{ asset('images/play/ico-07.png') }}" alt="" aria-hidden="true" loading="lazy">
+                        <h3 data-i18n="landing.how.admin"></h3>
+                        <p data-i18n="landing.how.adminText"></p>
+                    </article>
+            </div>
+        </section>
+
         <section class="lp-edu">
             <img class="lp-pal lp-pal--start lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
             <img class="lp-pal lp-pal--end lp-pal--sway lp-pal--dog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
@@ -108,72 +174,6 @@
                         </div>
                     </div>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="lp-section lp-section--lion" id="how">
-            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <div class="lp-wrap lp-prog">
-                <div class="lp-prog__head">
-                    <p class="lp-prog__eyebrow" data-i18n="landing.how.eyebrow"></p>
-                    <h2 class="lp-prog__title" data-i18n="landing.how.title"></h2>
-                    <p class="lp-prog__sub" data-i18n="landing.how.sub"></p>
-                </div>
-                <div class="lp-road" aria-hidden="true">
-                    <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M125 30 C205 -4 295 -4 375 30 S545 64 625 30 S795 -4 875 30" /></svg>
-                    <span></span><span></span><span></span><span></span>
-                </div>
-                <article class="lp-prog__card">
-                        <img src="{{ asset('images/play/ico-05.png') }}" alt="" aria-hidden="true" loading="lazy">
-                        <h3 data-i18n="landing.how.parents"></h3>
-                        <p data-i18n="landing.how.parentsText"></p>
-                    </article>
-                <article class="lp-prog__card">
-                        <img src="{{ asset('images/play/ico-04.png') }}" alt="" aria-hidden="true" loading="lazy">
-                        <h3 data-i18n="landing.how.nurseries"></h3>
-                        <p data-i18n="landing.how.nurseriesText"></p>
-                    </article>
-                <article class="lp-prog__card">
-                        <img src="{{ asset('images/play/ico-06.png') }}" alt="" aria-hidden="true" loading="lazy">
-                        <h3 data-i18n="landing.how.teachers"></h3>
-                        <p data-i18n="landing.how.teachersText"></p>
-                    </article>
-                <article class="lp-prog__card">
-                        <img src="{{ asset('images/play/ico-07.png') }}" alt="" aria-hidden="true" loading="lazy">
-                        <h3 data-i18n="landing.how.admin"></h3>
-                        <p data-i18n="landing.how.adminText"></p>
-                    </article>
-            </div>
-        </section>
-
-        <section class="lp-section lp-section--alt lp-why" id="features">
-            <img class="lp-pal lp-pal--start lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <div class="lp-wrap">
-                <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
-                <div class="lp-why__grid">
-                    <article class="lp-why__item lp-why__item--yellow">
-                        <span class="lp-why__num">1</span>
-                        <h3 data-i18n="landing.f1"></h3>
-                        <p data-i18n="landing.f1Text"></p>
-                    </article>
-                    <article class="lp-why__item lp-why__item--purple">
-                        <span class="lp-why__num">2</span>
-                        <h3 data-i18n="landing.f4"></h3>
-                        <p data-i18n="landing.f4Text"></p>
-                    </article>
-                    <article class="lp-why__item lp-why__item--orange">
-                        <span class="lp-why__num">3</span>
-                        <h3 data-i18n="landing.f5"></h3>
-                        <p data-i18n="landing.f5Text"></p>
-                    </article>
-                    <article class="lp-why__item lp-why__item--red">
-                        <span class="lp-why__num">4</span>
-                        <h3 data-i18n="landing.f6"></h3>
-                        <p data-i18n="landing.f6Text"></p>
-                    </article>
                 </div>
             </div>
         </section>
