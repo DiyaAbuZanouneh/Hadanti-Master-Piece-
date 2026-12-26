@@ -121,6 +121,10 @@
                     <h2 class="lp-prog__title" data-i18n="landing.how.title"></h2>
                     <p class="lp-prog__sub" data-i18n="landing.how.sub"></p>
                 </div>
+                <div class="lp-road" aria-hidden="true">
+                    <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M125 30 C205 -4 295 -4 375 30 S545 64 625 30 S795 -4 875 30" /></svg>
+                    <span></span><span></span><span></span><span></span>
+                </div>
                 <article class="lp-prog__card">
                         <img src="{{ asset('images/play/ico-05.png') }}" alt="" aria-hidden="true" loading="lazy">
                         <h3 data-i18n="landing.how.parents"></h3>

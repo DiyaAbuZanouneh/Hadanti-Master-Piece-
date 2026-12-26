@@ -1217,3 +1217,37 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
     body.landing .lp-nav__links a { font-size: 0.93rem; padding-inline: 0.45rem; }
     body.landing .lp-nav__row .lp-btn { padding-inline: 0.8rem; }
 }
+
+/* how it works: the heading on its own row, then the four cards side by side */
+#how .lp-prog { grid-template-columns: repeat(4, 1fr); }
+#how .lp-prog__head { grid-column: 1 / -1; text-align: center; padding-inline-end: 0; }
+@media (max-width: 1000px) { #how .lp-prog { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { #how .lp-prog { grid-template-columns: 1fr; } }
+
+/* ===== How it works: the road from card to card ===== */
+.lp-road { grid-column: 1 / -1; position: relative; height: 60px; margin-block: -0.4rem; }
+.lp-road svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lp-road path { fill: none; stroke: #edbf47; stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lp-road span { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0; margin-inline-start: -11px; border-radius: 50%; background: #ec774b; border: 4px solid var(--bg); box-sizing: border-box; inset-inline-start: 12.5%; }
+.lp-road span:nth-of-type(2) { inset-inline-start: 37.5%; }
+.lp-road span:nth-of-type(3) { inset-inline-start: 62.5%; }
+.lp-road span:nth-of-type(4) { inset-inline-start: 87.5%; }
+/* the road needs the four cards in one row */
+@media (max-width: 1000px) { .lp-road { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* drawn from the side the first card is on: the right in Arabic, the left in English */
+    .lp-walk .lp-road svg { clip-path: inset(-20px 0 -20px 100%); }
+    html[dir="ltr"] .lp-walk .lp-road svg { clip-path: inset(-20px 100% -20px 0); }
+    .lp-walk.is-walking .lp-road svg { clip-path: inset(-20px 0 -20px 0); transition: clip-path 2s linear; }
+    .lp-walk:not(.is-walking) .lp-road span, .lp-walk:not(.is-walking) .lp-prog__card { opacity: 0; }
+    .lp-walk.is-walking .lp-road span, .lp-walk.is-walking .lp-prog__card { animation: lp-step-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: var(--at); }
+    .lp-walk.is-walking .lp-prog__card img { animation: lp-wiggle 0.7s ease-in-out calc(var(--at) + 0.45s); }
+    /* each stop appears as the line reaches it */
+    .lp-walk span:nth-of-type(1), .lp-walk .lp-prog__card:nth-of-type(1) { --at: 0.25s; }
+    .lp-walk span:nth-of-type(2), .lp-walk .lp-prog__card:nth-of-type(2) { --at: 0.75s; }
+    .lp-walk span:nth-of-type(3), .lp-walk .lp-prog__card:nth-of-type(3) { --at: 1.25s; }
+    .lp-walk span:nth-of-type(4), .lp-walk .lp-prog__card:nth-of-type(4) { --at: 1.75s; }
+}
+@keyframes lp-step-in { from { opacity: 0; translate: 0 30px; scale: 0.85; } }
+@keyframes lp-wiggle { 20% { rotate: -12deg; } 45% { rotate: 10deg; } 70% { rotate: -5deg; } }

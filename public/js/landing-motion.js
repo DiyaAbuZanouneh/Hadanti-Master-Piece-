@@ -114,6 +114,19 @@
         arrival.observe(duo);
     }
 
+    // How it works: a road is drawn from card to card, once per page load.
+    var walk = document.querySelector('#how .lp-prog');
+
+    if (walk && 'IntersectionObserver' in window) {
+        walk.classList.add('lp-walk');
+        var start = new IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].intersectionRatio < 0.35) return;
+            walk.classList.add('is-walking');
+            start.disconnect();
+        }, { threshold: [0, 0.35] });
+        start.observe(walk);
+    }
+
     // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
     // Height, speed, waves and waiting time are new on every crossing.
     function between(min, max) {
