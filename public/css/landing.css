@@ -877,8 +877,9 @@ body.is-signed-in .lp-footer__user { display: inline; }
 
 /* ===== Animals on both sides of every section ===== */
 body.landing main { overflow-x: clip; }
-body.landing main > section { position: relative; }
-.lp-pal { position: absolute; z-index: 1; pointer-events: none; user-select: none; width: clamp(48px, 5vw, 96px); height: auto; }
+/* each section is its own stack, so z-index -1 puts an animal above the background and behind all content */
+body.landing main > section { position: relative; isolation: isolate; }
+.lp-pal { position: absolute; z-index: -1; pointer-events: none; user-select: none; width: clamp(48px, 5vw, 96px); height: auto; }
 .lp-pal--start { inset-inline-start: 6px; top: 16%; --out: 1; }
 .lp-pal--end { inset-inline-end: 6px; bottom: 9%; --out: -1; }
 html[dir="ltr"] .lp-pal--start { --out: -1; }
@@ -919,7 +920,13 @@ html[dir="ltr"] .lp-pal--end { --out: 1; }
 
 /* narrower screens have thinner margins beside the content */
 @media (max-width: 1300px) { .lp-pal { width: 52px; } .lp-pal--rabbit, .lp-pal--bunny2 { width: 40px; } .lp-pal--start, .lp-pal--end { inset-inline-start: 2px; } .lp-pal--end { inset-inline-start: auto; inset-inline-end: 2px; } }
-@media (max-width: 900px) { .lp-pal { display: none; } }
+/* phones: smaller, and one animal in each section, taking turns between the two sides */
+@media (max-width: 900px) {
+    .lp-pal, .lp-pal--rabbit, .lp-pal--bunny2, .lp-reviews .lp-pal--giraffe { width: 36px; }
+    body.landing main > section:nth-of-type(odd) > .lp-pal--end,
+    body.landing main > section:nth-of-type(even) > .lp-pal--start,
+    body.landing main > section > .lp-pal.lp-pal--extra { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .lp-pal { animation: none !important; } }
 .lp-hero .lp-pal--start { top: 15%; }
 body.landing #how .lp-pal--start { top: auto; bottom: 7%; }
@@ -1077,3 +1084,6 @@ html[data-theme="dark"] body.landing .lp-hero__media img, html[data-theme="dark"
 .lp-region { padding: 0.4rem 0.95rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
 .lp-region[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
 @media (max-width: 800px) { .lp-filters { grid-template-columns: 1fr 1fr; } .lp-filters #qInput, .lp-filters #sortSelect { grid-column: 1 / -1; } }
+
+/* swimming across: landing-motion.js moves it from one edge to the other */
+body.landing main > section > img.lp-pal.is-swimming { top: 0; bottom: auto; left: 0; right: auto; animation: none; will-change: transform; }
