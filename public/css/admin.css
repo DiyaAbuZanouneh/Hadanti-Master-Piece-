@@ -2372,3 +2372,8 @@ body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1
     body .modal[hidden] .modal__box { transform: translateY(100%); }
     @starting-style { body .modal:not([hidden]) .modal__box { transform: translateY(100%); } }
 }
+
+/* ===== Brand: the name looks the same everywhere ===== */
+.topbar__brand span, .login__name, body.admin .sidebar__name { color: #ec774b; font-weight: 800; }
+body.login.login--split .auth-aside__brand span { color: #fff; }
+.auth-aside .brand-slogan { margin: -1.4rem 0 auto; color: #fff; font-size: 1.05rem; font-weight: 600; }

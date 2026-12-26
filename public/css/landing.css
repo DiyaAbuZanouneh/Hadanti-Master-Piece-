@@ -1087,3 +1087,9 @@ html[data-theme="dark"] body.landing .lp-hero__media img, html[data-theme="dark"
 
 /* swimming across: landing-motion.js moves it from one edge to the other */
 body.landing main > section > img.lp-pal.is-swimming { top: 0; bottom: auto; left: 0; right: auto; animation: none; will-change: transform; }
+
+/* ===== Brand: the name looks the same everywhere ===== */
+body.landing .lp-brand span { color: var(--primary); font-weight: 800; }
+body.landing .lp-footer .lp-brand span { color: #fff; }
+body.landing .lp-footer .lp-brand__logo { background: #fff; padding: 4px; }
+body.landing .lp-footer .brand-slogan { font-size: 1.2rem; font-weight: 700; margin-block-end: 0.3rem; }

@@ -4,6 +4,7 @@
         <img src="{{ asset('images/logo-icon.png') }}" alt="">
         <span data-i18n="login.brand"></span>
     </a>
+    <p class="brand-slogan" data-i18n="brand.slogan"></p>
 
     <div class="auth-aside__text">
         <p class="auth-aside__title" data-i18n="login.tagline"></p>

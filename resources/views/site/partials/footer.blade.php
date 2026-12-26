@@ -14,6 +14,7 @@
                 <img src="{{ asset('images/logo-icon.png') }}" alt="" class="lp-brand__logo">
                 <span data-i18n="login.brand"></span>
             </a>
+            <p class="brand-slogan" data-i18n="brand.slogan"></p>
             <p data-i18n="footer.tagline"></p>
         </div>
 
