@@ -46,6 +46,8 @@
                 document.getElementById('guestBtns').hidden = true;
                 document.getElementById('userChip').hidden = false;
                 document.body.classList.add('is-signed-in');
+                // the footer's shortcuts for this role
+                document.querySelectorAll('.lp-footer [data-role="' + user.role + '"]').forEach(function (link) { link.hidden = false; });
                 applySignedInLinks();
                 window.initNotifMenu(user.role, token);
             })

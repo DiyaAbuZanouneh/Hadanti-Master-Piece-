@@ -30,16 +30,28 @@
         </nav>
 
         <nav class="lp-footer__links" aria-label="Account">
-            <h3 data-i18n="footer.account"></h3>
+            <h3><span class="lp-footer__guest" data-i18n="footer.account"></span><span class="lp-footer__user" data-i18n="footer.shortcuts"></span></h3>
+            <div class="lp-footer__list">
             <a class="lp-footer__guest" href="/login" data-i18n="landing.login"></a>
             <a class="lp-footer__guest" href="/register" data-i18n="landing.register"></a>
             <a class="lp-footer__guest" href="/register" data-i18n="footer.addNursery"></a>
-            <a class="lp-footer__user" href="/" data-signed-in-href="{home}" data-i18n="footer.panel"></a>
-        </nav>
-
-        <nav class="lp-footer__links" id="footerRegions" aria-label="Areas" hidden>
-            <h3 data-i18n="footer.regions"></h3>
-            <div class="lp-footer__list" id="footerRegionList"></div>
+            <a data-role="parent" href="/parent/bookings" data-i18n="parent.nav.bookings" hidden></a>
+            <a data-role="parent" href="/parent/children" data-i18n="parent.nav.children" hidden></a>
+            <a data-role="parent" href="/parent/report" data-i18n="parent.nav.report" hidden></a>
+            <a data-role="parent" href="/parent/tickets" data-i18n="parent.nav.tickets" hidden></a>
+            <a data-role="owner" href="/owner/bookings" data-i18n="owner.nav.bookings" hidden></a>
+            <a data-role="owner" href="/owner/classrooms" data-i18n="owner.nav.classrooms" hidden></a>
+            <a data-role="owner" href="/owner/earnings" data-i18n="owner.nav.earnings" hidden></a>
+            <a data-role="owner" href="/owner/support" data-i18n="support.nav" hidden></a>
+            <a data-role="teacher" href="/teacher" data-i18n="teacher.nav.today" hidden></a>
+            <a data-role="teacher" href="/teacher/report" data-i18n="teacher.nav.report" hidden></a>
+            <a data-role="teacher" href="/teacher/activities" data-i18n="teacher.nav.activities" hidden></a>
+            <a data-role="teacher" href="/teacher/support" data-i18n="support.nav" hidden></a>
+            <a data-role="admin" href="/admin/nurseries" data-i18n="nav.nurseries" hidden></a>
+            <a data-role="admin" href="/admin/bookings" data-i18n="nav.bookings" hidden></a>
+            <a data-role="admin" href="/admin/tickets" data-i18n="nav.tickets" hidden></a>
+            <a data-role="admin" href="/admin" data-i18n="footer.panel" hidden></a>
+            </div>
         </nav>
 
         <div class="lp-footer__social">
@@ -65,20 +77,3 @@
         © {{ date('Y') }} <span data-i18n="login.footer"></span>
     </div>
 </footer>
-<script>
-    // Areas that have an approved nursery; each opens the nurseries page filtered on it
-    fetch('/api/site/nurseries', { headers: { Accept: 'application/json' } })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-            if (!data || !data.regions || !data.regions.length) return;
-            var list = document.getElementById('footerRegionList');
-            data.regions.slice(0, 8).forEach(function (region) {
-                var link = document.createElement('a');
-                link.href = '/nurseries?region=' + encodeURIComponent(region);
-                link.textContent = region;
-                list.appendChild(link);
-            });
-            document.getElementById('footerRegions').hidden = false;
-        })
-        .catch(function () {});
-</script>

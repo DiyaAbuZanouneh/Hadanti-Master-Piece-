@@ -153,6 +153,19 @@
         hang.observe(rope);
     }
 
+    // Footer: the grass grows and the bunny pops up, once per page load.
+    var footer = document.querySelector('.lp-footer');
+
+    if (footer && 'IntersectionObserver' in window) {
+        footer.classList.add('lp-wake');
+        var wake = new IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].intersectionRatio < 0.35) return;
+            footer.classList.add('is-awake');
+            wake.disconnect();
+        }, { threshold: [0, 0.35] });
+        wake.observe(footer);
+    }
+
     // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
     // Height, speed, waves and waiting time are new on every crossing.
     function between(min, max) {
