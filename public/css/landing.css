@@ -1366,3 +1366,5 @@ body.landing .lp-why__strings { fill: none; stroke: #a89a8c; stroke-width: 1.6; 
 @keyframes lp-lift { from { opacity: 0; translate: 0 240px; } 30% { opacity: 1; } }
 @keyframes lp-bob { 50% { translate: 0 -12px; } }
 @keyframes lp-tug { 25% { rotate: 4deg; } 75% { rotate: -4deg; } }
+/* the role cards are framed like the "why" cards */
+body.landing #how .lp-prog__card { border: 3px solid #ec774b; border-radius: 26px; }
