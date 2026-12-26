@@ -100,6 +100,20 @@
         });
     }
 
+    // The two halves of the solutions section come in from the sides and meet.
+    // It plays once for each page load, the first time the section is reached.
+    var duo = document.querySelector('.lp-edu__grid');
+
+    if (duo && 'IntersectionObserver' in window) {
+        duo.classList.add('lp-meet');
+        var arrival = new IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].intersectionRatio < 0.3) return;
+            duo.classList.add('is-met');
+            arrival.disconnect();
+        }, { threshold: [0, 0.3] });
+        arrival.observe(duo);
+    }
+
     // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
     // Height, speed, waves and waiting time are new on every crossing.
     function between(min, max) {

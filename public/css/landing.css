@@ -1130,3 +1130,90 @@ body.landing .lp-hero__art .lp-deco--mushroom { z-index: 6; bottom: 70px; }
     body.landing .lp-hero__art .lp-deco--bunny { inset-inline: auto calc(50% - 310px); bottom: 10px; }
     body.landing .lp-hero__art .lp-deco--mushroom { inset-inline: calc(50% - 310px) auto; bottom: 90px; }
 }
+
+/* ===== Solutions section with the numbers inside it: one screen on a computer ===== */
+body.landing .lp-edu .lp-stats { padding: 0; }
+.lp-edu .lp-stats__row { gap: 0.6rem; }
+.lp-edu .lp-stats__item { flex: 1 1 100px; padding: 0.55rem 0.4rem; border-radius: 18px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.09); }
+.lp-edu .lp-stats__item strong { font-size: 1.8rem; }
+.lp-edu .lp-stats__item > span { margin-top: 0; font-size: 0.85rem; line-height: 1.4; }
+@media (min-width: 901px) {
+    body.landing .lp-edu { padding-block: 5.5rem 1.5rem; }
+    body.landing .lp-edu h2.lp-edu__big { margin-block: 0; font-size: clamp(2.4rem, 8.5vh, 6rem); line-height: 1.3; }
+    body.landing .lp-edu__grid { margin-top: 0.5rem; }
+    body.landing .lp-edu__photos { max-width: min(100%, 60vh); }
+    body.landing .lp-edu__title { margin-bottom: 0.8rem; font-size: clamp(1.5rem, 4.2vh, 2.8rem); }
+    body.landing .lp-edu__cards { margin-bottom: 1rem; gap: 0.7rem; }
+    body.landing .lp-edu__card { padding-block: 0.6rem; }
+    body.landing .lp-edu__card img { width: 50px; height: 50px; padding: 7px; }
+}
+
+/* the animals pass behind the cards, so the cards must not be see-through */
+body.landing .lp-edu__card { background: linear-gradient(var(--tint), var(--tint)), var(--bg); }
+
+/* sizes follow the screen height, so the section fills a tall screen and still fits a short one */
+@media (min-width: 901px) {
+    body.landing .lp-edu { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; }
+    body.landing .lp-edu__grid { margin-block-start: 2.5vh; }
+    body.landing .lp-edu__photos { max-width: min(100%, 66vh); }
+    body.landing .lp-edu__title { margin-bottom: 3vh; font-size: clamp(1.6rem, min(5.4vh, 3vw), 3.6rem); }
+    body.landing .lp-edu__cards { gap: 2vh 1rem; margin-bottom: 2.5vh; }
+    body.landing .lp-edu__card { padding-block: clamp(0.6rem, 2.8vh, 2.2rem); }
+    body.landing .lp-edu__card img { width: clamp(50px, 8.5vh, 88px); height: clamp(50px, 8.5vh, 88px); }
+    body.landing .lp-edu__card h3 { font-size: clamp(1.02rem, 2.4vh, 1.45rem); }
+    body.landing .lp-edu__card p { font-size: clamp(0.88rem, 2vh, 1.15rem); }
+    .lp-edu .lp-stats__item { padding-block: clamp(0.55rem, 2.6vh, 2rem); }
+    .lp-edu .lp-stats__item strong { font-size: clamp(1.8rem, 5.5vh, 3.4rem); }
+    .lp-edu .lp-stats__item > span { font-size: clamp(0.85rem, 2vh, 1.15rem); }
+}
+
+/* ===== Solutions: the photos and the text meet in the middle ===== */
+.lp-meet > * { --from: 60vw; opacity: 0; }
+/* the photos are on the right in Arabic and on the left in English */
+.lp-meet > .lp-edu__photos { transform: translateX(var(--from)); }
+.lp-meet > .lp-edu__text { transform: translateX(calc(var(--from) * -1)); }
+html[dir="ltr"] .lp-meet > * { --from: -60vw; }
+/* the move is only on the way in, so hiding them again is instant and never seen */
+.lp-meet.is-met > * { opacity: 1; transform: none; transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease; }
+/* one column on phones: a shorter slide */
+@media (max-width: 900px) {
+    .lp-meet > * { --from: 40vw; }
+    html[dir="ltr"] .lp-meet > * { --from: -40vw; }
+}
+
+/* the drawing stays inside the round tile: more room around it as the tile grows */
+body.landing .lp-edu__cards .lp-edu__card img { box-sizing: border-box; object-fit: contain; padding: clamp(12px, 2vh, 20px); }
+
+/* ===== Hero entrance, once per page load: the text line by line, then the photos are dealt ===== */
+@media (prefers-reduced-motion: no-preference) {
+    body.landing section.lp-hero .lp-hero__text h1.lp-title { animation: none; }
+    body.landing section.lp-hero .lp-hero__text .lp-badge,
+    body.landing section.lp-hero .lp-hero__text .lp-title > span,
+    body.landing section.lp-hero .lp-hero__text .lp-hero__sub { animation: lp-line-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+    body.landing section.lp-hero .lp-hero__text .lp-title > .lp-title__small { animation-delay: 0.15s; }
+    body.landing section.lp-hero .lp-hero__text .lp-title > .lp-title__big { animation-delay: 0.3s; }
+    body.landing section.lp-hero .lp-hero__text .lp-title > .lp-title__mid { animation-delay: 0.45s; }
+    body.landing section.lp-hero .lp-hero__text .lp-hero__sub { animation-delay: 0.6s; }
+    body.landing section.lp-hero .lp-brandtitle__mark path { animation-delay: 1s; }
+
+    /* the old fade of the whole art is replaced by the dealing; it still floats afterwards */
+    body.landing section.lp-hero .lp-hero__art { animation: lp-float 7s ease-in-out 2.6s infinite; }
+    /* translate, rotate and scale add to the transform that stacks the cards. Back card first, front card last */
+    .lp-stack__card:nth-child(-n+3) { animation: lp-deal 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .lp-stack__card:nth-child(3) { animation-delay: 1s; }
+    .lp-stack__card:nth-child(2) { animation-delay: 1.3s; }
+    .lp-stack__card:nth-child(1) { animation-delay: 1.6s; }
+}
+@keyframes lp-line-in { from { opacity: 0; translate: 0 34px; } }
+@keyframes lp-deal { from { opacity: 0; translate: calc(var(--fly) * 70vw) -60px; rotate: calc(var(--fly) * 40deg); scale: 1.1; } }
+
+/* bigger header links; they grow with the screen so they still fit before the menu button takes over */
+body.landing .lp-nav__links a { font-size: clamp(0.98rem, 1.25vw, 1.18rem); font-weight: 600; }
+@media (min-width: 1101px) and (max-width: 1300px) { body.landing .lp-nav__links a { padding-inline: 0.55rem; } }
+/* the account buttons stay on one line; between the menu breakpoint and wide screens everything sits tighter */
+body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
+@media (min-width: 1101px) and (max-width: 1300px) {
+    body.landing .lp-nav__links { gap: 0.1rem; }
+    body.landing .lp-nav__links a { font-size: 0.93rem; padding-inline: 0.45rem; }
+    body.landing .lp-nav__row .lp-btn { padding-inline: 0.8rem; }
+}

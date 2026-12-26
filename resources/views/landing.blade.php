@@ -57,9 +57,7 @@
                     <div class="lp-edu__ph lp-edu__ph--c"><img src="{{ asset('images/kids/sq-01-1024x1024.jpg') }}" alt="" loading="lazy"></div>
                 </div>
                 <div class="lp-edu__text">
-                    <p class="lp-edu__eyebrow" data-i18n="landing.edu.eyebrow"></p>
                     <h2 class="lp-edu__title" data-i18n="landing.edu.title"></h2>
-                    <p class="lp-edu__p" data-i18n="landing.edu.text"></p>
                     <ul class="lp-edu__cards">
                         <li class="lp-edu__card">
                             <img src="{{ asset('images/play/ico-08.png') }}" alt="" aria-hidden="true" loading="lazy">
@@ -90,30 +88,26 @@
                             </div>
                         </li>
                     </ul>
-                    <a class="lp-btn lp-btn--aqua" href="/nurseries" data-i18n="landing.edu.btn"></a>
-                </div>
-            </div>
-        </section>
-
-        <section class="lp-stats" id="stats" hidden>
-            <img class="lp-pal lp-pal--start lp-pal--hop lp-pal--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <div class="lp-wrap lp-stats__row">
-                <div class="lp-stats__item" data-stat="nurseries" hidden>
-                    <strong><span class="lp-stats__num">0</span></strong>
-                    <span data-i18n="landing.stat.nurseries"></span>
-                </div>
-                <div class="lp-stats__item" data-stat="regions" hidden>
-                    <strong><span class="lp-stats__num">0</span></strong>
-                    <span data-i18n="landing.stat.regions"></span>
-                </div>
-                <div class="lp-stats__item" data-stat="reviews" hidden>
-                    <strong><span class="lp-stats__num">0</span></strong>
-                    <span data-i18n="landing.stat.reviews"></span>
-                </div>
-                <div class="lp-stats__item" data-stat="rating" hidden>
-                    <strong><span class="lp-stats__num">0</span><i aria-hidden="true">★</i></strong>
-                    <span data-i18n="landing.stat.rating"></span>
+                    <div class="lp-stats" id="stats" hidden>
+                    <div class="lp-stats__row">
+                        <div class="lp-stats__item" data-stat="nurseries" hidden>
+                            <strong><span class="lp-stats__num">0</span></strong>
+                            <span data-i18n="landing.stat.nurseries"></span>
+                        </div>
+                        <div class="lp-stats__item" data-stat="regions" hidden>
+                            <strong><span class="lp-stats__num">0</span></strong>
+                            <span data-i18n="landing.stat.regions"></span>
+                        </div>
+                        <div class="lp-stats__item" data-stat="reviews" hidden>
+                            <strong><span class="lp-stats__num">0</span></strong>
+                            <span data-i18n="landing.stat.reviews"></span>
+                        </div>
+                        <div class="lp-stats__item" data-stat="rating" hidden>
+                            <strong><span class="lp-stats__num">0</span><i aria-hidden="true">★</i></strong>
+                            <span data-i18n="landing.stat.rating"></span>
+                        </div>
+                    </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -147,12 +141,6 @@
                         <h3 data-i18n="landing.how.admin"></h3>
                         <p data-i18n="landing.how.adminText"></p>
                     </article>
-                <article class="lp-prog__card lp-prog__card--cta">
-                    <img src="{{ asset('images/play/ico-09.png') }}" alt="" aria-hidden="true" loading="lazy">
-                    <h3 data-i18n="landing.how.ctaTitle"></h3>
-                    <p data-i18n="landing.how.ctaText"></p>
-                    <a class="lp-prog__btn" href="/register" data-i18n="landing.register"></a>
-                </article>
             </div>
         </section>
 
