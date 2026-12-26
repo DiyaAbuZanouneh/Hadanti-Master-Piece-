@@ -1,4 +1,6 @@
-<div dir="rtl" style="font-family: Tahoma, Arial, sans-serif">
+@extends('emails.layout')
+
+@section('content')
     <p>مرحباً {{ $ticket->user->name }}،</p>
 
     @if ($decision === 'approved')
@@ -22,4 +24,4 @@
     @if ($ticket->admin_note)
     <p style="white-space: pre-line">رد الإدارة: {{ $ticket->admin_note }}</p>
     @endif
-</div>
+@endsection

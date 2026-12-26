@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
     <link rel="stylesheet" href="{{ asset('css/landing-motion.css') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
+    @include('site.partials.share')
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 

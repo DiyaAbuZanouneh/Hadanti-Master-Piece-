@@ -1,4 +1,6 @@
-<div dir="rtl" style="font-family: Tahoma, Arial, sans-serif">
+@extends('emails.layout')
+
+@section('content')
     <p>مرحباً {{ $nursery->owner->name }}،</p>
 
     @if ($event === 'approved')
@@ -11,4 +13,4 @@
     @else
     <p>تمت إعادة تفعيل حضانة <strong>{{ $nursery->name }}</strong>.</p>
     @endif
-</div>
+@endsection
