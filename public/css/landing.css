@@ -1282,3 +1282,30 @@ body.landing .lp-why__num::after { content: ""; position: absolute; top: calc(10
 @keyframes lp-balloon { from { opacity: 0; translate: 0 260px; scale: 0.6; } 25% { opacity: 1; } }
 @keyframes lp-sway { 25% { rotate: 5deg; translate: 0 -6px; } 75% { rotate: -5deg; translate: 0 -2px; } }
 @keyframes lp-words { from { opacity: 0; translate: 0 16px; } }
+
+/* ===== Parent reviews: drawings pegged on a rope ===== */
+.lp-reviews__viewport { padding-block: 0 2rem; }
+.lp-reviews__track { position: relative; padding-top: 28px; align-items: flex-start; }
+.lp-reviews__track::before { content: ""; position: absolute; top: 13px; left: 0; right: 0; height: 3px; border-radius: 3px; background: #b98a52; }
+.lp-reviews__card { --tone: #edbf47; min-height: 250px; border: 0; border-radius: 6px 6px 18px 18px; transform-origin: 50% -14px; box-shadow: 0 8px 18px rgba(60, 40, 20, 0.09); }
+.lp-reviews__card[data-tone="1"] { --tone: #6fc191; }
+.lp-reviews__card[data-tone="2"] { --tone: #c488ce; }
+.lp-reviews__card[data-tone="3"] { --tone: #74cee4; }
+.lp-reviews__card, .lp-reviews__card:hover { background: color-mix(in srgb, var(--tone) 20%, var(--bg)); }
+.lp-reviews__who { border-top-color: color-mix(in srgb, var(--tone) 70%, var(--bg)); }
+/* the peg */
+.lp-reviews__card::after { content: ""; position: absolute; top: -24px; left: 50%; width: 14px; height: 40px; margin-left: -7px; border-radius: 4px; background: linear-gradient(to bottom, #ec774b 17px, #8a5a2e 17px 21px, #ec774b 21px); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lp-rope:not(.is-hung) .lp-reviews__card { opacity: 0; }
+    .lp-rope.is-hung .lp-reviews__card { animation: lp-hang 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) var(--hang, 0s) backwards, lp-swing 4s ease-in-out var(--sway, 0s) infinite; }
+    .lp-reviews__card:nth-child(2) { --hang: 0.18s; }
+    .lp-reviews__card:nth-child(3) { --hang: 0.36s; }
+    .lp-reviews__card:nth-child(4) { --hang: 0.54s; }
+    .lp-reviews__card:nth-child(5) { --hang: 0.72s; }
+    .lp-reviews__card:nth-child(3n+2) { --sway: -1.3s; }
+    .lp-reviews__card:nth-child(3n) { --sway: -2.6s; }
+    .lp-reviews__viewport:hover .lp-reviews__card { animation-play-state: paused; }
+}
+@keyframes lp-hang { from { opacity: 0; translate: 0 -70px; } }
+@keyframes lp-swing { 0%, 100% { rotate: -2.2deg; } 50% { rotate: 2.2deg; } }

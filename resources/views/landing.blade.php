@@ -247,6 +247,8 @@
             function card(r) {
                 var el = document.createElement('article');
                 el.className = 'lp-reviews__card';
+                // the colour follows the review, so a repeated copy looks the same and the loop has no jump
+                el.dataset.tone = items.indexOf(r) % 4;
                 el.setAttribute('dir', document.documentElement.getAttribute('dir') || 'rtl');
 
                 var stars = document.createElement('div');

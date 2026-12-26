@@ -140,6 +140,19 @@
         release.observe(why);
     }
 
+    // Parent reviews: the cards are hung on the rope once per page load.
+    var rope = document.getElementById('reviews');
+
+    if (rope && 'IntersectionObserver' in window) {
+        rope.classList.add('lp-rope');
+        var hang = new IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].intersectionRatio < 0.3) return;
+            rope.classList.add('is-hung');
+            hang.disconnect();
+        }, { threshold: [0, 0.3] });
+        hang.observe(rope);
+    }
+
     // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
     // Height, speed, waves and waiting time are new on every crossing.
     function between(min, max) {
