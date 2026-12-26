@@ -159,28 +159,18 @@
                         <h3 data-i18n="landing.f1"></h3>
                         <p data-i18n="landing.f1Text"></p>
                     </article>
-                    <article class="lp-why__item lp-why__item--blue">
-                        <span class="lp-why__num">2</span>
-                        <h3 data-i18n="landing.f2"></h3>
-                        <p data-i18n="landing.f2Text"></p>
-                    </article>
-                    <article class="lp-why__item lp-why__item--green">
-                        <span class="lp-why__num">3</span>
-                        <h3 data-i18n="landing.f3"></h3>
-                        <p data-i18n="landing.f3Text"></p>
-                    </article>
                     <article class="lp-why__item lp-why__item--purple">
-                        <span class="lp-why__num">4</span>
+                        <span class="lp-why__num">2</span>
                         <h3 data-i18n="landing.f4"></h3>
                         <p data-i18n="landing.f4Text"></p>
                     </article>
                     <article class="lp-why__item lp-why__item--orange">
-                        <span class="lp-why__num">5</span>
+                        <span class="lp-why__num">3</span>
                         <h3 data-i18n="landing.f5"></h3>
                         <p data-i18n="landing.f5Text"></p>
                     </article>
                     <article class="lp-why__item lp-why__item--red">
-                        <span class="lp-why__num">6</span>
+                        <span class="lp-why__num">4</span>
                         <h3 data-i18n="landing.f6"></h3>
                         <p data-i18n="landing.f6Text"></p>
                     </article>

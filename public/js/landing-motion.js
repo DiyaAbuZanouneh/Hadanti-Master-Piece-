@@ -127,6 +127,19 @@
         start.observe(walk);
     }
 
+    // Why Hadanti: the numbers are balloons that rise once per page load.
+    var why = document.querySelector('.lp-why__grid');
+
+    if (why && 'IntersectionObserver' in window) {
+        why.classList.add('lp-balloons');
+        var release = new IntersectionObserver(function (entries) {
+            if (entries[entries.length - 1].intersectionRatio < 0.5) return;
+            why.classList.add('is-up');
+            release.disconnect();
+        }, { threshold: [0, 0.5] });
+        release.observe(why);
+    }
+
     // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
     // Height, speed, waves and waiting time are new on every crossing.
     function between(min, max) {
