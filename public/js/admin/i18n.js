@@ -2750,6 +2750,8 @@ applyLang();
 const langBtn = document.getElementById('langBtn');
 if (langBtn) {
     langBtn.addEventListener('click', () => {
-        setLang(getLang() === 'ar' ? 'en' : 'ar');
+        const next = getLang() === 'ar' ? 'en' : 'ar';
+        // Arabic comes in from the right, English from the left
+        switchWithMotion('lang', langBtn, () => setLang(next), next === 'ar' ? 70 : -70);
     });
 }
