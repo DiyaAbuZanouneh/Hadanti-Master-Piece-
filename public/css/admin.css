@@ -556,11 +556,11 @@ html[data-theme="dark"] {
     color-scheme: dark;
     --primary: #ec774b;
     --primary-dark: #d4592f;
-    --bg: #1c1a26;
-    --surface: #26233a;
-    --text: #f4f1fb;
-    --muted: #b2adc7;
-    --border: #3a3652;
+    --bg: #1c1917;
+    --surface: #28231f;
+    --text: #f8f2ec;
+    --muted: #cbbfb4;
+    --border: #463c34;
 }
 
 html[data-theme="dark"] .input {
@@ -689,12 +689,12 @@ html[data-theme="dark"] .input {
         --brand-dark: #a6e0ee;
         --brand-soft: #1f3640;
         --sun: #edbf47;
-        --bg: #1c1a26;
-        --surface: #26233a;
-        --text: #f4f1fb;
-        --muted: #b2adc7;
-        --border: #3a3652;
-        --hover: #302d46;
+        --bg: #1c1917;
+        --surface: #28231f;
+        --text: #f8f2ec;
+        --muted: #cbbfb4;
+        --border: #463c34;
+        --hover: #352e29;
     }
 
     /* Sidebar */
@@ -953,12 +953,12 @@ body.login {
 }
 
 html[data-theme="dark"] body.login {
-    --bg: #1c1a26;
-    --surface: #26233a;
-    --text: #f4f1fb;
-    --muted: #b2adc7;
-    --border: #3a3652;
-    --soft: #302d46;
+    --bg: #1c1917;
+    --surface: #28231f;
+    --text: #f8f2ec;
+    --muted: #cbbfb4;
+    --border: #463c34;
+    --soft: #352e29;
     --accent: #f59a72;
 }
 
@@ -1829,7 +1829,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
         --shadow-md: 0 6px 18px rgba(80, 55, 35, 0.1);
         --radius: 12px;
     }
-    html[data-theme="dark"] body.admin { --side: #15131f; --side-text: rgba(244, 241, 251, 0.85); }
 
     /* ---- Shell: sidebar ---- */
     body.admin .sidebar {
@@ -2099,9 +2098,6 @@ body.login .login__main::before { max-width: clamp(320px, 38vw, 640px); min-heig
 /* ===== Palette cleanup: template colors only, consistent dark mode ===== */
 @media screen {
     .badge--in_progress, .badge--accepted, .badge--role-teacher, .badge--type-inquiry, .badge--booking-daily, .badge--pay-payment { background: #f3e6f6; color: #8a4a98; }
-    html[data-theme="dark"] body.admin .sidebar__link.is-active { background: rgba(236, 119, 75, 0.22); color: #fff; }
-    html[data-theme="dark"] body.admin .sidebar__link:hover { background: rgba(255, 255, 255, 0.07); }
-    html[data-theme="dark"] body.admin .sidebar__brand { border-block-end-color: rgba(255, 255, 255, 0.08); }
     html[data-theme="dark"] .badge--approved, html[data-theme="dark"] .badge--active, html[data-theme="dark"] .badge--closed, html[data-theme="dark"] .badge--paid,
     html[data-theme="dark"] .badge--role-owner, html[data-theme="dark"] .badge--type-suggestion { background: rgba(116, 206, 228, 0.16); color: #8fdcec; }
     html[data-theme="dark"] .badge--pending, html[data-theme="dark"] .badge--open, html[data-theme="dark"] .badge--role-parent, html[data-theme="dark"] .badge--pay-refund { background: rgba(237, 191, 71, 0.18); color: #f3cf6a; }
@@ -2164,7 +2160,7 @@ body.login .login__main::before { max-width: clamp(320px, 38vw, 640px); min-heig
 }
 @media (prefers-reduced-motion: reduce) { .lp-notif { animation: none; } }
 .lp-notif { background: #fff; color: #343434; }
-html[data-theme="dark"] .lp-notif { background: #221f2e; color: #f1eef6; }
+html[data-theme="dark"] .lp-notif { background: #28231f; color: #f8f2ec; }
 html[data-theme="dark"] .lp-notif__item.is-unread { background: rgba(236, 119, 75, 0.16); }
 .lp-notif__title, .lp-notif__body { unicode-bidi: plaintext; }
 
@@ -2252,13 +2248,12 @@ html[data-theme="dark"] body.login.login--split .alert:not([hidden]) { color: #f
 /* the phone takes a full row, so the two password fields sit side by side */
 body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1 / -1; }
 
-/* ===== Dark mode: one navy palette for every dashboard and sign-in page ===== */
+/* ===== Dark mode: one warm palette for every dashboard and sign-in page ===== */
 @media screen {
     html[data-theme="dark"], html[data-theme="dark"] body.admin, html[data-theme="dark"] body.login {
-        --bg: #171626; --surface: #222136; --border: #423f60; --text: #f4f1fb; --muted: #c3bfd6; --hover: #2e2c47; --soft: #2e2c47;
+        --bg: #1c1917; --surface: #28231f; --border: #463c34; --text: #f8f2ec; --muted: #cbbfb4; --hover: #352e29; --soft: #352e29;
     }
-    html[data-theme="dark"] body.admin { --side: #100f1c; }
-    html[data-theme="dark"] .lp-notif { background: #222136; color: #f4f1fb; }
+    html[data-theme="dark"] .lp-notif { background: #28231f; color: #f8f2ec; }
     html[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) saturate(0.75) contrast(1.1); }
 }
 
