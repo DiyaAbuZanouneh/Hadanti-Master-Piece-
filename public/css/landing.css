@@ -1189,7 +1189,8 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
     /* drawn from the side the first card is on: the right in Arabic, the left in English */
     .lp-walk .lp-road svg { clip-path: inset(-20px 0 -20px 100%); }
     html[dir="ltr"] .lp-walk .lp-road svg { clip-path: inset(-20px 100% -20px 0); }
-    .lp-walk.is-walking .lp-road svg { clip-path: inset(-20px 0 -20px 0); transition: clip-path 2s linear; }
+    /* "html" lifts this above the English starting rule, which otherwise kept the line hidden */
+    html .lp-walk.is-walking .lp-road svg { clip-path: inset(-20px 0 -20px 0); transition: clip-path 2s linear; }
     .lp-walk:not(.is-walking) .lp-road span, .lp-walk:not(.is-walking) .lp-prog__card { opacity: 0; }
     .lp-walk.is-walking .lp-road span, .lp-walk.is-walking .lp-prog__card { animation: lp-step-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: var(--at); }
     .lp-walk.is-walking .lp-prog__card img { animation: lp-wiggle 0.7s ease-in-out calc(var(--at) + 0.45s); }

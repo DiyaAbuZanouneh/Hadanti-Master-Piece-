@@ -62,7 +62,20 @@ function switchWithMotion(kind, button, change, shift = 0) {
     root.style.setProperty('--vt-to', back ? 'polygon(100% 100%, -100% 100%, 100% -100%)' : 'polygon(0 0, 200% 0, 0 200%)');
     root.dataset.vt = kind;
 
-    document.startViewTransition(update).finished.finally(() => delete root.dataset.vt);
+    // many blocks keep their colors in both themes, so the circle gets a lit edge that shows over them too
+    let ring = null;
+    const withRing = () => {
+        update();
+        if (kind !== 'theme') return;
+        ring = document.createElement('div');
+        ring.className = 'vt-ring';
+        document.body.appendChild(ring);
+    };
+
+    document.startViewTransition(withRing).finished.finally(() => {
+        delete root.dataset.vt;
+        ring?.remove();
+    });
 }
 
 // Here and not in a stylesheet, because this file is on every page whichever CSS it loads
@@ -74,6 +87,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     html[data-vt="lang"]::view-transition-old(root) { animation: none; }
     html[data-vt="lang"]::view-transition-new(root) { animation: vt-sweep 3.2s cubic-bezier(0.35, 0.1, 0.65, 0.9) both; }
     @keyframes vt-circle { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
+    .vt-ring { position: fixed; z-index: 2147483647; left: var(--vt-x); top: var(--vt-y); translate: -50% -50%; box-sizing: border-box; border-radius: 50%; pointer-events: none;
+        border: 6px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 30px 6px rgba(237, 191, 71, 0.7); animation: vt-ring 0.75s ease-in-out both; }
+    @keyframes vt-ring { from { width: 0; height: 0; } to { width: calc(var(--vt-r) * 2); height: calc(var(--vt-r) * 2); } }
     @keyframes vt-sweep { from { clip-path: var(--vt-from); } to { clip-path: var(--vt-to); } }
     html body #themeBtn.vt-spin::before, html body #langBtn.vt-spin::before { animation: vt-spin 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
     html body #langBtn.vt-spin { animation: vt-flip 2s ease-in-out !important; }
