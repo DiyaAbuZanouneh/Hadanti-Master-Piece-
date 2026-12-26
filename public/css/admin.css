@@ -1,4 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Capriola&family=Love+Ya+Like+A+Sister&family=Lemonada:wght@400;600;700&family=Rakkas&family=Source+Sans+Pro:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap");
+
+/* One font for Arabic and English across the whole site */
+:root { --font: "Baloo Bhaijaan 2", Tahoma, "Segoe UI", Arial, sans-serif; }
+button, input, select, textarea { font-family: inherit; }
 
 * {
     box-sizing: border-box;
@@ -22,7 +26,7 @@
 }
 
 body {
-    font-family: Tajawal, Tahoma, "Segoe UI", Arial, sans-serif;
+    font-family: var(--font);
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -2050,9 +2054,9 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 }
 
 /* ===== Kindergarten theme: fonts and auth layout ===== */
-body { font-family: "Source Sans Pro", Tajawal, Tahoma, "Segoe UI", Arial, sans-serif; }
-h1, h2, .login__title { font-family: "Love Ya Like A Sister", Capriola, Lemonada, Tajawal, Tahoma, sans-serif; letter-spacing: 0.01em; }
-.login__name, .sidebar__brand span, .btn, .login__badge { font-family: Capriola, Lemonada, "Source Sans Pro", Tajawal, Tahoma, sans-serif; }
+body { font-family: var(--font); }
+h1, h2, .login__title { font-family: var(--font); letter-spacing: 0; }
+.login__name, .sidebar__brand span, .btn, .login__badge { font-family: var(--font); }
 
 body.login .login__main {
     width: 100%;
@@ -2208,7 +2212,7 @@ body.login.login--split:has(#registerForm) .login__card { max-width: 540px !impo
 body.login.login--split .login__card::before, body.login.login--split .login__card::after { content: none !important; }
 body.login.login--split .login__hero-logo { display: none; }
 
-body.login.login--split, body.login.login--split h1, body.login.login--split .btn, body.login.login--split .login__name, body.login.login--split .auth-aside__brand, body.login.login--split .auth-aside__title { font-family: "Source Sans Pro", Tajawal, Tahoma, "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+body.login.login--split, body.login.login--split h1, body.login.login--split .btn, body.login.login--split .login__name, body.login.login--split .auth-aside__brand, body.login.login--split .auth-aside__title { font-family: var(--font); letter-spacing: 0; }
 body.login.login--split .login__title { font-size: 1.9rem; font-weight: 800; text-align: start; margin: 0 0 0.35rem; }
 body.login.login--split .login__subtitle { text-align: start; font-size: 0.95rem; margin: 0 0 1.5rem; }
 body.login.login--split .form-group label { font-weight: 600; font-size: 0.9rem; }
