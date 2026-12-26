@@ -39,7 +39,7 @@ function switchWithMotion(kind, button, change, shift = 0) {
         button.classList.remove('vt-spin');
         void button.offsetWidth; // so the spin starts over on a quick second click
         button.classList.add('vt-spin');
-        setTimeout(() => button.classList.remove('vt-spin'), 3300);
+        setTimeout(() => button.classList.remove('vt-spin'), 2300);
     };
 
     // older browsers only get the spinning button
@@ -85,15 +85,15 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     html[data-vt="theme"]::view-transition-old(root) { animation: none; }
     html[data-vt="theme"]::view-transition-new(root) { animation: vt-circle 0.75s ease-in-out both; }
     html[data-vt="lang"]::view-transition-old(root) { animation: none; }
-    html[data-vt="lang"]::view-transition-new(root) { animation: vt-sweep 3.2s cubic-bezier(0.35, 0.1, 0.65, 0.9) both; }
+    html[data-vt="lang"]::view-transition-new(root) { animation: vt-sweep 2.2s cubic-bezier(0.35, 0.1, 0.65, 0.9) both; }
     @keyframes vt-circle { from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); } to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); } }
     .vt-ring { position: fixed; z-index: 2147483647; left: var(--vt-x); top: var(--vt-y); translate: -50% -50%; box-sizing: border-box; border-radius: 50%; pointer-events: none;
         border: 6px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 30px 6px rgba(237, 191, 71, 0.7); animation: vt-ring 0.75s ease-in-out both; }
     @keyframes vt-ring { from { width: 0; height: 0; } to { width: calc(var(--vt-r) * 2); height: calc(var(--vt-r) * 2); } }
     @keyframes vt-sweep { from { clip-path: var(--vt-from); } to { clip-path: var(--vt-to); } }
     html body #themeBtn.vt-spin::before, html body #langBtn.vt-spin::before { animation: vt-spin 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
-    html body #langBtn.vt-spin { animation: vt-flip 2s ease-in-out !important; }
-    html body #langBtn.vt-spin::before { animation-duration: 2.6s !important; }
+    html body #langBtn.vt-spin { animation: vt-flip 1.4s ease-in-out !important; }
+    html body #langBtn.vt-spin::before { animation-duration: 1.8s !important; }
     @keyframes vt-spin { from { transform: rotate(-360deg) scale(0.3); } 60% { transform: rotate(20deg) scale(1.45); } }
     @keyframes vt-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg) scale(1.15); } 100% { transform: rotateX(0); } }
 </style>`);
