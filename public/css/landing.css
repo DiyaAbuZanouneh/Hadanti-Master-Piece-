@@ -267,12 +267,6 @@ body.landing section.lp-hero {
     padding-block: 9rem 4.5rem;
     border-radius: 0 0 56px 56px;
 }
-html[data-theme="dark"] body.landing section.lp-hero {
-    background:
-        radial-gradient(520px 320px at 12% 18%, rgba(111, 193, 145, 0.18), transparent 70%),
-        radial-gradient(520px 340px at 92% 96%, rgba(237, 191, 71, 0.16), transparent 70%),
-        linear-gradient(115deg, #9a4a2a 0%, #5b3a45 55%, #2f2b45 100%);
-}
 body.landing .lp-eyebrow {
     margin: 0 0 0.6rem; font-family: var(--font);
     font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; opacity: 0.95;
@@ -291,7 +285,6 @@ body.landing .lp-btn--green { background: #6fc191; border-color: #6fc191; }
 body.landing .lp-btn--aqua:hover { background: #55bad3; }
 body.landing .lp-btn--green:hover { background: #55ac78; }
 body.landing .lp-hero .lp-chip { background: rgba(255, 255, 255, 0.92); color: #343434; }
-html[data-theme="dark"] body.landing .lp-hero .lp-chip { background: rgba(38, 35, 58, 0.9); color: #f4f1fb; }
 
 /* organic photo with a blue blob behind it */
 body.landing .lp-hero__art { isolation: isolate; max-width: 460px; margin-inline: auto; }
@@ -321,12 +314,10 @@ body.landing .lp-card { border-radius: 26px; }
 
 /* footer and public page headers */
 body.landing .lp-footer { background: #ec774b; color: #fff; border: 0; border-radius: 40px 40px 0 0; margin-block-start: 3rem; }
-html[data-theme="dark"] body.landing .lp-footer { background: #5b3a45; }
 body.landing .lp-pagehead {
     background: linear-gradient(115deg, #ec774b, #f3a287); color: #fff; margin-block-start: -86px;
     padding-block: 8rem 2.6rem; border-radius: 0 0 44px 44px; margin-block-end: 1rem;
 }
-html[data-theme="dark"] body.landing .lp-pagehead { background: linear-gradient(115deg, #9a4a2a, #5b3a45); }
 body.landing .lp-pagehead h1, body.landing .lp-pagehead p { color: #fff; }
 body.landing .lp-pagehead::after { top: auto; bottom: -10px; width: 96px; height: 76px; }
 body.landing .lp-hero .lp-search__title { color: var(--text); }
@@ -387,17 +378,6 @@ body.landing section.lp-hero {
 html[dir="rtl"] body.landing section.lp-hero {
     background:
         linear-gradient(to left, rgba(236, 119, 75, 0.95) 0%, rgba(238, 130, 90, 0.82) 45%, rgba(243, 160, 130, 0.5) 100%),
-        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
-}
-html[data-theme="dark"] body.landing section.lp-hero,
-html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
-    background:
-        linear-gradient(to right, rgba(154, 74, 42, 0.95) 0%, rgba(91, 58, 69, 0.88) 55%, rgba(47, 43, 69, 0.8) 100%),
-        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
-}
-html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
-    background:
-        linear-gradient(to left, rgba(154, 74, 42, 0.95) 0%, rgba(91, 58, 69, 0.88) 55%, rgba(47, 43, 69, 0.8) 100%),
         url("../images/kids/hero-paint.jpg") center / cover no-repeat;
 }
 
@@ -606,12 +586,6 @@ body.landing section.lp-edu {
         radial-gradient(460px 300px at 62% 8%, rgba(116, 206, 228, 0.35), transparent 70%),
         radial-gradient(520px 340px at 92% 96%, rgba(237, 191, 71, 0.38), transparent 70%),
         linear-gradient(115deg, #e86a3d 0%, #ec774b 50%, #f08a62 100%);
-}
-html[data-theme="dark"] body.landing section.lp-edu {
-    background:
-        radial-gradient(520px 320px at 12% 18%, rgba(111, 193, 145, 0.18), transparent 70%),
-        radial-gradient(520px 340px at 92% 96%, rgba(237, 191, 71, 0.16), transparent 70%),
-        linear-gradient(115deg, #9a4a2a 0%, #5b3a45 55%, #2f2b45 100%);
 }
 .lp-why::before { content: ""; position: absolute; width: clamp(220px, 28vw, 420px); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.14); inset-block-start: -8%; inset-inline-end: -6%; }
 .lp-why__title {
@@ -829,7 +803,6 @@ body.landing .lp-edu__p { font-size: clamp(1rem, 1.15vw, 1.2rem); }
 .lp-stats__item strong i { font-style: normal; font-size: 0.6em; margin-inline-start: 0.25rem; }
 .lp-stats__item > span { display: block; margin-top: 0.35rem; font-weight: 700; }
 @media (max-width: 600px) { .lp-stats__item { flex-basis: 40%; } }
-html[data-theme="dark"] .lp-stats__item { filter: brightness(0.82); }
 @media (prefers-reduced-motion: reduce) { .lp-edu__card:hover { transform: none; } }
 body.landing .lp-edu__card img { width: 64px; height: 64px; padding: 9px; border-radius: 50%; background: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.07); }
 @media (max-width: 600px) { body.landing .lp-edu .lp-deco--edudog { display: none; } }
@@ -939,33 +912,11 @@ body.landing footer.lp-footer { padding-block: calc(var(--wv-h) + 2.5rem) 0.9rem
 
 /* ===== Dark mode: one navy palette; the coloured blocks lose their brown and maroon ===== */
 html[data-theme="dark"] { --bg: #171626; --surface: #222136; --border: #423f60; --text: #f4f1fb; --muted: #c3bfd6; }
-html[data-theme="dark"] body.landing section.lp-edu,
-html[data-theme="dark"] body.landing .lp-pagehead {
-    background:
-        radial-gradient(520px 320px at 10% 10%, rgba(236, 119, 75, 0.22), transparent 70%),
-        radial-gradient(520px 340px at 92% 96%, rgba(116, 206, 228, 0.13), transparent 70%),
-        #2a2846;
-}
-html[data-theme="dark"] body.landing section.lp-hero,
-html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
-    background:
-        linear-gradient(to right, rgba(33, 31, 56, 0.96) 0%, rgba(38, 36, 66, 0.88) 55%, rgba(38, 36, 66, 0.7) 100%),
-        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
-}
-html[data-theme="dark"][dir="rtl"] body.landing section.lp-hero {
-    background:
-        linear-gradient(to left, rgba(33, 31, 56, 0.96) 0%, rgba(38, 36, 66, 0.88) 55%, rgba(38, 36, 66, 0.7) 100%),
-        url("../images/kids/hero-paint.jpg") center / cover no-repeat;
-}
-html[data-theme="dark"] body.landing .lp-footer { background: #24223d; }
-html[data-theme="dark"] body.landing .lp-hero .lp-chip { background: rgba(34, 33, 54, 0.92); }
 html[data-theme="dark"] .lp-notif { background: #222136; color: #f4f1fb; }
-html[data-theme="dark"] .lp-stats__item { filter: brightness(0.9); }
 /* the button on the orange card had white text on white */
 html[data-theme="dark"] body.landing section a.lp-prog__btn { background: #fff; color: #b9481b; -webkit-text-fill-color: #b9481b; }
 html[data-theme="dark"] body.landing .lp-pp__card--hot .lp-plan__price small { color: #fff; }
 /* the faded two-colour heading is hard to read on navy */
-html[data-theme="dark"] body.landing .lp-edu h2.lp-edu__big { background: none; -webkit-text-fill-color: #f08a62; color: #f08a62; }
 
 /* ===== Account menu under the name and photo ===== */
 .lp-account { position: relative; }
@@ -1003,7 +954,6 @@ body.landing .lp-hero__cta .lp-btn { text-transform: none; letter-spacing: 0; fo
 body.landing .lp-prog__btn { font-size: 1.05rem; padding: 0.85rem 1.9rem; }
 body.landing .lp-empty + .empty-cta { display: flex; width: fit-content; margin: 0.75rem auto 0; }
 body.landing .lp-empty[hidden] + .empty-cta { display: none; }
-html[data-theme="dark"] body.landing .lp-hero__media img, html[data-theme="dark"] body.landing .lp-edu__photos img { filter: brightness(0.92) saturate(0.92); }
 
 /* ===== Polish 2: motion (ease-out in, shorter ease-in out, from the trigger) ===== */
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -1406,3 +1356,10 @@ body.landing section.lp-edu h2.lp-edu__big, html[data-theme="dark"] body.landing
 body.landing section.lp-edu .lp-edu__title { color: #fff; -webkit-text-fill-color: #fff; }
 body.landing section.lp-edu .lp-stats__item { border: 2px solid rgba(255, 255, 255, 0.85); }
 body.landing section.lp-edu { padding-block: calc(var(--wv-h) + 1rem); }
+
+/* ===== Dark mode in the brand colors: warm dark pages, deep brand orange blocks ===== */
+html[data-theme="dark"] { --bg: #1c1917; --surface: #28231f; --border: #463c34; --text: #f8f2ec; --muted: #cbbfb4; }
+html[data-theme="dark"] .lp-notif, html[data-theme="dark"] .lp-menu { background: #28231f; color: #f8f2ec; }
+/* the orange blocks are the same in both themes, so the cards on them stay light too */
+html[data-theme="dark"] body.landing .lp-nav,
+html[data-theme="dark"] body.landing .lp-edu { --bg: #fbf9f3; --surface: #ffffff; --text: #343434; --muted: #495052; --border: #ede6d6; }
