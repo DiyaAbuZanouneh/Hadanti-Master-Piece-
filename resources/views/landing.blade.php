@@ -53,22 +53,50 @@
                 <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
                 <div class="lp-why__grid">
                     <article class="lp-why__item lp-why__item--yellow">
-                        <span class="lp-why__num">1</span>
+                        <svg class="lp-why__bunch" viewBox="0 0 160 160" aria-hidden="true">
+                            <path class="lp-why__strings" d="M40 76 C36 108 70 128 80 160 M120 70 C126 104 92 128 80 160 M80 94 C90 114 70 136 80 160 M14 112 C16 134 62 142 80 160 M146 108 C142 134 98 140 80 160" />
+                            <g class="lp-why__side lp-why__side--c"><ellipse cx="14" cy="84" rx="19" ry="23" /><path d="M14 105l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--d"><ellipse cx="146" cy="80" rx="19" ry="23" /><path d="M146 101l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--a"><ellipse cx="40" cy="48" rx="23" ry="28" /><path d="M40 73l-6 9h12z" /></g>
+                            <g class="lp-why__side lp-why__side--b"><ellipse cx="120" cy="42" rx="23" ry="28" /><path d="M120 67l-6 9h12z" /></g>
+                            <g class="lp-why__main"><ellipse cx="80" cy="50" rx="34" ry="42" /><path d="M80 89l-7 10h14z" /><text x="80" y="60">1</text></g>
+                        </svg>
                         <h3 data-i18n="landing.f1"></h3>
                         <p data-i18n="landing.f1Text"></p>
                     </article>
                     <article class="lp-why__item lp-why__item--purple">
-                        <span class="lp-why__num">2</span>
+                        <svg class="lp-why__bunch" viewBox="0 0 160 160" aria-hidden="true">
+                            <path class="lp-why__strings" d="M40 76 C36 108 70 128 80 160 M120 70 C126 104 92 128 80 160 M80 94 C90 114 70 136 80 160 M14 112 C16 134 62 142 80 160 M146 108 C142 134 98 140 80 160" />
+                            <g class="lp-why__side lp-why__side--c"><ellipse cx="14" cy="84" rx="19" ry="23" /><path d="M14 105l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--d"><ellipse cx="146" cy="80" rx="19" ry="23" /><path d="M146 101l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--a"><ellipse cx="40" cy="48" rx="23" ry="28" /><path d="M40 73l-6 9h12z" /></g>
+                            <g class="lp-why__side lp-why__side--b"><ellipse cx="120" cy="42" rx="23" ry="28" /><path d="M120 67l-6 9h12z" /></g>
+                            <g class="lp-why__main"><ellipse cx="80" cy="50" rx="34" ry="42" /><path d="M80 89l-7 10h14z" /><text x="80" y="60">2</text></g>
+                        </svg>
                         <h3 data-i18n="landing.f4"></h3>
                         <p data-i18n="landing.f4Text"></p>
                     </article>
                     <article class="lp-why__item lp-why__item--orange">
-                        <span class="lp-why__num">3</span>
+                        <svg class="lp-why__bunch" viewBox="0 0 160 160" aria-hidden="true">
+                            <path class="lp-why__strings" d="M40 76 C36 108 70 128 80 160 M120 70 C126 104 92 128 80 160 M80 94 C90 114 70 136 80 160 M14 112 C16 134 62 142 80 160 M146 108 C142 134 98 140 80 160" />
+                            <g class="lp-why__side lp-why__side--c"><ellipse cx="14" cy="84" rx="19" ry="23" /><path d="M14 105l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--d"><ellipse cx="146" cy="80" rx="19" ry="23" /><path d="M146 101l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--a"><ellipse cx="40" cy="48" rx="23" ry="28" /><path d="M40 73l-6 9h12z" /></g>
+                            <g class="lp-why__side lp-why__side--b"><ellipse cx="120" cy="42" rx="23" ry="28" /><path d="M120 67l-6 9h12z" /></g>
+                            <g class="lp-why__main"><ellipse cx="80" cy="50" rx="34" ry="42" /><path d="M80 89l-7 10h14z" /><text x="80" y="60">3</text></g>
+                        </svg>
                         <h3 data-i18n="landing.f5"></h3>
                         <p data-i18n="landing.f5Text"></p>
                     </article>
                     <article class="lp-why__item lp-why__item--red">
-                        <span class="lp-why__num">4</span>
+                        <svg class="lp-why__bunch" viewBox="0 0 160 160" aria-hidden="true">
+                            <path class="lp-why__strings" d="M40 76 C36 108 70 128 80 160 M120 70 C126 104 92 128 80 160 M80 94 C90 114 70 136 80 160 M14 112 C16 134 62 142 80 160 M146 108 C142 134 98 140 80 160" />
+                            <g class="lp-why__side lp-why__side--c"><ellipse cx="14" cy="84" rx="19" ry="23" /><path d="M14 105l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--d"><ellipse cx="146" cy="80" rx="19" ry="23" /><path d="M146 101l-5 8h10z" /></g>
+                            <g class="lp-why__side lp-why__side--a"><ellipse cx="40" cy="48" rx="23" ry="28" /><path d="M40 73l-6 9h12z" /></g>
+                            <g class="lp-why__side lp-why__side--b"><ellipse cx="120" cy="42" rx="23" ry="28" /><path d="M120 67l-6 9h12z" /></g>
+                            <g class="lp-why__main"><ellipse cx="80" cy="50" rx="34" ry="42" /><path d="M80 89l-7 10h14z" /><text x="80" y="60">4</text></g>
+                        </svg>
                         <h3 data-i18n="landing.f6"></h3>
                         <p data-i18n="landing.f6Text"></p>
                     </article>

@@ -596,17 +596,6 @@ html[lang="ar"] .lp-why__title { font-family: var(--font); }
 .lp-why__title::after { content: ""; display: block; width: 120px; height: 7px; margin: 0.5rem auto 0; border-radius: 6px; background: #edbf47; transform: rotate(-1.2deg); }
 .lp-why__grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem 2.5rem; }
 .lp-why__item { text-align: center; padding-top: 0.5rem; }
-.lp-why__num {
-    display: inline-grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; color: #fff; font-size: 2rem; margin-bottom: 1.1rem;
-    font-family: var(--font); transition: transform 0.3s; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.06);
-}
-.lp-why__item:hover .lp-why__num { transform: scale(1.14) translateY(-6px) rotate(-6deg); }
-.lp-why__item--yellow .lp-why__num { background: #edbf47; }
-.lp-why__item--blue .lp-why__num { background: #74cee4; }
-.lp-why__item--green .lp-why__num { background: #6fc191; }
-.lp-why__item--purple .lp-why__num { background: #c488ce; }
-.lp-why__item--orange .lp-why__num { background: #fff; color: #ec774b; }
-.lp-why__item--red .lp-why__num { background: #e16c6c; }
 .lp-why__item h3 { margin: 0 0 0.6rem; font-size: 1.3rem; font-family: var(--font); color: #fff; }
 .lp-why__item p { margin: 0 auto; max-width: 32ch; color: rgba(255, 255, 255, 0.92); line-height: 1.8; }
 .lp-why__item:nth-child(n+4) { border-top: 2px dashed rgba(255, 255, 255, 0.4); padding-top: 2.5rem; }
@@ -1210,25 +1199,9 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
 }
 
 /* ===== Why Hadanti: the numbers are balloons ===== */
-body.landing .lp-why__num { position: relative; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; height: 84px; width: 70px; margin-bottom: 3.2rem; transform-origin: 50% calc(100% + 40px); }
 /* the knot, then the string */
-body.landing .lp-why__num::before { content: ""; position: absolute; top: calc(100% - 3px); left: 50%; margin-left: -7px; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid; border-bottom-color: inherit; background: none; }
-body.landing .lp-why__num::after { content: ""; position: absolute; top: calc(100% + 6px); left: 50%; width: 14px; height: 36px; margin-left: -7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cpath d='M7 0C0 9 14 18 7 27S7 34 7 36' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat; }
-.lp-why__item--yellow .lp-why__num { border-bottom-color: #edbf47; }
-.lp-why__item--blue .lp-why__num { border-bottom-color: #74cee4; }
-.lp-why__item--green .lp-why__num { border-bottom-color: #6fc191; }
-.lp-why__item--purple .lp-why__num { border-bottom-color: #c488ce; }
-.lp-why__item--orange .lp-why__num { border-bottom-color: #fff; }
-.lp-why__item--red .lp-why__num { border-bottom-color: #e16c6c; }
 
 @media (prefers-reduced-motion: no-preference) {
-    .lp-balloons:not(.is-up) .lp-why__num, .lp-balloons:not(.is-up) h3, .lp-balloons:not(.is-up) p { opacity: 0; }
-    .lp-balloons.is-up .lp-why__num { animation: lp-balloon 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--at) backwards, lp-sway 4s ease-in-out calc(var(--at) + 1.5s) infinite; }
-    .lp-balloons.is-up h3, .lp-balloons.is-up p { animation: lp-words 0.6s ease calc(var(--at) + 0.9s) backwards; }
-    .lp-balloons .lp-why__item:nth-child(1) { --at: 0s; }
-    .lp-balloons .lp-why__item:nth-child(2) { --at: 0.3s; }
-    .lp-balloons .lp-why__item:nth-child(3) { --at: 0.6s; }
-    .lp-balloons .lp-why__item:nth-child(4) { --at: 0.9s; }
 }
 @keyframes lp-balloon { from { opacity: 0; translate: 0 260px; scale: 0.6; } 25% { opacity: 1; } }
 @keyframes lp-sway { 25% { rotate: 5deg; translate: 0 -6px; } 75% { rotate: -5deg; translate: 0 -2px; } }
@@ -1350,8 +1323,6 @@ body.landing section.lp-why { background: transparent; border: 0; overflow: hidd
 body.landing section.lp-why .lp-why__title { color: #ec774b; -webkit-text-fill-color: #ec774b; }
 body.landing section.lp-why .lp-why__item h3 { color: var(--text); }
 body.landing section.lp-why .lp-why__item p { color: var(--muted); }
-.lp-why__item--orange .lp-why__num { background: #ec774b; color: #fff; border-bottom-color: #ec774b; }
-body.landing .lp-why__num::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 36'%3E%3Cpath d='M7 0C0 9 14 18 7 27S7 34 7 36' fill='none' stroke='%23a89a8c' stroke-width='1.6'/%3E%3C/svg%3E"); }
 /* white headings on the orange, a white edge so the orange number tile still shows */
 body.landing section.lp-edu h2.lp-edu__big, html[data-theme="dark"] body.landing section.lp-edu h2.lp-edu__big { background: none; color: #fff; -webkit-text-fill-color: #fff; }
 body.landing section.lp-edu .lp-edu__title { color: #fff; -webkit-text-fill-color: #fff; }
@@ -1364,3 +1335,34 @@ html[data-theme="dark"] .lp-notif, html[data-theme="dark"] .lp-menu { background
 /* the orange blocks are the same in both themes, so the cards on them stay light too */
 html[data-theme="dark"] body.landing .lp-nav,
 html[data-theme="dark"] body.landing .lp-edu { --bg: #fbf9f3; --surface: #ffffff; --text: #343434; --muted: #495052; --border: #ede6d6; }
+
+/* ===== Why: a framed card per reason, carried up by a bunch of balloons ===== */
+body.landing .lp-why__grid { gap: 1rem 1.5rem; }
+body.landing .lp-why__grid .lp-why__item { position: relative; margin-top: 160px; padding: 1.6rem 1.2rem 1.8rem; border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); transition: box-shadow 0.25s ease, scale 0.25s ease; }
+body.landing .lp-why__grid .lp-why__item:hover { scale: 1.03; box-shadow: 0 16px 34px rgba(236, 119, 75, 0.28); }
+/* the knot the strings are tied to */
+.lp-why__item::before { content: ""; position: absolute; top: -9px; left: 50%; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #ec774b; }
+body.landing .lp-why__bunch { position: absolute; bottom: calc(100% + 3px); left: 50%; width: 160px; height: 160px; margin-left: -80px; overflow: visible; transform-origin: 50% 100%; stroke: none; }
+body.landing .lp-why__strings { fill: none; stroke: #a89a8c; stroke-width: 1.6; }
+.lp-why__bunch text { fill: #fff; font: 700 28px var(--font); text-anchor: middle; }
+.lp-why__item--yellow { --main: #edbf47; --a: #74cee4; --b: #ec774b; --c: #c488ce; --d: #6fc191; }
+.lp-why__item--purple { --main: #c488ce; --a: #edbf47; --b: #6fc191; --c: #74cee4; --d: #e16c6c; }
+.lp-why__item--orange { --main: #ec774b; --a: #6fc191; --b: #c488ce; --c: #74cee4; --d: #edbf47; }
+.lp-why__item--red { --main: #e16c6c; --a: #edbf47; --b: #74cee4; --c: #6fc191; --d: #c488ce; }
+.lp-why__main { fill: var(--main); }
+.lp-why__side--a { fill: var(--a); }
+.lp-why__side--b { fill: var(--b); }
+.lp-why__side--c { fill: var(--c); }
+.lp-why__side--d { fill: var(--d); }
+@media (prefers-reduced-motion: no-preference) {
+    .lp-balloons:not(.is-up) .lp-why__item { opacity: 0; }
+    .lp-balloons.is-up .lp-why__item { animation: lp-lift 1.8s cubic-bezier(0.22, 1, 0.36, 1) var(--at) backwards, lp-bob 4s ease-in-out calc(var(--at) + 1.8s) infinite; }
+    .lp-balloons.is-up .lp-why__bunch { animation: lp-tug 4s ease-in-out var(--at) infinite; }
+    .lp-balloons .lp-why__item:nth-child(1) { --at: 0s; }
+    .lp-balloons .lp-why__item:nth-child(2) { --at: 0.3s; }
+    .lp-balloons .lp-why__item:nth-child(3) { --at: 0.6s; }
+    .lp-balloons .lp-why__item:nth-child(4) { --at: 0.9s; }
+}
+@keyframes lp-lift { from { opacity: 0; translate: 0 240px; } 30% { opacity: 1; } }
+@keyframes lp-bob { 50% { translate: 0 -12px; } }
+@keyframes lp-tug { 25% { rotate: 4deg; } 75% { rotate: -4deg; } }
