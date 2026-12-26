@@ -11,7 +11,6 @@
     <div class="lp-wrap lp-footer__grid">
         <div class="lp-footer__brand">
             <a href="/" class="lp-brand">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="" class="lp-brand__logo">
                 <span data-i18n="login.brand"></span>
             </a>
             <p class="brand-slogan" data-i18n="brand.slogan"></p>
