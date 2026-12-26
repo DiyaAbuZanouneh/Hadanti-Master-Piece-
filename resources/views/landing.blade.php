@@ -21,31 +21,24 @@
             <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap lp-hero__grid">
                 <div class="lp-hero__text">
-                    <p class="lp-eyebrow" data-i18n="landing.hero.eyebrow"></p>
+                    <p class="lp-badge"><span data-i18n="landing.hero.eyebrow"></span></p>
                     <h1 class="lp-title">
                         <span class="lp-title__small"><span data-i18n="landing.hero.t1a"></span> <img class="lp-title__deco lp-title__deco--bunny" src="{{ asset('images/play/an-01.png') }}" alt="" aria-hidden="true"> <span data-i18n="landing.hero.t1b"></span></span>
-                        <span class="lp-title__big" data-i18n="landing.hero.t2"></span>
+                        <span class="lp-title__big"><span class="lp-brandtitle__mark"><span data-i18n="landing.hero.t2"></span><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 17C70 7 150 4 294 11"/></svg></span></span>
                         <span class="lp-title__mid"><span data-i18n="landing.hero.t3"></span> <img class="lp-title__deco lp-title__deco--flower" src="{{ asset('images/play/Untitled-7-copy.png') }}" alt="" aria-hidden="true"></span>
                     </h1>
                     <p class="lp-hero__sub" data-i18n="landing.hero.subtitle"></p>
+                </div>
 
-                    <div class="lp-hero__cta">
-                        <a href="/nurseries" class="lp-btn lp-btn--aqua" data-i18n="landing.search.btn"></a>
-                        <a href="/register" class="lp-btn lp-btn--green" data-i18n="landing.register"></a>
+                <div class="lp-hero__art">
+                    <div class="lp-stack" data-stack>
+                        <figure class="lp-stack__card" data-pos="0"><img src="{{ asset('images/kids/vert-01-683x1024.jpg') }}" alt="" draggable="false"></figure>
+                        <figure class="lp-stack__card" data-pos="1"><img src="{{ asset('images/kids/vert-03-683x1024.jpg') }}" alt="" draggable="false"></figure>
+                        <figure class="lp-stack__card" data-pos="2"><img src="{{ asset('images/kids/vert-04-683x1024.jpg') }}" alt="" draggable="false"></figure>
+                        <figure class="lp-stack__card" data-pos="3"><img src="{{ asset('images/kids/sq-01-1024x1024.jpg') }}" alt="" draggable="false"></figure>
+                        <figure class="lp-stack__card" data-pos="4"><img src="{{ asset('images/kids/sq-02-1024x1024.jpg') }}" alt="" draggable="false"></figure>
                     </div>
-
-</div>
-
-                <div class="lp-hero__art" aria-hidden="true">
-                    <div class="lp-hero__photo lp-slider" data-slider>
-                        <div class="lp-slider__track">
-                            <img src="{{ asset('images/kids/vert-01-683x1024.jpg') }}" alt="" loading="lazy" draggable="false">
-                            <img src="{{ asset('images/kids/vert-03-683x1024.jpg') }}" alt="" loading="lazy" draggable="false">
-                            <img src="{{ asset('images/kids/vert-04-683x1024.jpg') }}" alt="" loading="lazy" draggable="false">
-                            <img src="{{ asset('images/kids/sq-01-1024x1024.jpg') }}" alt="" loading="lazy" draggable="false">
-                            <img src="{{ asset('images/kids/sq-02-1024x1024.jpg') }}" alt="" loading="lazy" draggable="false">
-                        </div>
-                    </div>
+                    <div class="lp-stack__dots"></div>
                     <img class="lp-deco lp-deco--bunny" src="{{ asset('images/play/an-01.png') }}" alt="">
                     <img class="lp-deco lp-deco--flower" src="{{ asset('images/play/Untitled-7-copy.png') }}" alt="">
                     <img class="lp-deco lp-deco--mushroom" src="{{ asset('images/play/Untitled-11-copy.png') }}" alt="">

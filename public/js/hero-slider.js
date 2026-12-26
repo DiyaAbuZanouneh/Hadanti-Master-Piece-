@@ -1,54 +1,73 @@
-// Endless sideways slider for the hero photo. Pauses when the tab is hidden
-// or the visitor prefers reduced motion.
+// Stacked photos in the hero: the front one flies off and goes to the back.
+// Dots and swiping work too; it stops moving while the pointer is over it.
 (function () {
-    var box = document.querySelector('[data-slider]');
+    var box = document.querySelector('[data-stack]');
     if (!box) return;
-    var track = box.querySelector('.lp-slider__track');
-    var slides = Array.prototype.slice.call(track.children);
-    if (slides.length < 2) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    // A copy of the first slide at the end makes the loop seamless
-    track.appendChild(slides[0].cloneNode(true));
-    var total = slides.length;
-    var index = 0;
+    var cards = Array.prototype.slice.call(box.querySelectorAll('.lp-stack__card'));
+    var dotsBox = box.parentElement.querySelector('.lp-stack__dots');
+    var total = cards.length;
+    var front = 0;
     var timer = null;
+    var busy = false;
+    var startX = null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function sign() {
-        return document.documentElement.dir === 'rtl' ? 1 : -1;
+    var dots = cards.map(function (card, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', String(i + 1));
+        dot.addEventListener('click', function () { show(i); });
+        dotsBox.appendChild(dot);
+        return dot;
+    });
+
+    function place() {
+        cards.forEach(function (card, i) { card.dataset.pos = (i - front + total) % total; });
+        dots.forEach(function (dot, i) { dot.classList.toggle('is-active', i === front); });
     }
 
-    function go(i, animate) {
-        track.style.transition = animate ? 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-        track.style.transform = 'translateX(' + (sign() * i * 100) + '%)';
+    function show(i) {
+        if (busy || i === front) return;
+        var leaving = cards[front];
+        front = i;
+        if (reduce) return place();
+
+        busy = true;
+        leaving.classList.add('is-out');
+        setTimeout(function () {
+            leaving.classList.remove('is-out');
+            place();
+            busy = false;
+        }, 500);
     }
 
-    function next() {
-        index += 1;
-        go(index, true);
-        if (index === total) {
-            // After sliding onto the copy, jump back to the real first slide
-            setTimeout(function () {
-                index = 0;
-                go(0, false);
-            }, 950);
-        }
-    }
-
-    function start() {
-        if (!timer) timer = setInterval(next, 4000);
-    }
+    function next() { show((front + 1) % total); }
 
     function stop() {
         clearInterval(timer);
         timer = null;
     }
 
+    function start() {
+        if (!timer && !reduce) timer = setInterval(next, 3500);
+    }
+
+    box.addEventListener('pointerdown', function (e) {
+        startX = e.clientX;
+        box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointerup', function (e) {
+        // a tap or a swipe both move on
+        if (startX !== null) next();
+        startX = null;
+    });
+    box.addEventListener('pointercancel', function () { startX = null; });
+    box.addEventListener('mouseenter', stop);
+    box.addEventListener('mouseleave', start);
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) stop(); else start();
     });
-    document.addEventListener('langchange', function () { go(index, false); });
 
-    go(0, false);
+    place();
     start();
 })();
