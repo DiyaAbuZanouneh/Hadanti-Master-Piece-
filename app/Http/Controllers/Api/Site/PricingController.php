@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\CancellationPolicy;
+use App\Models\CommissionSetting;
 use App\Models\Nursery;
 use Illuminate\Http\JsonResponse;
 
@@ -28,6 +29,7 @@ class PricingController extends Controller
             'monthly'         => $summary('monthly_price'),
             'cheapest'        => (clone $nurseries)->orderBy('monthly_price')->limit(3)
                 ->get(['id', 'name', 'region', 'daily_price', 'monthly_price']),
+            'payment_timeout_hours' => CommissionSetting::current()->payment_timeout_hours,
             'policy'          => [
                 'full_refund_days'       => $policy->full_refund_days,
                 'partial_refund_percent' => (float) $policy->partial_refund_percent,

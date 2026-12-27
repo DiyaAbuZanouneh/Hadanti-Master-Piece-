@@ -45,7 +45,7 @@ class NurseryController extends Controller
         $visible = fn ($reviews) => $reviews->where('is_hidden', false);
 
         // select() must come before withCount(), which would otherwise select every column
-        $query->select(['id', 'name', 'region', 'start_time', 'end_time', 'daily_price', 'monthly_price', 'logo', 'description'])
+        $query->select(['id', 'name', 'region', 'start_time', 'end_time', 'daily_price', 'monthly_price', 'logo', 'description', 'lat', 'lng'])
             ->with('images:id,nursery_id,path')
             ->withCount(['reviews' => $visible])
             ->withAvg(['reviews' => $visible], 'stars');

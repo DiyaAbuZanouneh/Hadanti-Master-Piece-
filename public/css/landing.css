@@ -1369,88 +1369,7 @@ body.landing .lp-why__strings { fill: none; stroke: #a89a8c; stroke-width: 1.6; 
 /* the role cards are framed like the "why" cards */
 body.landing #how .lp-prog__card { border: 3px solid #ec774b; border-radius: 26px; }
 
-/* ===== Nurseries page: one filter box, framed cards ===== */
-body.landing .lp-filterbox { padding: 1.1rem 1.2rem; margin-block-end: 1.8rem; border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
-body.landing .lp-filterbox .lp-filters { margin-block-end: 0.9rem; }
-body.landing .lp-filterbox .lp-input { width: 100%; min-width: 0; padding: 0.7rem 1rem; border-radius: 14px; }
-.lp-filterbox__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-body.landing .lp-filterbox .lp-regions { margin: 0; }
-.lp-clear { margin-inline-start: auto; padding: 0.35rem 0.9rem; border: 0; background: none; color: #d4592f; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
-.lp-clear[hidden] { display: none; }
-body.landing .lp-nurseries .lp-card.lp-nursery { border: 3px solid #ec774b; border-radius: 26px; }
-body.landing .lp-nurseries .lp-nursery__art { position: relative; height: 180px; border-radius: 18px; }
-body.landing .lp-nurseries .lp-nursery__art--pal { background-size: auto 82%; }
-.lp-nursery__art--0 { background-color: color-mix(in srgb, #edbf47 24%, var(--surface)); }
-.lp-nursery__art--1 { background-color: color-mix(in srgb, #6fc191 24%, var(--surface)); }
-.lp-nursery__art--2 { background-color: color-mix(in srgb, #74cee4 26%, var(--surface)); }
-.lp-nursery__art--3 { background-color: color-mix(in srgb, #c488ce 24%, var(--surface)); }
-.lp-nursery__badge { position: absolute; top: 0.6rem; inset-inline-start: 0.6rem; padding: 0.15rem 0.7rem; border-radius: 999px; background: #fff; color: #b45309; font-size: 0.8rem; font-weight: 700; box-shadow: 0 3px 10px rgba(52, 52, 52, 0.18); }
-body.landing .lp-nurseries .lp-price { align-items: baseline; }
-body.landing .lp-nurseries .lp-price--main { margin-block-start: 0.4rem; padding-block-start: 0.5rem; border-block-start: 2px dashed var(--border); }
-body.landing .lp-nurseries .lp-price--main strong { color: #ec774b; font-size: 1.45rem; }
-@media (prefers-reduced-motion: no-preference) {
-    body.landing .lp-nurseries .lp-pop .lp-nursery:not(.lp-nursery--loading) { animation: lp-card-pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
-    body.landing .lp-nurseries .lp-pop .lp-nursery:nth-child(3n+2) { animation-delay: 0.15s; }
-    body.landing .lp-nurseries .lp-pop .lp-nursery:nth-child(3n) { animation-delay: 0.3s; }
-}
-@keyframes lp-card-pop { from { opacity: 0; translate: 0 60px; scale: 0.92; } }
-
-/* ===== Nurseries page: filters beside a list of wide rows ===== */
-.lp-browse { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 1.8rem; align-items: start; }
-body.landing .lp-nurseries .lp-filterbox { position: sticky; top: 96px; margin: 0; }
-body.landing .lp-nurseries .lp-filters { grid-template-columns: minmax(0, 1fr); }
-body.landing .lp-nurseries .lp-cards.lp-list { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-body.landing .lp-nurseries .lp-list .lp-card.lp-nursery { display: grid; grid-template-columns: 250px minmax(0, 1fr) 240px; align-items: center; gap: 1.2rem; padding: 0.9rem; }
-body.landing .lp-nurseries .lp-list .lp-nursery__art { height: 100%; min-height: 180px; }
-body.landing .lp-nurseries .lp-list .lp-nursery__body { padding: 0; align-content: center; gap: 0.45rem; }
-body.landing .lp-nurseries .lp-list .lp-nursery__body h3 { font-size: 1.45rem; }
-.lp-nursery__side { display: grid; gap: 0.3rem; align-content: center; align-self: stretch; padding-inline-start: 1.2rem; border-inline-start: 2px dashed var(--border); }
-body.landing .lp-nurseries .lp-nursery__side .lp-price--main { margin: 0; padding: 0; border: 0; }
-.lp-nursery__side .lp-btn { margin-block-start: 0.7rem; justify-content: center; text-align: center; }
-body.landing .lp-nurseries .lp-nursery--loading .lp-nursery__body { grid-column: 2 / -1; }
-@media (max-width: 1100px) {
-    body.landing .lp-nurseries .lp-list .lp-card.lp-nursery { grid-template-columns: 180px minmax(0, 1fr); }
-    .lp-nursery__side { grid-column: 1 / -1; padding: 0.8rem 0 0; border-inline-start: 0; border-block-start: 2px dashed var(--border); }
-}
-@media (max-width: 800px) {
-    .lp-browse { grid-template-columns: minmax(0, 1fr); }
-    body.landing .lp-nurseries .lp-filterbox { position: static; }
-}
-@media (max-width: 560px) {
-    body.landing .lp-nurseries .lp-list .lp-card.lp-nursery { grid-template-columns: minmax(0, 1fr); }
-    body.landing .lp-nurseries .lp-list .lp-nursery__art { height: 170px; min-height: 0; }
-    body.landing .lp-nurseries .lp-nursery--loading .lp-nursery__body { grid-column: auto; }
-}
-
 /* ===== Pricing page: calculator, podium, refund timeline ===== */
-.lp-calc { padding: clamp(1.2rem, 3vw, 2.2rem); border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); text-align: center; margin-block-end: 3rem; }
-.lp-calc__title { margin: 0 0 1.2rem; color: #ec774b; font-size: 1.8rem; }
-.lp-calc__controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2.5rem; margin-block-end: 1.6rem; }
-.lp-calc button { border: 2px solid #ec774b; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-.lp-calc__tabs { display: inline-flex; gap: 0.5rem; }
-.lp-calc__tabs button { padding: 0.5rem 1.3rem; border-radius: 999px; }
-.lp-calc__tabs button[aria-pressed="true"] { background: #ec774b; color: #fff; }
-.lp-calc__count { display: inline-flex; align-items: center; gap: 0.8rem; font-weight: 700; }
-.lp-calc__count button { width: 38px; height: 38px; border-radius: 50%; font-size: 1.3rem; line-height: 1; }
-.lp-calc__count button:disabled { opacity: 0.35; cursor: default; }
-.lp-calc__count output { min-width: 1.6em; font-size: 1.5rem; color: #ec774b; }
-.lp-calc__results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.lp-calc__box { display: grid; gap: 0.3rem; padding: 1.2rem 0.6rem; border-radius: 20px; }
-.lp-calc__box strong { font-size: clamp(1.4rem, 2.8vw, 2.3rem); color: var(--text); }
-.lp-calc__box--low { background: color-mix(in srgb, #6fc191 22%, var(--surface)); }
-.lp-calc__box--mid { background: color-mix(in srgb, #edbf47 26%, var(--surface)); }
-.lp-calc__box--high { background: color-mix(in srgb, #ec774b 20%, var(--surface)); }
-.lp-podium { list-style: none; margin: 1.5rem auto 3rem; padding: 0; max-width: 860px; display: flex; align-items: flex-end; justify-content: center; gap: 0.8rem; }
-.lp-podium__item { flex: 1; min-width: 0; display: grid; gap: 0.6rem; text-align: center; }
-.lp-podium__item:nth-child(1) { order: 2; }
-.lp-podium__item:nth-child(2) { order: 1; }
-.lp-podium__item:nth-child(3) { order: 3; }
-.lp-podium__card { display: grid; gap: 0.2rem; padding: 1rem 0.5rem; border: 3px solid #ec774b; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
-.lp-podium__card h3 { margin: 0; font-size: 1.15rem; }
-.lp-podium__card strong { color: #ec774b; font-size: clamp(1.05rem, 2.2vw, 1.6rem); }
-.lp-podium__step { display: grid; place-items: center; height: 70px; border-radius: 16px 16px 0 0; background: #6fc191; color: #fff; font-size: 2rem; font-weight: 800; }
-.lp-podium__item:nth-child(1) .lp-podium__step { height: 120px; background: #edbf47; }
-.lp-podium__item:nth-child(3) .lp-podium__step { height: 45px; background: #c488ce; }
 .lp-timeline { list-style: none; margin: 1.5rem 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .lp-timeline__stop { position: relative; padding: 3rem 1rem 0; --dot: #6fc191; }
 .lp-timeline__stop:nth-child(2) { --dot: #edbf47; }
@@ -1466,12 +1385,9 @@ body.landing .lp-nurseries .lp-nursery--loading .lp-nursery__body { grid-column:
 .lp-endband p { margin: 0; font-size: 1.5rem; font-weight: 700; }
 body.landing .lp-endband .lp-btn { background: #fff; color: #b9481b; -webkit-text-fill-color: #b9481b; }
 @media (max-width: 600px) {
-    .lp-calc__results, .lp-timeline { grid-template-columns: 1fr; }
+    .lp-timeline { grid-template-columns: 1fr; }
     .lp-timeline { gap: 1.4rem; }
     .lp-timeline__stop:first-child::before, .lp-timeline__stop:last-child::before { border-radius: 8px; }
-    .lp-podium { gap: 0.4rem; }
-    .lp-podium__card { padding: 0.7rem 0.25rem; border-width: 2px; }
-    .lp-podium__card h3 { font-size: 0.95rem; }
 }
 /* the giraffe stands under the end band instead of covering it */
 body.landing .lp-pp-section { padding-block-end: 170px; }
@@ -1568,3 +1484,65 @@ body.landing .lp-ask__search { width: 100%; padding: 0.95rem 1.5rem; border: 3px
     body.landing .lp-chat__item[open] .lp-chat__reply { animation: lp-reply 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 }
 @keyframes lp-reply { from { opacity: 0; translate: 0 -12px; scale: 0.9; } }
+
+/* ===== Nurseries page: a list beside a map ===== */
+body.landing .lp-filterbox { padding: 1.1rem 1.2rem; margin-block-end: 2.5rem; border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
+body.landing .lp-filterbox .lp-filters { margin-block-end: 0.9rem; }
+body.landing .lp-filterbox .lp-input { width: 100%; min-width: 0; padding: 0.7rem 1rem; border-radius: 14px; }
+.lp-filterbox__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+body.landing .lp-filterbox .lp-regions { margin: 0; }
+.lp-clear { margin-inline-start: auto; padding: 0.35rem 0.9rem; border: 0; background: none; color: #d4592f; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.lp-clear[hidden] { display: none; }
+
+.lp-find { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.lp-find--nomap { grid-template-columns: minmax(0, 1fr); }
+.lp-find--nomap .lp-find__map { display: none; }
+.lp-find__list { display: grid; gap: 1rem; }
+.lp-find__map { position: sticky; top: 96px; z-index: 0; height: min(72vh, 640px); border: 3px solid #ec774b; border-radius: 26px; box-shadow: var(--shadow); }
+.lp-spot { display: grid; grid-template-columns: 120px minmax(0, 1fr) 190px; align-items: center; gap: 1rem; padding: 0.8rem; border: 3px solid var(--border); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); cursor: pointer; transition: border-color 0.2s, translate 0.2s; }
+.lp-spot:hover, .lp-spot.is-active { border-color: #ec774b; translate: 0 -3px; }
+.lp-spot__art { align-self: stretch; min-height: 130px; border-radius: 16px; background: color-mix(in srgb, #74cee4 24%, var(--surface)) center / cover no-repeat; }
+.lp-spot__art--pal { background-size: auto 80%; }
+.lp-spot__info { display: grid; gap: 0.25rem; }
+.lp-spot__info h3 { margin: 0; font-size: 1.25rem; }
+.lp-spot__side { display: grid; gap: 0.25rem; align-content: center; align-self: stretch; padding-inline-start: 0.9rem; border-inline-start: 2px dashed var(--border); }
+body.landing .lp-nurseries .lp-spot__side .lp-price { align-items: baseline; }
+body.landing .lp-nurseries .lp-spot__side .lp-price--main strong { color: #ec774b; font-size: 1.2rem; }
+.lp-spot__side .lp-btn { margin-block-start: 0.5rem; justify-content: center; text-align: center; }
+.lp-spot--loading .lp-spot__info { grid-column: 2 / -1; }
+.lp-spot--loading .skeleton { display: block; }
+/* the pins carry the monthly price */
+.lp-pin span { position: absolute; bottom: 8px; left: 0; translate: -50% 0; white-space: nowrap; padding: 0.3rem 0.8rem; border: 2px solid #ec774b; border-radius: 999px; background: #fff; color: #b9481b; font: 700 0.85rem var(--font); box-shadow: 0 4px 12px rgba(52, 52, 52, 0.25); transition: scale 0.2s; transform-origin: bottom center; }
+.lp-pin span::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #ec774b; }
+.lp-pin.is-active span { background: #ec774b; color: #fff; scale: 1.18; }
+/* the page's picture rules must not touch the map's tiles and marks */
+body.landing .leaflet-container img { max-width: none; max-height: none; }
+body.landing .leaflet-container svg { width: auto; height: auto; }
+body.landing .leaflet-container .leaflet-attribution-flag { width: 12px; height: 8px; }
+html[data-theme="dark"] .lp-find__map .leaflet-tile-pane { filter: brightness(0.72) saturate(0.75) contrast(1.1); }
+@media (prefers-reduced-motion: no-preference) {
+    body.landing .lp-find__list.lp-pop .lp-spot:not(.lp-spot--loading) { animation: lp-card-pop 0.6s ease backwards; }
+    body.landing .lp-find__list.lp-pop .lp-spot:nth-child(2) { animation-delay: 0.12s; }
+    body.landing .lp-find__list.lp-pop .lp-spot:nth-child(n+3) { animation-delay: 0.24s; }
+}
+@keyframes lp-card-pop { from { opacity: 0; translate: 0 40px; } }
+@media (max-width: 1100px) {
+    .lp-spot { grid-template-columns: 100px minmax(0, 1fr); }
+    .lp-spot__side { grid-column: 1 / -1; padding: 0.7rem 0 0; border-inline-start: 0; border-block-start: 2px dashed var(--border); }
+}
+@media (max-width: 800px) {
+    /* the map goes above the list on a phone */
+    .lp-find { grid-template-columns: minmax(0, 1fr); }
+    .lp-find__map { position: relative; top: 0; order: -1; height: 300px; }
+}
+/* "109.15 <currency>" reads right inside the left-to-right map */
+.lp-pin span { unicode-bidi: plaintext; }
+.lp-spot__art--pal { background-size: contain; background-origin: content-box; padding: 8px; }
+
+/* ===== Pricing: payment steps ===== */
+.lp-pay { list-style: none; margin: 1.8rem 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.lp-pay__step { padding: 1.2rem 1rem; border: 3px solid #ec774b; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); text-align: center; }
+.lp-pay__step b { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto 0.6rem; border-radius: 50%; background: #ec774b; color: #fff; font-size: 1.3rem; }
+.lp-pay__step p { margin: 0; line-height: 1.8; }
+@media (max-width: 900px) { .lp-pay { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .lp-pay { grid-template-columns: 1fr; } }
