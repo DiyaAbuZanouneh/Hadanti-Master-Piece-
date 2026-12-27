@@ -1541,3 +1541,10 @@ html[data-theme="dark"] .lp-find__map .leaflet-tile-pane { filter: brightness(0.
 .lp-pay__step p { margin: 0; line-height: 1.8; }
 @media (max-width: 900px) { .lp-pay { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .lp-pay { grid-template-columns: 1fr; } }
+
+/* contact: the letter, with the quick ways to reach us in a column beside it */
+.lp-post--side { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.6rem; align-items: stretch; }
+.lp-post--side .lp-letter { max-width: none; margin: 0; }
+.lp-post--side .lp-quick { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; margin: 0; position: relative; z-index: 2; }
+.lp-post--side .lp-quick__card { align-content: center; }
+@media (max-width: 900px) { .lp-post--side { grid-template-columns: minmax(0, 1fr); } }
