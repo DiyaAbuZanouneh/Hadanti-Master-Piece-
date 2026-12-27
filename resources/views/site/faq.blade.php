@@ -8,7 +8,6 @@
     <div class="lp-wrap">
         <p class="lp-alert" id="pageError" hidden></p>
 
-        <input type="search" id="faqSearch" class="lp-input lp-ask__search" maxlength="100">
         <div class="lp-ask__topics" id="topics">
             <button type="button" data-topic="all" aria-pressed="true" data-i18n="site.faq.all"></button>
             <button type="button" data-topic="parents" aria-pressed="false" data-i18n="site.faq.parents"></button>
@@ -32,16 +31,8 @@
 let faqs = [];
 let topic = 'all';
 let loaded = false;
+let picked = new Set();
 const list = document.getElementById('list');
-const search = document.getElementById('faqSearch');
-
-// the questions have no category of their own, so it is read from their words
-function topicOf(f) {
-    const words = f.question_ar + ' ' + f.question_en;
-    if (/دفع|إلغاء|استرداد|سعر|pay|cancel|refund|price/i.test(words)) return 'payment';
-    if (/أسج[ّ]?ل حضانت|register.*nursery|nursery owner/i.test(words)) return 'nurseries';
-    return 'parents';
-}
 
 // a card the visitor turned stays turned when the list changes
 const turned = new Set();
@@ -75,11 +66,8 @@ function card(f, lang) {
 
 function render() {
     const lang = getLang();
-    const wanted = search.value.trim().toLowerCase();
-    search.placeholder = t('site.faq.search');
-
-    const shown = faqs.filter((f) => (topic === 'all' || topicOf(f) === topic)
-        && (f['question_' + lang] + ' ' + f['answer_' + lang]).toLowerCase().includes(wanted));
+    // "all" shows a random six, each other button shows its own questions
+    const shown = faqs.filter((f) => (topic === 'all' ? picked.has(f.id) : f.category === topic));
 
     list.replaceChildren(...shown.map((f) => card(f, lang)));
 
@@ -93,7 +81,6 @@ document.getElementById('topics').addEventListener('click', (e) => {
     document.querySelectorAll('[data-topic]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     render();
 });
-search.addEventListener('input', render);
 
 async function loadFaqs() {
     const { ok, data } = await siteFetch('/faqs');
@@ -106,12 +93,13 @@ async function loadFaqs() {
     }
 
     faqs = data.faqs;
+    // chosen once, so the cards stay put while the visitor switches around
+    picked = new Set(faqs.map((f) => [Math.random(), f.id]).sort((a, b) => a[0] - b[0]).slice(0, 6).map((p) => p[1]));
     loaded = true;
     render();
 }
 
 document.addEventListener('langchange', render);
-search.placeholder = t('site.faq.search');
 loadFaqs();
 </script>
 @endpush

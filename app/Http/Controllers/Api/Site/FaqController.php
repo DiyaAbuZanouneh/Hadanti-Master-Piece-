@@ -15,7 +15,7 @@ class FaqController extends Controller
             'faqs' => Faq::where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id')
-                ->get(['id', 'question_ar', 'question_en', 'answer_ar', 'answer_en']),
+                ->get(['id', 'category', 'question_ar', 'question_en', 'answer_ar', 'answer_en']),
         ]);
     }
 }

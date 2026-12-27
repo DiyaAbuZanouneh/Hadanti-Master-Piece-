@@ -45,6 +45,7 @@
                 <tr>
                     <th data-i18n="faqs.col.order"></th>
                     <th data-i18n="faqs.col.question"></th>
+                    <th data-i18n="faqs.category"></th>
                     <th data-i18n="faqs.col.status"></th>
                     <th data-i18n="nurseries.col.actions"></th>
                 </tr>
@@ -61,6 +62,15 @@
         <div class="modal__head">
             <h2 id="modalTitle"></h2>
             <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <div class="form-group">
+            <label for="categoryInput" data-i18n="faqs.category"></label>
+            <select id="categoryInput" class="input" required>
+                <option value="parents" data-i18n="faqs.cat.parents"></option>
+                <option value="nurseries" data-i18n="faqs.cat.nurseries"></option>
+                <option value="payment" data-i18n="faqs.cat.payment"></option>
+            </select>
         </div>
 
         <div class="form-group">
@@ -113,6 +123,7 @@ const pageError = document.getElementById('pageError');
 const modal = document.getElementById('modal');
 const form = document.getElementById('form');
 const modalTitle = document.getElementById('modalTitle');
+const categoryInput = document.getElementById('categoryInput');
 const questionArInput = document.getElementById('questionArInput');
 const questionEnInput = document.getElementById('questionEnInput');
 const answerArInput = document.getElementById('answerArInput');
@@ -186,6 +197,7 @@ function renderRows() {
         tr.append(
             cell(f.sort_order),
             cell(stacked(f['question_' + lang], f['answer_' + lang])),
+            cell(t('faqs.cat.' + f.category)),
             cell(el('span', 'badge badge--' + status, t('status.' + status))),
             cell(actions)
         );
@@ -212,6 +224,7 @@ function setModalTitle() {
 
 function openModal(faq = null) {
     editingId = faq ? faq.id : null;
+    categoryInput.value = faq ? faq.category : 'parents';
     questionArInput.value = faq ? faq.question_ar : '';
     questionEnInput.value = faq ? faq.question_en : '';
     answerArInput.value = faq ? faq.answer_ar : '';
@@ -250,6 +263,7 @@ form.addEventListener('submit', async (e) => {
     hideModalError();
 
     const payload = {
+        category: categoryInput.value,
         question_ar: questionArInput.value.trim(),
         question_en: questionEnInput.value.trim(),
         answer_ar: answerArInput.value.trim(),

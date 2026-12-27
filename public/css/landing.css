@@ -1461,7 +1461,6 @@ body.landing .lp-letter .lp-letter__stamp { position: absolute; top: 1rem; inset
 body.landing .lp-ct .lp-deco--bee { top: 0; width: 56px; height: auto; }
 
 /* ===== FAQ page: questions on cards that turn over ===== */
-body.landing .lp-ask__search { width: 100%; padding: 0.95rem 1.5rem; border: 3px solid #ec774b; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
 .lp-ask__topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-block: 1.2rem 2rem; }
 .lp-ask__topics button { padding: 0.45rem 1.2rem; border: 2px solid #ec774b; border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .lp-ask__topics button[aria-pressed="true"] { background: #ec774b; color: #fff; }
