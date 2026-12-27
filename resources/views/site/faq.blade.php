@@ -5,7 +5,7 @@
 
 @section('content')
 <section class="lp-section lp-ask">
-    <div class="lp-wrap lp-wrap--narrow">
+    <div class="lp-wrap">
         <p class="lp-alert" id="pageError" hidden></p>
 
         <input type="search" id="faqSearch" class="lp-input lp-ask__search" maxlength="100">
@@ -16,7 +16,7 @@
             <button type="button" data-topic="payment" aria-pressed="false" data-i18n="site.faq.payment"></button>
         </div>
 
-        <div class="lp-chat" id="list" data-rabbit="{{ asset('images/play/Animal-5-791x1024.png') }}"></div>
+        <div class="lp-flips" id="list"></div>
         <p class="lp-empty" id="emptyMsg" data-i18n="site.faq.empty" hidden></p>
 
         <div class="lp-endband">
@@ -43,28 +43,45 @@ function topicOf(f) {
     return 'parents';
 }
 
+// a card the visitor turned stays turned when the list changes
+const turned = new Set();
+
+// both faces sit on each other, so the card is as tall as the longer one
+function card(f, lang) {
+    const front = mk('span', 'lp-flip__face lp-flip__front');
+    front.append(mk('b', '', '?'), mk('span', '', f['question_' + lang]));
+    const back = mk('span', 'lp-flip__face lp-flip__back', f['answer_' + lang]);
+    const inner = mk('span', 'lp-flip__inner');
+    inner.append(front, back);
+
+    const item = mk('button', 'lp-flip');
+    item.type = 'button';
+    item.append(inner);
+
+    const show = (open) => {
+        item.classList.toggle('is-turned', open);
+        item.setAttribute('aria-pressed', String(open));
+        front.setAttribute('aria-hidden', String(open));
+        back.setAttribute('aria-hidden', String(!open));
+    };
+    item.addEventListener('click', () => {
+        const open = !turned.has(f.id);
+        turned[open ? 'add' : 'delete'](f.id);
+        show(open);
+    });
+    show(turned.has(f.id));
+    return item;
+}
+
 function render() {
     const lang = getLang();
     const wanted = search.value.trim().toLowerCase();
     search.placeholder = t('site.faq.search');
 
-    // An answer the visitor opened stays open when the list changes
-    const open = new Set([...list.querySelectorAll('details[open]')].map((d) => d.dataset.id));
     const shown = faqs.filter((f) => (topic === 'all' || topicOf(f) === topic)
         && (f['question_' + lang] + ' ' + f['answer_' + lang]).toLowerCase().includes(wanted));
 
-    list.replaceChildren(...shown.map((f) => {
-        const item = mk('details', 'lp-chat__item');
-        item.dataset.id = f.id;
-        item.open = open.has(String(f.id));
-        const rabbit = mk('img');
-        rabbit.src = list.dataset.rabbit;
-        rabbit.alt = '';
-        const reply = mk('div', 'lp-chat__reply');
-        reply.append(rabbit, mk('p', '', f['answer_' + lang]));
-        item.append(mk('summary', '', f['question_' + lang]), reply);
-        return item;
-    }));
+    list.replaceChildren(...shown.map((f) => card(f, lang)));
 
     document.getElementById('emptyMsg').hidden = !loaded || shown.length > 0;
 }

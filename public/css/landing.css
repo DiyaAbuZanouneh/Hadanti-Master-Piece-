@@ -1201,8 +1201,6 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
 /* ===== Why Hadanti: the numbers are balloons ===== */
 /* the knot, then the string */
 
-@media (prefers-reduced-motion: no-preference) {
-}
 @keyframes lp-balloon { from { opacity: 0; translate: 0 260px; scale: 0.6; } 25% { opacity: 1; } }
 @keyframes lp-sway { 25% { rotate: 5deg; translate: 0 -6px; } 75% { rotate: -5deg; translate: 0 -2px; } }
 @keyframes lp-words { from { opacity: 0; translate: 0 16px; } }
@@ -1462,23 +1460,12 @@ html[dir="rtl"] .lp-letter__envelope { transform: scaleX(-1); }
 body.landing .lp-letter .lp-letter__stamp { position: absolute; top: 1rem; inset-inline-end: 1.4rem; margin: 0; width: 60px; height: 72px; }
 body.landing .lp-ct .lp-deco--bee { top: 0; width: 56px; height: auto; }
 
-/* ===== FAQ page: questions and answers as a chat ===== */
+/* ===== FAQ page: questions on cards that turn over ===== */
 body.landing .lp-ask__search { width: 100%; padding: 0.95rem 1.5rem; border: 3px solid #ec774b; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
 .lp-ask__topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-block: 1.2rem 2rem; }
 .lp-ask__topics button { padding: 0.45rem 1.2rem; border: 2px solid #ec774b; border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .lp-ask__topics button[aria-pressed="true"] { background: #ec774b; color: #fff; }
-.lp-chat { display: grid; gap: 1.1rem; }
-.lp-chat__item summary { position: relative; width: fit-content; max-width: 85%; padding: 0.85rem 1.3rem; border-radius: 22px; border-end-start-radius: 4px; background: #ec774b; color: #fff; font-weight: 700; list-style: none; cursor: pointer; transition: translate 0.2s ease; }
-.lp-chat__item summary::-webkit-details-marker { display: none; }
-.lp-chat__item summary:hover { translate: 0 -3px; }
-.lp-chat__reply { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 0.7rem; margin-block-start: 0.8rem; }
-.lp-chat__reply img { flex-shrink: 0; width: 46px; height: 62px; object-fit: contain; }
-.lp-chat__reply p { margin: 0; max-width: 75%; padding: 0.9rem 1.3rem; border: 3px solid #ec774b; border-radius: 22px; border-end-end-radius: 4px; background: var(--surface); color: var(--text); line-height: 1.9; }
 .lp-ask .lp-endband { margin-block-start: 3rem; }
-@media (prefers-reduced-motion: no-preference) {
-    body.landing .lp-chat__item[open] .lp-chat__reply { animation: lp-reply 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-}
-@keyframes lp-reply { from { opacity: 0; translate: 0 -12px; scale: 0.9; } }
 
 /* ===== Nurseries page: a list beside a map ===== */
 body.landing .lp-filterbox { padding: 1.1rem 1.2rem; margin-block-end: 2.5rem; border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow); }
@@ -1548,3 +1535,16 @@ html[data-theme="dark"] .lp-find__map .leaflet-tile-pane { filter: brightness(0.
 .lp-post--side .lp-quick { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; margin: 0; position: relative; z-index: 2; }
 .lp-post--side .lp-quick__card { align-content: center; }
 @media (max-width: 900px) { .lp-post--side { grid-template-columns: minmax(0, 1fr); } }
+
+.lp-flips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-block-start: 1.6rem; }
+.lp-flip { display: grid; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; perspective: 900px; }
+.lp-flip__inner { display: grid; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1); }
+.lp-flip__face { grid-area: 1 / 1; display: grid; place-content: center; justify-items: center; gap: 0.8rem; min-height: 190px; padding: 1.4rem 1.2rem; border: 3px solid #ec774b; border-radius: 26px; text-align: center; line-height: 1.8; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.lp-flip__front { background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 1.1rem; }
+.lp-flip__front b { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ec774b; color: #fff; font-size: 1.5rem; }
+.lp-flip__back { background: #ec774b; color: #fff; transform: rotateY(180deg); }
+.lp-flip.is-turned .lp-flip__inner { transform: rotateY(180deg); }
+.lp-flip:hover { translate: 0 -5px; }
+@media (prefers-reduced-motion: reduce) { .lp-flip__inner { transition: none; } }
+@media (max-width: 900px) { .lp-flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .lp-flips { grid-template-columns: minmax(0, 1fr); } }
