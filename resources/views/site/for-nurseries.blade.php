@@ -5,30 +5,6 @@
 
 @section('content')
 <section class="lp-section lp-fn lp-build">
-    <img class="lp-deco lp-deco--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true">
-    <div class="lp-wrap">
-        <div class="lp-cubes" id="stats" hidden>
-            <article class="lp-cube lp-cube--1">
-                <strong id="statNurseries">-</strong>
-                <span data-i18n="site.for.stat.nurseries"></span>
-            </article>
-            <article class="lp-cube lp-cube--2">
-                <strong id="statParents">-</strong>
-                <span data-i18n="site.for.stat.parents"></span>
-            </article>
-            <article class="lp-cube lp-cube--3">
-                <strong id="statReviews">-</strong>
-                <span data-i18n="site.for.stat.reviews"></span>
-            </article>
-            <article class="lp-cube lp-cube--4">
-                <strong id="statCommission">-</strong>
-                <span data-i18n="site.for.stat.commission"></span>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="lp-section lp-section--alt lp-fn lp-build">
     <img class="lp-deco lp-deco--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true">
     <div class="lp-wrap">
         <h2 class="lp-prog__title lp-build__title" data-i18n="site.for.benefitsTitle"></h2>
@@ -58,14 +34,10 @@
     </div>
 </section>
 
-<section class="lp-section lp-fn lp-build">
+<section class="lp-section lp-section--alt lp-fn lp-build">
     <img class="lp-deco lp-deco--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true">
     <div class="lp-wrap">
         <h2 class="lp-prog__title lp-build__title" data-i18n="site.for.stepsTitle"></h2>
-        <div class="lp-path" id="path" aria-hidden="true">
-            <span class="lp-path__stop"></span><span class="lp-path__stop"></span><span class="lp-path__stop"></span>
-            <img class="lp-path__walker" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="">
-        </div>
         <div class="lp-fn__steps">
             <article class="lp-fn__step lp-fn__step--yellow">
                 <span class="lp-fn__num">1</span>
@@ -81,6 +53,30 @@
                 <span class="lp-fn__num">3</span>
                 <h3 data-i18n="site.for.s3"></h3>
                 <p data-i18n="site.for.s3Text"></p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section lp-fn lp-build">
+    <img class="lp-deco lp-deco--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true">
+    <div class="lp-wrap">
+        <div class="lp-cubes" id="stats" hidden>
+            <article class="lp-cube lp-cube--1">
+                <strong id="statNurseries">-</strong>
+                <span data-i18n="site.for.stat.nurseries"></span>
+            </article>
+            <article class="lp-cube lp-cube--2">
+                <strong id="statParents">-</strong>
+                <span data-i18n="site.for.stat.parents"></span>
+            </article>
+            <article class="lp-cube lp-cube--3">
+                <strong id="statReviews">-</strong>
+                <span data-i18n="site.for.stat.reviews"></span>
+            </article>
+            <article class="lp-cube lp-cube--4">
+                <strong id="statCommission">-</strong>
+                <span data-i18n="site.for.stat.commission"></span>
             </article>
         </div>
 
@@ -120,17 +116,6 @@ function countUp(totals) {
     seen.observe(statsBox);
 }
 
-// the rabbit walks the road as the page scrolls
-const path = document.getElementById('path');
-function walk() {
-    const top = path.getBoundingClientRect().top;
-    const share = Math.min(Math.max((innerHeight * 0.9 - top) / (innerHeight * 0.55), 0), 1);
-    path.style.setProperty('--walk', share.toFixed(3));
-}
-addEventListener('scroll', walk, { passive: true });
-addEventListener('resize', walk);
-walk();
-
 async function load() {
     const { ok, data } = await siteFetch('/stats');
 
@@ -144,7 +129,6 @@ async function load() {
         ['statReviews', data.reviews, ''],
         ['statCommission', Number(data.commission_rate), '%'],
     ]);
-    walk();
 }
 
 load();
