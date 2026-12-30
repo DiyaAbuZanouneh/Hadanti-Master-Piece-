@@ -28,7 +28,8 @@ class FaqAndContactTest extends TestCase
     private function faqPayload(array $overrides = []): array
     {
         return $overrides + [
-            'question_ar' => 'سؤال', 'question_en' => 'Question',
+            'category' => 'parents',
+            'question_ar' => 'سؤال','question_en' => 'Question',
             'answer_ar' => 'جواب', 'answer_en' => 'Answer',
             'sort_order' => 1, 'is_active' => true,
         ];

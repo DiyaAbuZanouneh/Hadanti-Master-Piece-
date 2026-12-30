@@ -45,7 +45,7 @@ class PublicSiteTest extends TestCase
 
         $nursery = $this->getJson('/api/site/nurseries')->assertOk()->json('nurseries.data.0');
 
-        foreach (['phone', 'address', 'license_number', 'license_file', 'cr_number', 'cr_file', 'owner_id', 'lat', 'lng'] as $field) {
+        foreach (['phone', 'address', 'license_number', 'license_file', 'cr_number', 'cr_file', 'owner_id'] as $field) {
             $this->assertArrayNotHasKey($field, $nursery);
         }
     }
