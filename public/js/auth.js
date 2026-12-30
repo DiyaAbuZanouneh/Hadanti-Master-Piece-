@@ -1,7 +1,13 @@
-const ROLE_HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher/profile', parent: '/parent/profile' };
+const ROLE_HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher', parent: '/parent/profile' };
 
 function homeFor(role, mustChangePassword = false) {
     if (role === 'teacher' && mustChangePassword) return '/teacher/password';
+    if (role === 'parent') {
+        // came from a nursery's "book" button before signing in: back to booking it
+        const wanted = JSON.parse(localStorage.getItem('book_nursery') || 'null');
+        localStorage.removeItem('book_nursery');
+        if (wanted && Date.now() - wanted.at < 86400000) return '/parent/book?nursery=' + Number(wanted.id);
+    }
     return ROLE_HOME[role] ?? '/';
 }
 

@@ -61,54 +61,6 @@
 </div>
 
 
-<div class="modal" id="bookModal" hidden>
-    <form class="modal__box" id="bookForm">
-        <div class="modal__head">
-            <h2 data-i18n="parent.book.title"></h2>
-            <button type="button" id="closeBook" class="btn btn--ghost">✕</button>
-        </div>
-
-        <p><strong id="bookNursery"></strong></p>
-
-        <div class="form-group">
-            <label for="bookChild" data-i18n="teacher.today.child"></label>
-            <select id="bookChild" class="input"></select>
-        </div>
-
-
-        <div class="form-group">
-            <label for="bookType" data-i18n="parent.book.type"></label>
-            <select id="bookType" class="input">
-                <option value="daily" data-i18n="bookings.type.daily"></option>
-                <option value="monthly" data-i18n="bookings.type.monthly"></option>
-            </select>
-        </div>
-
-        <div id="bookDays" hidden>
-            <div class="form-group">
-                <label data-i18n="parent.book.days"></label>
-                @foreach (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as $day)
-                <label>
-                    <input type="checkbox" value="{{ $day }}">
-                    <span data-i18n="parent.day.{{ $day }}"></span>
-                </label>
-                @endforeach
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="bookDate" data-i18n="parent.book.date"></label>
-            <input type="date" id="bookDate" class="input" required>
-        </div>
-
-        <div class="alert" id="bookError" hidden></div>
-
-        <div class="modal__actions">
-            <button type="submit" id="bookBtn" class="btn" data-i18n="parent.book.send"></button>
-        </div>
-    </form>
-</div>
-
 <div class="modal" id="reviewsModal" hidden>
     <div class="modal__box">
         <div class="modal__head">
@@ -183,7 +135,7 @@ function bookButton(nursery) {
 
     const btn = el('button', 'btn', t('parent.book.button'));
     btn.type = 'button';
-    btn.addEventListener('click', () => openBooking(nursery));
+    btn.addEventListener('click', () => { location.href = '/parent/book?nursery=' + nursery.id; });
     return btn;
 }
 
@@ -216,6 +168,9 @@ function ratingCell(nursery) {
 // Logo, name, description and a strip of gallery pictures
 function nurseryCell(nursery, info) {
     const text = stacked(nursery.name, info);
+    const profile = el('a', '', nursery.name);
+    profile.href = '/nursery/' + nursery.id;
+    text.firstChild.replaceChildren(profile);
 
     if (nursery.description) text.appendChild(el('div', 'nursery-desc', nursery.description));
 
@@ -308,20 +263,11 @@ async function search() {
 
     result = data;
     render();
-    openWanted();
 }
 
-// Arriving from "book" on the public page: open the form for that nursery, once
-let wantedNursery = Number(new URLSearchParams(location.search).get('nursery')) || null;
-
-function openWanted() {
-    if (!wantedNursery) return;
-
-    const nursery = result.nurseries.find((item) => item.id === wantedNursery);
-    wantedNursery = null;
-    // the children must be in the list before the form copies them
-    if (nursery) childrenLoaded.then(() => openBooking(nursery));
-}
+// Arriving from "book" with a nursery in the address
+const wantedNursery = Number(new URLSearchParams(location.search).get('nursery')) || null;
+if (wantedNursery) location.replace('/parent/book?nursery=' + wantedNursery);
 
 async function loadChildren() {
     const {
@@ -341,117 +287,6 @@ async function loadChildren() {
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     search();
-});
-
-const bookModal = document.getElementById('bookModal');
-const bookForm = document.getElementById('bookForm');
-const bookError = document.getElementById('bookError');
-const bookChild = document.getElementById('bookChild');
-const bookDate = document.getElementById('bookDate');
-const bookBtn = document.getElementById('bookBtn');
-
-const bookType = document.getElementById('bookType');
-
-let selectedNursery = null;
-
-function checkedDays() {
-    return [...document.querySelectorAll('#bookDays input:checked')].map((input) => input.value);
-}
-
-function renderBookType() {
-    const monthly = bookType.value === 'monthly';
-    const price = monthly ? selectedNursery.monthly_price : selectedNursery.daily_price;
-
-    document.getElementById('bookDays').hidden = !monthly;
-    document.getElementById('bookNursery').textContent = `${selectedNursery.name} · ${price}`;
-}
-
-bookType.addEventListener('change', renderBookType);
-let bookErrorKey = null;
-
-function showBookError(key) {
-    bookErrorKey = key;
-    bookError.textContent = t(key);
-    bookError.hidden = false;
-}
-
-function hideBookError() {
-    bookErrorKey = null;
-    bookError.hidden = true;
-}
-
-function openBooking(nursery) {
-    bookForm.reset();
-    hideBookError();
-    selectedNursery = nursery;
-    bookType.options[0].disabled = !nursery.daily_price;
-    bookType.options[1].disabled = !nursery.monthly_price;
-    bookType.value = nursery.daily_price ? 'daily' : 'monthly';
-    renderBookType();
-    // the same children as the search filter, without "all ages"
-    bookChild.replaceChildren(...[...childSelect.options].slice(1).map((option) => option.cloneNode(true)));
-    if (childSelect.value) bookChild.value = childSelect.value;
-
-    bookDate.min = new Date().toLocaleDateString('en-CA');
-    bookModal.hidden = false;
-}
-
-function closeBooking() {
-    bookModal.hidden = true;
-}
-
-bookForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    hideBookError();
-
-    if (!bookChild.value) {
-        showBookError('parent.error.noChild');
-        return;
-    }
-
-
-    if (bookType.value === 'monthly' && !checkedDays().length) {
-        showBookError('parent.error.noDays');
-        return;
-    }
-
-    bookBtn.disabled = true;
-
-    const {
-        ok,
-        status,
-        data
-    } = await apiFetch('/parent/bookings', {
-        method: 'POST',
-        body: JSON.stringify({
-            child_id: Number(bookChild.value),
-            nursery_id: selectedNursery.id,
-            date: bookDate.value,
-            type: bookType.value,
-            days: bookType.value === 'monthly' ? checkedDays() : undefined,
-        }),
-    });
-
-    bookBtn.disabled = false;
-
-    if (!ok) {
-        const codeKeys = {
-            nursery_unavailable: 'parent.error.nurseryUnavailable',
-            age_mismatch: 'parent.error.ageMismatch',
-            already_booked: 'parent.error.alreadyBooked',
-        };
-        const fallback = status === 422 ? 'owner.error.validation' : 'common.error';
-        showBookError(codeKeys[data.code] ?? fallback);
-        return;
-    }
-
-    closeBooking();
-    flash('parent.flash.booked');
-});
-
-document.getElementById('closeBook').addEventListener('click', closeBooking);
-bookModal.addEventListener('click', (e) => {
-    if (e.target === bookModal) closeBooking();
 });
 
 const reviewsModal = document.getElementById('reviewsModal');
@@ -600,10 +435,9 @@ document.addEventListener('langchange', () => {
     renderReviews();
     renderTeachers();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
-    if (bookErrorKey) bookError.textContent = t(bookErrorKey);
 });
 
-const childrenLoaded = loadChildren();
+loadChildren();
 search();
 </script>
 @endpush

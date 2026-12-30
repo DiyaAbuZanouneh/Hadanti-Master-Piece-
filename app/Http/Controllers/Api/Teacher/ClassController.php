@@ -19,9 +19,10 @@ class ClassController extends Controller
     {
         $classroom = $request->user()->teacher?->classroom;
         $date = today('Asia/Amman')->toDateString();
+        $nursery = $request->user()->teacher?->nursery?->name;
 
         if (! $classroom) {
-            return response()->json(['classroom' => null, 'children' => [], 'date' => $date]);
+            return response()->json(['nursery' => $nursery, 'classroom' => null, 'children' => [], 'date' => $date]);
         }
 
         $attendance = $classroom->attendances()->whereDate('date', $date)->get()->keyBy('child_id');
@@ -39,6 +40,7 @@ class ClassController extends Controller
             ->values();
 
         return response()->json([
+            'nursery'   => $nursery,
             'classroom' => $classroom->only('id', 'name'),
             'children'  => $children,
             'date'      => $date,

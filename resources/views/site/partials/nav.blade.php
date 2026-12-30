@@ -1,7 +1,6 @@
 <header class="lp-nav">
     <div class="lp-wrap lp-nav__row">
         <a href="/" class="lp-brand">
-            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="lp-brand__logo">
             <span data-i18n="login.brand"></span>
         </a>
 

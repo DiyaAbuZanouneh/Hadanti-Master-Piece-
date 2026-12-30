@@ -1,6 +1,6 @@
 // Shared by the landing page and the public pages: the account chip and the mobile menu
 (function () {
-    var HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher/profile', parent: '/parent/profile' };
+    var HOME = { admin: '/admin', owner: '/owner', teacher: '/teacher', parent: '/parent/profile' };
     var PROFILE = { admin: '/admin/profile', owner: '/owner/profile', teacher: '/teacher/profile', parent: '/parent/profile' };
     var WITH_DASHBOARD = ['admin', 'owner'];
     var home = null;

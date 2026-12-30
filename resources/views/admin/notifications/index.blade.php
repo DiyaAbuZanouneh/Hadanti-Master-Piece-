@@ -53,6 +53,8 @@ const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const pageInfo = document.getElementById('pageInfo');
 
+// the item picked in the list under the bell
+const target = Number(new URLSearchParams(location.search).get('id'));
 let rows = [];
 let currentPage = 1;
 let lastPage = 1;
@@ -89,7 +91,7 @@ function noteItem(n) {
     if (n.link) actions.append(actionButton('common.view', () => openNotification(n)));
     if (!n.read_at) actions.append(actionButton('notif.read', () => markRead(n)));
 
-    const item = el('li', (n.read_at ? 'note' : 'note note--unread') + ' note--' + tone);
+    const item = el('li', (n.read_at ? 'note' : 'note note--unread') + ' note--' + tone + (n.id === target ? ' note--target' : ''));
     item.append(icon, info, actions);
     return item;
 }

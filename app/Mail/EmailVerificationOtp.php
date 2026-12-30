@@ -19,7 +19,7 @@ class EmailVerificationOtp extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Hadanti - رمز تأكيد البريد الإلكتروني');
+        return new Envelope(subject: 'Dalil - رمز تأكيد البريد الإلكتروني');
     }
 
     public function content(): Content

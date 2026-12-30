@@ -1,11 +1,12 @@
 @extends('teacher.layouts.app')
 
-@section('title_key', 'teacher.nav.info')
+@section('title_key', 'teacher.nav.profile')
 
 @section('content')
-<div class="alert" id="pageError" hidden></div>
+@include('partials.my-profile', ['role' => 'teacher', 'tabs' => ['about' => 'me.tab.about', 'certificates' => 'me.tab.certificates']])
 
-<div class="card card--section">
+<section data-panel="about" hidden>
+<div class="card">
     <h2 class="chart__title" data-i18n="teacher.profile.info"></h2>
 
     <form id="profileForm">
@@ -40,7 +41,9 @@
         </div>
     </form>
 </div>
+</section>
 
+<section data-panel="certificates" hidden>
 <div class="card">
     <h2 class="chart__title" data-i18n="owner.teachers.certificates"></h2>
     <div id="certificates"></div>
@@ -77,34 +80,29 @@
         </div>
     </form>
 </div>
+</section>
 @endsection
 
 @push('scripts')
 <script>
+(function () {
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
-const pageError = document.getElementById('pageError');
 const profileForm = document.getElementById('profileForm');
 const certForm = document.getElementById('certForm');
 const cvFile = document.getElementById('cvFile');
 const certFile = document.getElementById('certFile');
 
 let profile = null;
-let pageErrorKey = null;
+let today = null;
 
 function showPageError(key) {
-    pageErrorKey = key;
-    pageError.textContent = t(key);
-    pageError.hidden = false;
-    pageError.scrollIntoView({
-        block: 'nearest'
-    });
+    Me.error(key);
 }
 
 function hidePageError() {
-    pageErrorKey = null;
-    pageError.hidden = true;
+    Me.error(null);
 }
 
 function badFile(input) {
@@ -144,14 +142,14 @@ async function load() {
     } = await apiFetch('/teacher/profile');
 
     if (!ok) {
-        if (data.code === 'password_change_required') location.href = '/teacher/password';
-        else showPageError('common.error');
+        if (data.code !== 'password_change_required') showPageError('common.error');
         return;
     }
 
     profile = data;
     fillForm();
     render();
+    Me.refresh();
 }
 
 // Both forms send files and get the whole profile back
@@ -176,6 +174,7 @@ async function send(path, body, button, flashKey) {
 
         profile = data;
         render();
+        Me.refresh();
         flash(flashKey);
         return true;
     } catch (err) {
@@ -232,9 +231,44 @@ certForm.addEventListener('submit', async (e) => {
 
 document.addEventListener('langchange', () => {
     render();
-    if (pageErrorKey) pageError.textContent = t(pageErrorKey);
+});
+
+function certificateAlerts() {
+    return (profile?.certificates ?? []).filter((c) => c.expiry_date).flatMap((c) => {
+        const days = (new Date(c.expiry_date) - new Date()) / 86400000;
+        if (days > 60) return [];
+
+        const key = days < -1 ? 'me.alert.certExpired' : 'me.alert.certSoon';
+        return [{ text: t(key).replace('{title}', c.title).replace('{date}', formatDate(c.expiry_date)), href: '#certificates' }];
+    });
+}
+
+Me.set((user) => ({
+    sub: [profile?.specialization, today?.classroom?.name, today?.nursery].filter(Boolean).join(' · '),
+    stats: [
+        { key: 'me.stat.classChildren', value: today?.children.length, href: '/teacher' },
+        { key: 'me.stat.experience', value: profile ? profile.years_experience ?? '–' : null, href: '#about' },
+        { key: 'me.stat.certificates', value: profile?.certificates.length, href: '#certificates' },
+    ],
+    alerts: certificateAlerts(),
+    tasks: !profile ? [] : [
+        { key: 'me.task.photo', done: Boolean(user.photo), href: '#account' },
+        { key: 'me.task.phone', done: Boolean(user.phone), href: '#account' },
+        { key: 'me.task.specialization', done: Boolean(profile.specialization), href: '#about' },
+        { key: 'me.task.qualification', done: Boolean(profile.qualification), href: '#about' },
+        { key: 'me.task.bio', done: Boolean(profile.bio), href: '#about' },
+        { key: 'me.task.cv', done: profile.has_cv, href: '#about' },
+        { key: 'me.task.certificate', done: profile.certificates.length > 0, href: '#certificates' },
+    ],
+}));
+
+apiFetch('/teacher/class').then(({ ok, data }) => {
+    if (!ok) return;
+    today = data;
+    Me.refresh();
 });
 
 load();
+})();
 </script>
 @endpush

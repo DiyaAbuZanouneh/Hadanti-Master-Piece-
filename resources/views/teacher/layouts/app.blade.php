@@ -6,17 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="@yield('title_key')">@yield('title_key')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%AF%3C/text%3E%3C/svg%3E">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
 <body class="admin account-area">
     <div class="main">
         <header class="topbar">
-            <a href="/" class="topbar__brand" aria-label="Hadanti">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="">
+            <a href="/" class="topbar__brand" aria-label="Dalil">
                 <span data-i18n="login.brand"></span>
             </a>
+            @include('teacher.partials.tabs')
             <div class="topbar__user">
                 <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
@@ -46,6 +46,12 @@
                             <strong id="adminMenuName"></strong>
                             <small id="adminEmail"></small>
                         </div>
+                        <a href="/teacher/profile" class="usermenu__item">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />
+                            </svg>
+                            <span data-i18n="profile.title"></span>
+                        </a>
                         <button type="button" id="logoutBtn" class="usermenu__item usermenu__item--danger">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
@@ -58,10 +64,6 @@
         </header>
 
         <main class="content">
-            @include('partials.account-boxes')
-
-            @include('teacher.partials.tabs')
-
             @yield('content')
         </main>
     </div>

@@ -111,7 +111,7 @@ class BookingController extends Controller
             $booking->commission_rate = CommissionSetting::current()->default_rate;
             $user->bookings()->save($booking);
 
-            return response()->json(['message' => 'Booking request sent'], 201);
+            return response()->json(['message' => 'Booking request sent', 'booking_id' => $booking->id], 201);
         });
     }
 

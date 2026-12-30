@@ -6,5 +6,5 @@
     </div>
     <div class="lp-notif__list" id="navNotifList"></div>
     <p class="lp-notif__msg" id="navNotifMsg" hidden></p>
-    <button type="button" id="navNotifMore" class="lp-notif__more" data-i18n="parent.notif.more" hidden></button>
+    <a id="navNotifMore" class="lp-notif__more" data-i18n="parent.notif.more" hidden></a>
 </div>

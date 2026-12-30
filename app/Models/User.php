@@ -19,7 +19,7 @@ class User extends Authenticatable
     protected $fillable = [
     'name', 'email', 'email_verified_at', 'phone', 'password_hash', 'role', 'status',
     'must_change_password', 'work_region', 'work_address',
-    'work_lat', 'work_lng', 'photo',
+    'work_lat', 'work_lng', 'photo', 'cover',
     ];
 
     protected $hidden = [

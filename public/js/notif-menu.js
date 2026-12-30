@@ -23,6 +23,19 @@
         },
     };
     var ALERT_KEYS = { 'Fever': 'teacher.alert.kind.fever', 'Fall': 'teacher.alert.kind.fall', 'Health alert': 'teacher.alert.kind.other' };
+    var SHOWN = 4;
+
+    // The title in the page language; the notifications page uses it too
+    window.notifTitle = function (role, item) {
+        if (role === 'admin') {
+            var key = 'notif.type.' + item.type;
+            return t(key) === key ? item.title : t(key);
+        }
+        if (item.type === 'child_alert') {
+            return t('parent.notif.alert') + ': ' + (ALERT_KEYS[item.title] ? t(ALERT_KEYS[item.title]) : item.title);
+        }
+        return TITLE_KEYS[role][item.type] ? t(TITLE_KEYS[role][item.type]) : item.title;
+    };
 
     // The bell opens a list on the same page
     window.initNotifMenu = function (role, token, options) {
@@ -36,9 +49,10 @@
         var more = document.getElementById('navNotifMore');
         var readAll = document.getElementById('navNotifReadAll');
         var items = [];
-        var page = 1;
         var state = 'loading';
         var base = '/api/' + role + '/notifications';
+        var pageUrl = '/' + role + '/notifications';
+        more.href = pageUrl;
 
         function api(url, method) {
             return fetch(url, {
@@ -55,17 +69,6 @@
             }).catch(function () {});
         }
 
-        function titleText(item) {
-            if (role === 'admin') {
-                var key = 'notif.type.' + item.type;
-                return t(key) === key ? item.title : t(key);
-            }
-            if (item.type === 'child_alert') {
-                return t('parent.notif.alert') + ': ' + (ALERT_KEYS[item.title] ? t(ALERT_KEYS[item.title]) : item.title);
-            }
-            return TITLE_KEYS[role][item.type] ? t(TITLE_KEYS[role][item.type]) : item.title;
-        }
-
         function add(parent, tag, className, text) {
             var node = document.createElement(tag);
             node.className = className;
@@ -80,18 +83,14 @@
             items.forEach(function (item) {
                 var row = add(list, 'button', 'lp-notif__item' + (item.read_at ? '' : ' is-unread'), '');
                 row.type = 'button';
-                add(row, 'span', 'lp-notif__title', titleText(item));
+                add(row, 'span', 'lp-notif__title', notifTitle(role, item));
                 if (item.body) add(row, 'span', 'lp-notif__body', item.body);
                 add(row, 'span', 'lp-notif__time', new Date(item.created_at).toLocaleString(getLang()));
-                row.addEventListener('click', function (e) {
-                    // the list is rebuilt, so keep the click away from the "outside click" handler
-                    e.stopPropagation();
-                    if (item.read_at) return;
-                    api(base + '/' + item.id + '/read', 'PATCH').then(function () {
-                        item.read_at = new Date().toISOString();
-                        render();
-                        refreshCount();
-                    }).catch(function () {});
+                row.addEventListener('click', function () {
+                    var go = function () { location.href = pageUrl + '?id=' + item.id; };
+                    // it is read once opened; a failed mark must not stop the visit
+                    if (item.read_at) go();
+                    else api(base + '/' + item.id + '/read', 'PATCH').then(go, go);
                 });
             });
 
@@ -101,16 +100,15 @@
             readAll.hidden = !items.some(function (item) { return !item.read_at; });
         }
 
-        function load(next) {
+        function load() {
             state = 'loading';
             more.hidden = true;
             render();
 
-            api(base + '?page=' + next).then(function (data) {
-                page = data.current_page;
-                items = page === 1 ? data.data : items.concat(data.data);
+            api(base).then(function (data) {
+                items = data.data.slice(0, SHOWN);
                 state = 'done';
-                more.hidden = page >= data.last_page;
+                more.hidden = !items.length;
                 render();
                 refreshCount();
             }).catch(function () {
@@ -124,16 +122,12 @@
             bell.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (open) {
                 items = [];
-                load(1);
+                load();
             }
         }
 
         bell.hidden = false;
         bell.addEventListener('click', function () { setOpen(panel.hidden); });
-        more.addEventListener('click', function (e) {
-            e.stopPropagation();
-            load(page + 1);
-        });
         readAll.addEventListener('click', function (e) {
             e.stopPropagation();
             api(base + '/read-all', 'POST').then(function () {

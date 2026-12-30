@@ -1,7 +1,7 @@
 {{-- What WhatsApp and social apps show when a link is shared --}}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="حضانتي - Hadanti">
-<meta property="og:title" content="حضانتي - طفلك بأيدٍ أمينة">
+<meta property="og:site_name" content="دليل - Dalil">
+<meta property="og:title" content="دليل - طفلك بأيدٍ أمينة">
 <meta property="og:description" content="ابحث عن حضانة مرخّصة، قارن الأسعار والتقييمات، واحجز بسهولة.">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:image" content="{{ asset('images/share.png') }}">

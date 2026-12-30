@@ -69,6 +69,7 @@ Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middl
 // Pages any visitor can open, no account needed
 Route::prefix('site')->middleware('throttle:60,1,site')->group(function () {
     Route::get('/nurseries', [SiteNurseryController::class, 'index']);
+    Route::get('/nurseries/{nursery}', [SiteNurseryController::class, 'show'])->whereNumber('nursery');
     Route::get('/pricing', [SitePricingController::class, 'show']);
     Route::get('/stats', [SiteStatsController::class, 'show']);
     Route::get('/faqs', [SiteFaqController::class, 'index']);

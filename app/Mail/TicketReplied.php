@@ -29,7 +29,7 @@ class TicketReplied extends Mailable implements ShouldQueue
     {
         $subject = $this->decision ? 'قرار طلب الإلغاء' : 'تحديث على تذكرتك';
 
-        return new Envelope(subject: "Hadanti - {$subject} #{$this->ticket->id}");
+        return new Envelope(subject: "Dalil - {$subject} #{$this->ticket->id}");
     }
 
     public function content(): Content

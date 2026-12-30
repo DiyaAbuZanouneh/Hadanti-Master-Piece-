@@ -1,8 +1,4 @@
-@extends('parent.layouts.app')
-
-@section('title_key', 'parent.nav.workplace')
-
-@section('content')
+{{-- Where the parent works; the "My workplace" tab of the profile --}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 
@@ -31,12 +27,11 @@
         </div>
     </form>
 </div>
-@endsection
-
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
+(function () {
 const AMMAN = [31.9539, 35.9106];
 
 const pageError = document.getElementById('pageError');
@@ -98,6 +93,7 @@ async function load() {
     }
 
     const saved = data.workplace;
+    document.dispatchEvent(new CustomEvent('workplace', { detail: saved }));
     regionInput.value = saved.work_region ?? '';
     addressInput.value = saved.work_address ?? '';
 
@@ -132,6 +128,9 @@ form.addEventListener('submit', async (e) => {
         return;
     }
 
+    document.dispatchEvent(new CustomEvent('workplace', {
+        detail: { work_region: regionInput.value.trim(), work_lat: point?.lat ?? null },
+    }));
     flash('parent.flash.workplaceSaved');
 });
 
@@ -139,6 +138,14 @@ document.addEventListener('langchange', () => {
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
 
+// A map built inside a hidden tab has no size until the tab opens
+document.addEventListener('tabshow', (e) => {
+    if (e.detail !== 'workplace') return;
+    map.invalidateSize();
+    if (point) map.setView([point.lat, point.lng], 15);
+});
+
 load();
+})();
 </script>
 @endpush

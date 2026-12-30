@@ -53,8 +53,8 @@ class PaymentController extends Controller
             ]],
             'client_reference_id' => $record->id,
             'customer_email'      => $request->user()->email,
-            'success_url'         => url('/parent/bookings') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url'          => url('/parent/bookings'),
+            'success_url'         => url('/parent/book') . '?booking=' . $record->id . '&session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url'          => url('/parent/book') . '?booking=' . $record->id . '&cancelled=1',
         ])->throw()->json();
 
         $record->payments()->create([

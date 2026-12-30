@@ -20,7 +20,7 @@ class LicenseExpiryReminder extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Hadanti - ترخيص الحضانة قارب على الانتهاء');
+        return new Envelope(subject: 'Dalil - ترخيص الحضانة قارب على الانتهاء');
     }
 
     public function content(): Content

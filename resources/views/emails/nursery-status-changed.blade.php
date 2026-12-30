@@ -4,7 +4,7 @@
     <p>مرحباً {{ $nursery->owner->name }}،</p>
 
     @if ($event === 'approved')
-    <p>تم قبول حضانة <strong>{{ $nursery->name }}</strong> على منصة Hadanti.</p>
+    <p>تم قبول حضانة <strong>{{ $nursery->name }}</strong> على منصة Dalil.</p>
     @elseif ($event === 'rejected')
     <p>نأسف، تم رفض طلب حضانة <strong>{{ $nursery->name }}</strong>.</p>
     <p style="white-space: pre-line">السبب: {{ $nursery->reject_reason }}</p>

@@ -145,8 +145,7 @@ function card(n) {
     );
 
     const book = mk('a', 'lp-btn', t('site.nurseries.book'));
-    book.href = '/register';
-    book.dataset.signedInHref = '/parent/nurseries?nursery=' + n.id;
+    book.href = '/nursery/' + n.id;
 
     const side = mk('div', 'lp-spot__side');
     side.append(

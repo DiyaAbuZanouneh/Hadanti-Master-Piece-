@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="auth.login.title">تسجيل الدخول - حضانتي</title>
+    <title data-i18n="auth.login.title">تسجيل الدخول - دليل</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('css/auth-motion.css') }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-icon.png') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%AF%3C/text%3E%3C/svg%3E">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
 
@@ -16,7 +16,6 @@
 
     <header class="login__header">
         <a href="/" class="login__brand">
-            <img src="{{ asset('images/logo-icon.png') }}" alt="" class="login__logo">
             <div>
                 <div class="login__name" data-i18n="login.brand"></div>
                 <div class="login__sub" data-i18n="login.tagline"></div>
@@ -30,7 +29,6 @@
 
     <main class="login__main">
         <div class="login__card">
-            <img src="{{ asset('images/logo-icon.png') }}" alt="Hadanti" class="login__hero-logo">
             <h1 class="login__title" data-i18n="auth.login.heading"></h1>
             <p class="login__subtitle" data-i18n="auth.login.subtitle"></p>
 

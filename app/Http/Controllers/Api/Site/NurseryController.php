@@ -77,4 +77,23 @@ class NurseryController extends Controller
             'nurseries' => $nurseries,
         ]);
     }
+
+    // One nursery's public page: no phone, gallery or teachers, those are for signed in parents
+    public function show(int $nursery): JsonResponse
+    {
+        // Reviews the admin hid do not count
+        $visible = fn ($reviews) => $reviews->where('is_hidden', false);
+
+        $record = Nursery::query()->bookable(today('Asia/Amman')->toDateString())
+            ->select(['id', 'name', 'region', 'address', 'start_time', 'end_time', 'daily_price', 'monthly_price', 'logo', 'description', 'lat', 'lng'])
+            ->with('images:id,nursery_id,path')
+            ->withCount(['reviews' => $visible])
+            ->withAvg(['reviews' => $visible], 'stars')
+            ->findOrFail($nursery);
+
+        $record->setAttribute('cover', $record->images->sortBy('id')->first()?->path);
+        $record->unsetRelation('images');
+
+        return response()->json(['nursery' => $record]);
+    }
 }
