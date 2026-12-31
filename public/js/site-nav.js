@@ -16,14 +16,26 @@
 
     document.addEventListener('site-rendered', applySignedInLinks);
 
+    // the saved token did not work, so the sign-in buttons come back
+    function showGuest() {
+        document.documentElement.classList.remove('has-session');
+    }
+
     // Signed-in visitors see their name and photo instead of the login/register buttons
     var token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
 
     if (token) {
         fetch('/api/me', { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } })
-            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (res) {
+                // the token ran out or was revoked: forget it
+                if (res.status === 401) {
+                    localStorage.removeItem('auth_token');
+                    sessionStorage.removeItem('auth_token');
+                }
+                return res.ok ? res.json() : null;
+            })
             .then(function (user) {
-                if (!user) return;
+                if (!user) return showGuest();
 
                 home = HOME[user.role] || '/';
 
@@ -51,7 +63,7 @@
                 applySignedInLinks();
                 window.initNotifMenu(user.role, token);
             })
-            .catch(function () {});
+            .catch(showGuest);
     }
 
     // the menu that opens from the name and photo

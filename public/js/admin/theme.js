@@ -45,6 +45,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     @keyframes vt-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg) scale(1.15); } 100% { transform: rotateX(0); } }
 </style>`);
 
+// Runs in <head>: a signed-in visitor never sees the sign-in buttons of the public pages, not even for a moment
+if (localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')) {
+    document.documentElement.classList.add('has-session');
+}
+
 // remembers which side of the screen was pressed, so a modal can open from there
 document.addEventListener('pointerdown', (e) => {
     const root = document.documentElement.style;
