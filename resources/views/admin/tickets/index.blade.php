@@ -230,10 +230,12 @@ async function load(page = 1) {
         query.set('search', searchInput.value.trim());
     }
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/tickets?' + query);
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

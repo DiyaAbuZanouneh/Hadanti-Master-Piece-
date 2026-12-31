@@ -210,10 +210,12 @@ function closeModal() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/owner/classrooms');
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

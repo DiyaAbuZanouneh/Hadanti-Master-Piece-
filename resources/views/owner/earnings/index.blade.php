@@ -126,10 +126,12 @@ function renderRows() {
 }
 
 async function load(page = 1) {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/owner/earnings?page=' + page);
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

@@ -165,7 +165,9 @@ async function load() {
     const query = new URLSearchParams({ page });
     if (currentFilter) query.set('status', currentFilter);
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const { ok, data } = await apiFetch('/admin/contact-messages?' + query);
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

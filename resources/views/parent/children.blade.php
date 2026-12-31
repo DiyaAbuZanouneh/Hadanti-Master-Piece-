@@ -166,6 +166,7 @@ function render() {
             const img = el('img', 'nursery-logo nursery-logo--small');
             img.src = photoUrl(child.photo);
             img.alt = '';
+            img.loading = 'lazy';
             name.appendChild(img);
         }
         name.appendChild(stacked(child.name, ageText(child.birth_date)));

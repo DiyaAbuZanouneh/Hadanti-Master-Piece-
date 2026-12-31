@@ -115,10 +115,12 @@ function render() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/teacher/class');
+    clearSkeleton();
 
     if (!ok) {
         if (data.code === 'password_change_required') location.href = '/teacher/password';

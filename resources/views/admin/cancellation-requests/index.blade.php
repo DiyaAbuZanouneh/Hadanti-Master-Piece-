@@ -197,10 +197,12 @@ async function load(page = 1) {
     });
     if (currentStatus) query.set('status', currentStatus);
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/cancellation-requests?' + query);
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

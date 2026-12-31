@@ -47,3 +47,34 @@ function skeletonRows(tbody, count = 4) {
     tbody.append(...rows);
     return () => rows.forEach((row) => row.remove());
 }
+
+// True while a background refresh would get in the user's way
+function pageBusy() {
+    return document.hidden
+        || !!document.querySelector('.modal:not([hidden]), dialog[open]')
+        || !!document.activeElement?.matches('input, textarea, select');
+}
+
+// Calls refresh every interval while the page is in use, and again when the tab comes back
+function smartReload(refresh, interval = 30000) {
+    let running = false;
+    let last = Date.now();
+
+    async function tick() {
+        if (running || pageBusy()) return;
+        running = true;
+        last = Date.now();
+        try {
+            await refresh();
+        } catch {
+            // offline for a moment: the next tick tries again
+        } finally {
+            running = false;
+        }
+    }
+
+    setInterval(tick, interval);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - last > 5000) tick();
+    });
+}

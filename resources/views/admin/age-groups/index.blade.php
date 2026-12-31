@@ -221,10 +221,12 @@ function renderRows() {
 }
 
 async function load() {
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/age-groups');
+    clearSkeleton();
 
     if (!ok) {
         showPageError('common.error');

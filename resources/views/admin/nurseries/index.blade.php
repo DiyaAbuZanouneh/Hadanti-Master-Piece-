@@ -442,6 +442,7 @@ function imageList(paths, onRemove = null) {
         const img = el('img');
         img.src = link.href;
         img.alt = '';
+        img.loading = 'lazy';
 
         link.appendChild(img);
 

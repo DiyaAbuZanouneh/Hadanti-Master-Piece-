@@ -196,10 +196,12 @@ async function load() {
     const query = new URLSearchParams();
     if (monthInput.value) query.set('month', monthInput.value);
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/profits?' + query);
+    clearSkeleton();
 
     if (!ok) {
         pageError.textContent = t('common.error');

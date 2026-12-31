@@ -67,6 +67,7 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 
 let bookings = null;
+let latestLoad = 0;
 let pageErrorKey = null;
 
 function showPageError(key) {
@@ -271,8 +272,10 @@ function render() {
     });
 }
 
-async function load() {
-    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
+// silent is the background refresh: no placeholders, no errors, and no redraw without a change
+async function load(silent = false) {
+    const request = ++latestLoad;
+    const clearSkeleton = silent ? () => {} : skeletonRows(tbody);
     const {
         ok,
         data
@@ -280,10 +283,15 @@ async function load() {
 
     clearSkeleton();
 
+    // a newer request is on its way
+    if (request !== latestLoad) return;
+
     if (!ok) {
-        showPageError('common.error');
+        if (!silent) showPageError('common.error');
         return;
     }
+
+    if (silent && (pageBusy() || JSON.stringify(data.bookings) === JSON.stringify(bookings))) return;
 
     bookings = data.bookings;
     render();
@@ -420,6 +428,6 @@ document.addEventListener('langchange', () => {
     if (reviewErrorKey) reviewError.textContent = t(reviewErrorKey);
 });
 
-confirmPayment().then(load);
+confirmPayment().then(() => load()).then(() => smartReload(() => load(true)));
 </script>
 @endpush

@@ -186,6 +186,7 @@ function nurseryCell(nursery, info) {
             const img = el('img');
             img.src = link.href;
             img.alt = '';
+            img.loading = 'lazy';
             link.appendChild(img);
             strip.appendChild(link);
         });
@@ -199,6 +200,7 @@ function nurseryCell(nursery, info) {
         const logo = el('img', 'nursery-logo nursery-logo--small');
         logo.src = photoUrl(nursery.logo);
         logo.alt = '';
+        logo.loading = 'lazy';
         box.appendChild(logo);
     }
 

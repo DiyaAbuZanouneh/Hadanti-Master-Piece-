@@ -58,6 +58,7 @@ function renderCards() {
         const img = el('img');
         img.src = photoUrl(image.url);
         img.alt = '';
+        img.loading = 'lazy';
         return img;
     }));
 

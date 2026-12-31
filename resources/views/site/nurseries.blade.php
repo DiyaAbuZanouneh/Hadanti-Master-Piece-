@@ -121,15 +121,30 @@ function placePins() {
     if (pins.size) map.fitBounds(L.featureGroup([...pins.values()]).getBounds(), { padding: [60, 60], maxZoom: 13 });
 }
 
+// card pictures are fetched only when they get close to the screen
+const nearScreen = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.style.backgroundImage = entry.target.dataset.picture;
+        nearScreen.unobserve(entry.target);
+    }), { rootMargin: '300px' })
+    : null;
+
+function lazyBackground(node, url) {
+    node.dataset.picture = 'url("' + url + '")';
+    if (nearScreen) nearScreen.observe(node);
+    else node.style.backgroundImage = node.dataset.picture;
+}
+
 function card(n) {
     const art = mk('div', 'lp-spot__art');
     const picture = pictureUrl(n.cover || n.logo);
     if (picture) {
-        art.style.backgroundImage = 'url("' + picture + '")';
+        lazyBackground(art, picture);
     } else {
         // no photo yet: one of the site's animals
         art.classList.add('lp-spot__art--pal');
-        art.style.backgroundImage = 'url("/images/play/' + PALS[n.id % PALS.length] + '")';
+        lazyBackground(art, '/images/play/' + PALS[n.id % PALS.length]);
     }
 
     const rating = n.reviews_count > 0

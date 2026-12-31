@@ -127,6 +127,8 @@ let selected = null;
 let action = null;
 let pageErrorKey = null;
 let modalErrorKey = null;
+let latestLoad = 0;
+let snapshot = '';
 
 function showPageError(key) {
     pageErrorKey = key;
@@ -239,7 +241,10 @@ async function removeChild(booking) {
     load(currentPage);
 }
 
-async function load(page = 1) {
+// silent is the background refresh: no placeholders, no errors, and no redraw without a change
+async function load(page = 1, silent = false) {
+    const request = ++latestLoad;
+    const clearSkeleton = silent ? () => {} : skeletonRows(tbody);
     const params = new URLSearchParams({
         page
     });
@@ -250,10 +255,19 @@ async function load(page = 1) {
         data
     } = await apiFetch('/owner/bookings?' + params);
 
+    clearSkeleton();
+
+    // another tab or page was asked for in the meantime
+    if (request !== latestLoad) return;
+
     if (!ok) {
-        showPageError('common.error');
+        if (!silent) showPageError('common.error');
         return;
     }
+
+    const fresh = JSON.stringify(data);
+    if (silent && (pageBusy() || fresh === snapshot)) return;
+    snapshot = fresh;
 
     noNursery.hidden = data.has_nursery;
     listCard.hidden = !data.has_nursery;
@@ -390,6 +404,6 @@ document.addEventListener('langchange', () => {
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
 });
 
-load();
+load().then(() => smartReload(() => load(currentPage, true)));
 </script>
 @endpush

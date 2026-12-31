@@ -168,10 +168,12 @@ async function load(page = 1) {
     if (groupFilter.value) query.set('group', groupFilter.value);
     if (searchInput.value.trim()) query.set('search', searchInput.value.trim());
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/logs?' + query);
+    clearSkeleton();
 
     if (!ok) {
         showError('common.error');

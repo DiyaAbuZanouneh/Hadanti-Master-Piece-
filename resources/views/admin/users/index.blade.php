@@ -294,10 +294,12 @@ async function load(page = 1) {
     if (currentRole) query.set('role', currentRole);
     if (statusFilter.value) query.set('status', statusFilter.value);
 
+    const clearSkeleton = skeletonRows(document.getElementById('tbody'));
     const {
         ok,
         data
     } = await apiFetch('/admin/users?' + query);
+    clearSkeleton();
 
     if (!ok) {
         showError('common.error');
@@ -395,6 +397,7 @@ function renderHero(u) {
         const img = el('img');
         img.src = photo;
         img.alt = '';
+        img.loading = 'lazy';
         avatar.appendChild(img);
     } else {
         avatar.textContent = u.name.trim().charAt(0).toUpperCase();

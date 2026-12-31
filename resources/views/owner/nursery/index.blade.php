@@ -716,6 +716,7 @@ function renderGallery() {
         const img = el('img');
         img.src = link.href;
         img.alt = '';
+        img.loading = 'lazy';
         link.appendChild(img);
 
         const remove = el('button', 'btn btn--ghost gallery__remove', '✕');
