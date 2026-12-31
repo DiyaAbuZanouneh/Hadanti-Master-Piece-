@@ -3,14 +3,14 @@
     <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #ede6d6; border-radius: 16px; overflow: hidden">
         <div style="background: #ec774b; padding: 20px; text-align: center; color: #ffffff">
             {{-- embedded in the message itself, so it shows even while the site has no public address --}}
-            <div style="font-size: 22px; font-weight: bold">دليل</div>
+            <div style="font-size: 22px; font-weight: bold">غراس</div>
             <div style="font-size: 13px">طفلك بأيدٍ أمينة</div>
         </div>
         <div style="padding: 24px">
             @yield('content')
         </div>
         <div style="padding: 14px; border-top: 1px solid #ede6d6; text-align: center; font-size: 12px; color: #777777">
-            منصة دليل - Dalil
+            منصة غراس - Ghiras
         </div>
     </div>
 </div>

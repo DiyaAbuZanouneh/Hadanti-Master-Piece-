@@ -19,7 +19,7 @@ class PasswordResetOtp extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Dalil - رمز تغيير كلمة السر');
+        return new Envelope(subject: 'Ghiras - رمز تغيير كلمة السر');
     }
 
     public function content(): Content

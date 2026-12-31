@@ -7,10 +7,6 @@
     --lp-glow: rgba(255, 107, 107, 0.35);
 }
 
-html[data-theme="dark"] {
-    --lp-glow: rgba(255, 107, 107, 0.22);
-}
-
 @keyframes lp-rise    { from { opacity: 0; transform: translateY(22px); } }
 @keyframes lp-fade    { from { opacity: 0; } }
 @keyframes lp-float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -162,11 +158,6 @@ body.landing .lp-hero::after {
     height: 300px;
     background: rgba(255, 209, 102, 0.32);
     animation-delay: -6s;
-}
-
-html[data-theme="dark"] body.landing .lp-hero::before,
-html[data-theme="dark"] body.landing .lp-hero::after {
-    opacity: 0.55;
 }
 
 body.landing .lp-hero h1 {

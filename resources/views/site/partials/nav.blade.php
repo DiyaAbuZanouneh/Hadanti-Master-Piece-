@@ -13,7 +13,6 @@
         </nav>
 
         <div class="lp-nav__tools">
-            <button type="button" id="themeBtn" class="lp-icon-btn" aria-label="Theme">🌙</button>
             <button type="button" id="langBtn" class="lp-icon-btn" data-i18n="lang.switch">English</button>
             <div id="guestBtns" class="lp-nav__guest">
                 <a href="/login" class="lp-btn lp-btn--ghost" data-i18n="landing.login"></a>

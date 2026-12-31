@@ -5,7 +5,6 @@
 
 @section('content')
 <section class="lp-section lp-ct">
-    <img class="lp-deco lp-deco--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true">
     <div class="lp-wrap lp-post lp-post--side">
         <div class="lp-letter" id="letter">
         <form class="lp-ct__form lp-form" id="form" novalidate>

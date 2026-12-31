@@ -374,7 +374,6 @@ body {
     white-space: pre-wrap;
 }
 
-
 .details .thumbs {
     display: flex;
     flex-wrap: wrap;
@@ -551,23 +550,6 @@ body {
         padding: 1rem;
     }
 }
-/* Dark mode */
-html[data-theme="dark"] {
-    color-scheme: dark;
-    --primary: #ec774b;
-    --primary-dark: #d4592f;
-    --bg: #1c1917;
-    --surface: #28231f;
-    --text: #f8f2ec;
-    --muted: #cbbfb4;
-    --border: #463c34;
-}
-
-html[data-theme="dark"] .input {
-    background: var(--surface);
-    color: var(--text);
-}
-
 
 .avatar {
     display: flex;
@@ -607,8 +589,7 @@ html[data-theme="dark"] .input {
 
 /* Print */
 @media print {
-    html,
-    html[data-theme="dark"] {
+    html {
         color-scheme: light;
         --bg: #ffffff;
         --surface: #ffffff;
@@ -639,7 +620,6 @@ html[data-theme="dark"] .input {
     .table th,
     .table td { white-space: normal; }
 }
-
 
 /* ===== Admin theme ===== */
 @media print {
@@ -680,21 +660,6 @@ html[data-theme="dark"] .input {
         --i-clipboard: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2h6v4H9zM9 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-3M9 14l2 2 4-4'/%3E%3C/svg%3E");
         --i-help: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01'/%3E%3C/svg%3E");
         --i-mail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM22 6l-10 7L2 6'/%3E%3C/svg%3E");
-    }
-
-    html[data-theme="dark"] body.admin {
-        --primary: #ec774b;
-        --primary-dark: #d4592f;
-        --brand: #74cee4;
-        --brand-dark: #a6e0ee;
-        --brand-soft: #1f3640;
-        --sun: #edbf47;
-        --bg: #1c1917;
-        --surface: #28231f;
-        --text: #f8f2ec;
-        --muted: #cbbfb4;
-        --border: #463c34;
-        --hover: #352e29;
     }
 
     /* Sidebar */
@@ -859,7 +824,6 @@ html[data-theme="dark"] .input {
     .topbar__who { display: none; }
 }
 
-
 /* Tables and filters */
 @media screen {
     .card__head {
@@ -936,7 +900,6 @@ html[data-theme="dark"] .input {
     }
 }
 
-
 /* New login page */
 body.login {
     --primary: #ec774b;
@@ -950,16 +913,6 @@ body.login {
     --accent: #ec774b;
     display: flex;
     flex-direction: column;
-}
-
-html[data-theme="dark"] body.login {
-    --bg: #1c1917;
-    --surface: #28231f;
-    --text: #f8f2ec;
-    --muted: #cbbfb4;
-    --border: #463c34;
-    --soft: #352e29;
-    --accent: #f59a72;
 }
 
 .login svg {
@@ -1130,7 +1083,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     border-block-start: 1px solid var(--border);
 }
 
-
 /* Users page */
 @media screen {
     body.admin .toolbar__search { flex: 1; min-width: 200px; width: auto; }
@@ -1160,7 +1112,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     body.admin .status-select--suspended { border-color: #fca5a5; color: #dc2626; }
 }
 
-
 /* Tickets page */
 @media screen {
     .cell-clip {
@@ -1189,12 +1140,9 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     body.admin .btn--link { text-decoration: none; }
 }
 
-
 .modal__actions[hidden] {
     display: none;
 }
-
-
 
 /* Age groups page */
 @media screen {
@@ -1225,7 +1173,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .age-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 }
 
-
 /* Bookings page */
 @media screen {
     .badge--booking-daily { background: rgba(59, 130, 246, 0.14); color: #3b82f6; }
@@ -1247,7 +1194,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     .money-item strong { font-size: 1.25rem; }
 }
-
 
 /* Payments page */
 @media screen {
@@ -1278,8 +1224,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .row-muted td:not(:last-child) { opacity: 0.55; }
 }
 
-
-
 /* Commissions page */
 @media screen {
     .info-note {
@@ -1299,8 +1243,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 
     body.admin .table .btn:disabled { opacity: 0.45; cursor: default; }
 }
-
-
 
 /* Cancellation policy page */
 @media screen {
@@ -1342,8 +1284,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     #actionArea .details__section { margin-block: 1rem 0.75rem; }
 }
 
-
-
 /* Profits page */
 @media screen {
     body.admin .toolbar--head { margin: 0; }
@@ -1378,8 +1318,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .profit-table tfoot td { font-weight: bold; }
 }
 
-
-
 /* Notifications page */
 @media screen {
     .note-list { display: grid; gap: 0.65rem; margin: 0; padding: 0; list-style: none; }
@@ -1408,8 +1346,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .tone--amber { background: rgba(245, 158, 11, 0.14); color: #d97706; }
     .tone--red { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
 }
-
-
 
 /* Profile page */
 @media screen {
@@ -1454,7 +1390,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-
 /* 404 page */
 .notfound { text-align: center; }
 
@@ -1470,8 +1405,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     text-align: center;
     text-decoration: none;
 }
-
-
 
 /* Flash messages: a centred card just under the top bar */
 .flash-box {
@@ -1571,7 +1504,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
 @media print {
     .flash-box { display: none; }
 }
-
 
 /* Topbar buttons and user menu */
 @media screen {
@@ -1679,7 +1611,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .usermenu__toggle { gap: 0.2rem; padding: 0.15rem; }
 }
 
-
 /* Dashboard charts */
 .dash-title {
     margin-block: 0.5rem 0.75rem;
@@ -1726,7 +1657,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     .dash-grid,
     .dash-grid--wide { grid-template-columns: minmax(0, 1fr); }
 }
-
 
 /* Confirm dialog */
 .confirm {
@@ -1815,7 +1745,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     width: 48px;
     height: 48px;
 }
-
 
 /* ==========================================================================
    Professional layout (orange template shell, clean content area).
@@ -2011,18 +1940,15 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
     body.admin .stat, body.admin .btn, body.admin .tab, body.admin .sidebar__link { transition: none; }
 }
 
-
 /* ==========================================================================
    Icons and usability polish (ui-ux-pro-max checklist).
    Emoji controls are shown as SVG icons purely through CSS: the buttons keep
    their ids, aria-labels and the text that scripts write into them.
    ========================================================================== */
 @media screen {
-    #themeBtn, #menuBtn, body.admin .notif { font-size: 0; line-height: 1; }
+    #menuBtn, body.admin .notif { font-size: 0; line-height: 1; }
 
-    #themeBtn::before,
-    #menuBtn::before,
-    .notif::before {
+    #menuBtn::before, .notif::before {
         content: "";
         display: block;
         width: 20px;
@@ -2033,8 +1959,6 @@ html[dir="rtl"] .login__submit svg { transform: scaleX(-1); }
         mask: var(--ico) center / contain no-repeat;
     }
 
-    #themeBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z'/%3E%3C/svg%3E"); }
-    html[data-theme="dark"] #themeBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
     #menuBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
     .notif { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0'/%3E%3C/svg%3E"); }
 
@@ -2095,16 +2019,10 @@ body.login:has(#registerForm) .login__card { flex-basis: 600px; }
 body.login .login__main { max-width: min(1500px, calc(100% - 2 * clamp(1rem, 4vw, 4rem))); }
 body.login .login__main::before { max-width: clamp(320px, 38vw, 640px); min-height: clamp(420px, 52vh, 640px); }
 
-/* ===== Palette cleanup: template colors only, consistent dark mode ===== */
+/* ===== Palette cleanup: template colors only  ===== */
 @media screen {
     .badge--in_progress, .badge--accepted, .badge--role-teacher, .badge--type-inquiry, .badge--booking-daily, .badge--pay-payment { background: #f3e6f6; color: #8a4a98; }
-    html[data-theme="dark"] .badge--approved, html[data-theme="dark"] .badge--active, html[data-theme="dark"] .badge--closed, html[data-theme="dark"] .badge--paid,
-    html[data-theme="dark"] .badge--role-owner, html[data-theme="dark"] .badge--type-suggestion { background: rgba(116, 206, 228, 0.16); color: #8fdcec; }
-    html[data-theme="dark"] .badge--pending, html[data-theme="dark"] .badge--open, html[data-theme="dark"] .badge--role-parent, html[data-theme="dark"] .badge--pay-refund { background: rgba(237, 191, 71, 0.18); color: #f3cf6a; }
-    html[data-theme="dark"] .badge--in_progress, html[data-theme="dark"] .badge--accepted, html[data-theme="dark"] .badge--role-teacher,
-    html[data-theme="dark"] .badge--type-inquiry, html[data-theme="dark"] .badge--booking-daily, html[data-theme="dark"] .badge--pay-payment { background: rgba(196, 136, 206, 0.2); color: #dcaee4; }
-    html[data-theme="dark"] .badge--rejected, html[data-theme="dark"] .badge--failed, html[data-theme="dark"] .badge--type-complaint { background: rgba(225, 108, 108, 0.2); color: #f19a9a; }
-    html[data-theme="dark"] .badge--suspended, html[data-theme="dark"] .badge--inactive, html[data-theme="dark"] .badge--cancelled { background: rgba(255, 255, 255, 0.08); color: #c9c4da; }
+
 }
 
 /* Language button: the same globe as on the public pages */
@@ -2160,8 +2078,7 @@ body.login .login__main::before { max-width: clamp(320px, 38vw, 640px); min-heig
 }
 @media (prefers-reduced-motion: reduce) { .lp-notif { animation: none; } }
 .lp-notif { background: #fff; color: #343434; }
-html[data-theme="dark"] .lp-notif { background: #28231f; color: #f8f2ec; }
-html[data-theme="dark"] .lp-notif__item.is-unread { background: rgba(236, 119, 75, 0.16); }
+
 .lp-notif__title, .lp-notif__body { unicode-bidi: plaintext; }
 
 .lp-notif { z-index: 60; }
@@ -2214,7 +2131,6 @@ body.login.login--split .login__submit:disabled::after { content: ""; position: 
 
 body.login.login--split .alert:not([hidden]) { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 0.95rem; border-radius: 10px; border: 1px solid rgba(196, 56, 56, 0.4); background: rgba(196, 56, 56, 0.08); color: #a82f2f; font-weight: 600; margin-block-end: 1.25rem; }
 body.login.login--split .alert:not([hidden])::before { content: "!"; display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: #c43838; color: #fff; font-weight: 800; font-size: 0.8rem; }
-html[data-theme="dark"] body.login.login--split .alert:not([hidden]) { color: #f3a3a3; }
 
 /* account type */
 .role-pick { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
@@ -2237,14 +2153,6 @@ html[data-theme="dark"] body.login.login--split .alert:not([hidden]) { color: #f
 /* the phone takes a full row, so the two password fields sit side by side */
 body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1 / -1; }
 
-/* ===== Dark mode: one warm palette for every dashboard and sign-in page ===== */
-@media screen {
-    html[data-theme="dark"], html[data-theme="dark"] body.admin, html[data-theme="dark"] body.login {
-        --bg: #1c1917; --surface: #28231f; --border: #463c34; --text: #f8f2ec; --muted: #cbbfb4; --hover: #352e29; --soft: #352e29;
-    }
-    html[data-theme="dark"] .lp-notif { background: #28231f; color: #f8f2ec; }
-    html[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) saturate(0.75) contrast(1.1); }
-}
 
 /* ===== Polish 1: type, spacing and shadows (dashboards and sign-in pages) ===== */
 @media screen {
@@ -2270,7 +2178,6 @@ body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1
     .empty-cta { display: flex; width: fit-content; margin: 0 auto 1.25rem; text-decoration: none; }
     [hidden] + .empty-cta { display: none; }
 
-    html[data-theme="dark"] body.admin img:not(.leaflet-tile), html[data-theme="dark"] body.login .auth-aside { filter: brightness(0.92) saturate(0.92); }
 }
 
 /* ===== Polish 2: motion (ease-out in, shorter ease-in out, from the trigger) ===== */
@@ -2329,8 +2236,7 @@ body.login.login--split #registerForm > .form-group:has(#phone) { grid-column: 1
     @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
     @keyframes ico-in-light { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(-40deg); } }
     @keyframes ico-in-dark { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(40deg); } }
-    html[data-theme="light"] body #themeBtn::before { animation: ico-in-light 0.25s ease-out; }
-    html[data-theme="dark"] body #themeBtn::before { animation: ico-in-dark 0.25s ease-out; }
+
     html[dir="rtl"] body #langBtn::before { animation: ico-in-light 0.25s ease-out; }
     html[dir="ltr"] body #langBtn::before { animation: ico-in-dark 0.25s ease-out; }
 }

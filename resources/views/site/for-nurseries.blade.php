@@ -35,7 +35,6 @@
 </section>
 
 <section class="lp-section lp-section--alt lp-fn lp-build">
-    <img class="lp-deco lp-deco--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true">
     <div class="lp-wrap">
         <h2 class="lp-prog__title lp-build__title" data-i18n="site.for.stepsTitle"></h2>
         <div class="lp-fn__steps">
@@ -59,7 +58,6 @@
 </section>
 
 <section class="lp-section lp-fn lp-build">
-    <img class="lp-deco lp-deco--bunny2" src="{{ asset('images/play/Animal-5-791x1024.png') }}" alt="" aria-hidden="true">
     <div class="lp-wrap">
         <div class="lp-cubes" id="stats" hidden>
             <article class="lp-cube lp-cube--1">

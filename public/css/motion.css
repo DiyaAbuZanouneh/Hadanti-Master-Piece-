@@ -218,7 +218,6 @@ body.admin .stat:hover::after {
     transform: translateX(120%);
 }
 
-
 /* ---------- Buttons ---------- */
 body.admin .btn {
     position: relative;
@@ -325,7 +324,6 @@ body.admin .usermenu__list:not([hidden]) {
     transform-origin: top;
 }
 
-
 /* ---------- Modals and confirm dialog ---------- */
 body.admin .modal {
     -webkit-backdrop-filter: blur(4px);
@@ -406,13 +404,6 @@ html[dir="rtl"] .m-loadbar { transform-origin: right; }
     opacity: 0;
     transform: scaleX(1);
     transition: transform 0.25s ease, opacity 0.45s ease 0.25s;
-}
-
-/* ---------- Theme switch: colors fade instead of jumping ---------- */
-html.m-theme-anim body.admin,
-html.m-theme-anim body.admin *:not(.m-loadbar):not(.m-ripple) {
-    transition: background-color 0.35s ease, color 0.35s ease,
-        border-color 0.35s ease, box-shadow 0.35s ease !important;
 }
 
 /* ---------- Small details ---------- */
@@ -727,7 +718,7 @@ body.admin .legend--center li:hover {
 }
 
 /* ==========================================================================
-   Topbar icons: bell, theme, language, menu, user chevron
+   Topbar icons: bell, language, menu, user chevron
    ========================================================================== */
 @keyframes m-ring {
     0%, 100% { transform: rotate(0); }
@@ -747,11 +738,6 @@ body.admin .legend--center li:hover {
     6% { transform: rotate(-7deg); }
     7.5% { transform: rotate(3deg); }
     9%, 100% { transform: rotate(0); }
-}
-
-@keyframes m-icon-swap {
-    from { transform: rotate(-120deg) scale(0.4); opacity: 0; }
-    to   { transform: none; opacity: 1; }
 }
 
 @keyframes m-flip {
@@ -789,15 +775,6 @@ body.admin .notif:has(.notif__count:not([hidden]))::before {
 
 body.admin .notif:has(.notif__count:not([hidden])):hover::before {
     animation: m-ring 0.8s ease-in-out;
-}
-
-/* theme: the moon rolls into the sun and back */
-body.admin #themeBtn:hover::before {
-    transform: rotate(25deg) scale(1.15);
-}
-
-body.admin #themeBtn.is-switching::before {
-    animation: m-icon-swap 0.6s var(--ease-spring);
 }
 
 /* language: the label flips over */

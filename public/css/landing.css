@@ -17,15 +17,6 @@ button, input, select, textarea { font-family: inherit; }
     --shadow: 0 6px 24px rgba(52, 52, 52, 0.08);
 }
 
-html[data-theme="dark"] {
-    --bg: #1c1a26;
-    --surface: #26233a;
-    --text: #f4f1fb;
-    --muted: #b2adc7;
-    --border: #3a3652;
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-}
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
@@ -230,7 +221,6 @@ body.landing .lp-hero__photo {
     box-shadow: 0 30px 60px -30px rgba(236, 119, 75, 0.55);
 }
 .lp-deco { position: absolute; pointer-events: none; user-select: none; }
-.lp-deco--bunny { width: 120px; inset-inline-start: -34px; bottom: -22px; }
 .lp-deco--flower { width: 78px; inset-inline-end: -22px; top: -26px; animation: lp-spin-slow 22s linear infinite; }
 .lp-deco--plane { width: 64px; inset-inline-start: 14%; top: -34px; }
 @keyframes lp-spin-slow { to { transform: rotate(360deg); } }
@@ -244,8 +234,7 @@ body.landing .lp-hero__photo {
 }
 .lp-gallery__row img:nth-child(odd) { transform: rotate(-2deg); }
 .lp-gallery__row img:nth-child(even) { transform: rotate(2deg) translateY(10px); }
-@media (max-width: 700px) { .lp-gallery__row { grid-template-columns: repeat(2, 1fr); } .lp-deco--bunny { width: 84px; inset-inline-start: -10px; } }
-
+@media (max-width: 700px) { .lp-gallery__row { grid-template-columns: repeat(2, 1fr); } }
 
 body.landing .lp-pagehead { position: relative; }
 body.landing .lp-pagehead::after {
@@ -297,7 +286,6 @@ body.landing .lp-hero__photo {
     border: 0; border-radius: 60% 40% 36% 64% / 54% 36% 64% 46%; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.35);
 }
 .lp-deco--mushroom { width: 70px; inset-inline-start: -14px; bottom: 12%; }
-body.landing .lp-deco--bunny { inset-inline-start: auto; inset-inline-end: -10px; bottom: -26px; width: 104px; }
 body.landing .lp-deco--flower { width: 74px; inset-inline-end: -16px; top: -18px; }
 @media (max-width: 900px) { body.landing section.lp-hero { padding-block: 8rem 3rem; border-radius: 0 0 36px 36px; } }
 
@@ -349,10 +337,9 @@ body.landing .lp-hero__photo.lp-slider { overflow: hidden; position: relative; }
 @keyframes lp-sway { 0%, 100% { transform: translateX(0) rotate(3deg); } 50% { transform: translateX(10px) rotate(-6deg); } }
 @keyframes lp-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-8px, -12px) scale(1.08); } }
 .lp-deco--mushroom { animation: lp-bob 5.5s ease-in-out infinite; }
-body.landing .lp-deco--bunny { animation: lp-sway 4.2s ease-in-out infinite; }
 body.landing .lp-deco--flower { animation: lp-spin-slow 22s linear infinite, lp-drift 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-    .lp-deco--mushroom, body.landing .lp-deco--bunny, body.landing .lp-deco--flower { animation: none; }
+    .lp-deco--mushroom, body.landing .lp-deco--flower { animation: none; }
 }
 
 /* ===== Three-line hero title like the template, plus paint splashes ===== */
@@ -365,7 +352,6 @@ body.landing section.lp-hero .lp-hero__text h1.lp-title {
 .lp-title__big { font-size: clamp(3rem, 6.2vw, 8rem); line-height: 1.02; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.07); }
 .lp-title__mid { font-size: clamp(1.8rem, 3.8vw, 4.2rem); display: flex !important; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .lp-title__deco { height: 1.5em; width: auto; flex: none; }
-.lp-title__deco--bunny { animation: lp-sway 4.2s ease-in-out infinite; }
 .lp-title__deco--flower { height: 1.1em; animation: lp-spin-slow 22s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .lp-title__deco { animation: none; } }
 
@@ -465,14 +451,12 @@ html[lang="ar"] .lp-edu__title { font-family: var(--font); }
 
 /* ===== Extra animals in the empty spots ===== */
 #features { position: relative; }
-.lp-deco--bee { width: clamp(70px, 8vw, 120px); inset-inline-start: clamp(1rem, 9vw, 9rem); top: clamp(1.5rem, 4vw, 4.5rem); animation: lp-drift 6s ease-in-out infinite; }
 .lp-deco--edudog { width: clamp(90px, 10vw, 150px); inset-inline-start: clamp(0.5rem, 3vw, 4rem); bottom: 1.5rem; z-index: 1; }
 .lp-deco--bee2 { width: clamp(60px, 6vw, 95px); inset-inline-start: 3%; bottom: 1.2rem; animation: lp-drift 7s ease-in-out infinite reverse; }
 .lp-deco--giraffe { height: clamp(150px, 16vw, 250px); width: auto; inset-inline-start: 0; bottom: 0; z-index: 0; }
-.lp-deco--bunny2 { width: clamp(64px, 6vw, 100px); inset-inline-end: 3%; top: 1.5rem; animation: lp-bob 5s ease-in-out infinite; }
 @media (max-width: 1100px) { .lp-deco--giraffe, .lp-deco--bee2 { display: none; } }
-@media (max-width: 700px) { .lp-deco--bee { inset-inline-start: 1rem; top: 1rem; width: 56px; } .lp-deco--edudog { width: 80px; } .lp-deco--bunny2 { width: 56px; } }
-@media (prefers-reduced-motion: reduce) { .lp-deco--bee, .lp-deco--bee2, .lp-deco--bunny2 { animation: none; } }
+@media (max-width: 700px) { .lp-deco--edudog { width: 80px; } }
+@media (prefers-reduced-motion: reduce) { .lp-deco--bee2 { animation: none; } }
 
 /* ===== "How it works" laid out like the template's programs section ===== */
 .lp-prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; align-items: stretch; }
@@ -534,7 +518,6 @@ html[lang="ar"] .lp-pp__title { font-family: var(--font); }
 .lp-pp__policy .lp-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.7rem; color: var(--muted); }
 .lp-pp__policy .lp-list li { position: relative; padding-inline-start: 1.1rem; }
 .lp-pp__policy .lp-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
-.lp-pp-section .lp-deco--bee { top: 1.5rem; }
 .lp-pp-section .lp-deco--giraffe { bottom: 0; }
 @media (max-width: 900px) { .lp-pp__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .lp-pp, .lp-pp__grid { grid-template-columns: 1fr; } }
@@ -560,7 +543,6 @@ html[lang="ar"] .lp-fn__stat strong { font-family: var(--font); }
 .lp-fn__step--green .lp-fn__num { background: #6fc191; }
 .lp-fn__step h3 { margin: 0 0 0.6rem; font-size: 1.3rem; font-family: var(--font); color: var(--text); }
 .lp-fn__step p { margin: 0; color: var(--muted); line-height: 1.8; }
-.lp-fn .lp-deco--bunny2 { top: auto; bottom: 0; }
 @media (max-width: 1000px) { .lp-fn__stats { grid-template-columns: repeat(2, 1fr); } .lp-fn__steps { grid-template-columns: 1fr; } }
 
 /* ===== Contact page in the template's style ===== */
@@ -578,7 +560,7 @@ html[lang="ar"] .lp-fn__stat strong { font-family: var(--font); }
 @media (max-width: 900px) { .lp-ct__grid { grid-template-columns: 1fr; } .lp-ct__art { max-width: 240px; } }
 @media (prefers-reduced-motion: reduce) { .lp-ct__art > img, .lp-ct__flower { animation: none; } }
 
-/* ===== "Why Hadanti" : open numbered grid, different from "how it works" ===== */
+/* ===== "Why Ghiras" : open numbered grid, different from "how it works" ===== */
 body.landing section.lp-edu {
     overflow: hidden; color: #fff;
     background:
@@ -630,7 +612,7 @@ html[lang="ar"] .lp-reviews__title { font-family: var(--font); }
 .lp-reviews__who span { color: var(--primary); font-size: 0.9rem; }
 @media (prefers-reduced-motion: reduce) { .lp-reviews__track.is-moving { animation: none; } }
 
-/* ===== "Why Hadanti": wavy edges on top and bottom, like the hero ===== */
+/* ===== "Why Ghiras": wavy edges on top and bottom, like the hero ===== */
 body.landing section.lp-edu {
     --wv-h: clamp(28px, 3.6vw, 64px);
     --wv-img: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201047.1%203.7%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1047.1%2C0C557%2C0%2C8.9%2C0%2C0%2C0v1.6c0%2C0%2C0.6-1.5%2C2.7-0.3C3.9%2C2%2C6.1%2C4.1%2C8.3%2C3.5c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3C13.8%2C2%2C16%2C4.1%2C18.2%2C3.5c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3C23.6%2C2%2C25.9%2C4.1%2C28%2C3.5c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3C63%2C2%2C65.3%2C4.1%2C67.4%2C3.5%20C68.3%2C3.3%2C69%2C1.6%2C69%2C1.6s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20C82.7%2C2%2C85%2C4.1%2C87.1%2C3.5c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3C92.6%2C2%2C94.8%2C4.1%2C97%2C3.5c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9%20c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9c0%2C0%2C0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2%20c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.7-0.3%20c1.2%2C0.7%2C3.5%2C2.8%2C5.6%2C2.2c0.9-0.2%2C1.5-1.9%2C1.5-1.9s0.6-1.5%2C2.6-0.4V0z%20M2.5%2C1.2C2.5%2C1.2%2C2.5%2C1.2%2C2.5%2C1.2C2.5%2C1.2%2C2.5%2C1.2%2C2.5%2C1.2z%20M2.7%2C1.4c0.1%2C0%2C0.1%2C0.1%2C0.1%2C0.1C2.8%2C1.4%2C2.8%2C1.4%2C2.7%2C1.4z%27%2F%3E%3C%2Fsvg%3E");
@@ -685,22 +667,18 @@ html[dir="ltr"] .lp-footer__links a:hover { transform: translateX(6px); }
 .lp-footer .lp-social__btn { color: #ec774b; }
 .lp-footer .lp-social__btn:hover { color: #fff; }
 
-/* ===== Nav tools: line icons for theme, language and notifications ===== */
-body.landing #themeBtn, body.landing .lp-bell { font-size: 0; line-height: 1; }
-body.landing #themeBtn::before, body.landing #langBtn::before, body.landing .lp-bell::before {
+/* ===== Nav tools: line icons for language and notifications ===== */
+body.landing .lp-bell { font-size: 0; line-height: 1; }
+body.landing #langBtn::before, body.landing .lp-bell::before {
     content: ""; display: block; flex: none; width: 20px; height: 20px; background: currentColor;
     -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
 }
-body.landing #themeBtn, body.landing .lp-bell { display: inline-flex; align-items: center; justify-content: center; }
+body.landing .lp-bell { display: inline-flex; align-items: center; justify-content: center; }
 body.landing #langBtn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-weight: 700; }
-#themeBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z'/%3E%3C/svg%3E"); }
-html[data-theme="dark"] #themeBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
+
 #langBtn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.500-3.8 9c-2.500-2.500-3.800-5.500-3.800-9s1.300-6.500 3.800-9z'/%3E%3C/svg%3E"); }
 .lp-bell { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0'/%3E%3C/svg%3E"); position: relative; }
-html[data-theme="light"] body.landing #themeBtn::before { animation: lp-spin-light 0.5s ease; }
-html[data-theme="dark"] body.landing #themeBtn::before { animation: lp-spin-dark 0.5s ease; }
-@keyframes lp-spin-light { from { transform: rotate(-90deg) scale(0.4); opacity: 0; } }
-@keyframes lp-spin-dark { from { transform: rotate(-90deg) scale(0.4); opacity: 0; } }
+
 .lp-bell[hidden] { display: none !important; }
 .lp-bell:hover::before { animation: lp-ring 0.7s ease; transform-origin: 50% 10%; }
 @keyframes lp-ring { 20% { transform: rotate(16deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
@@ -710,7 +688,7 @@ html[data-theme="dark"] body.landing #themeBtn::before { animation: lp-spin-dark
     font-size: 0.7rem; font-weight: 700; border: 2px solid var(--bg);
 }
 .lp-bell__count[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { body.landing #themeBtn::before, .lp-bell:hover::before { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lp-bell:hover::before { animation: none !important; } }
 @media (max-width: 600px) {
     body.landing .lp-nav__tools { gap: 0.3rem; }
     body.landing .lp-nav .lp-user__name { display: none; }
@@ -753,8 +731,7 @@ html[data-theme="dark"] body.landing #themeBtn::before { animation: lp-spin-dark
 }
 @media (prefers-reduced-motion: reduce) { .lp-notif { animation: none; } }
 .lp-notif { background: #fff; color: #343434; }
-html[data-theme="dark"] .lp-notif { background: #221f2e; color: #f1eef6; }
-html[data-theme="dark"] .lp-notif__item.is-unread { background: rgba(236, 119, 75, 0.16); }
+
 .lp-notif__title, .lp-notif__body { unicode-bidi: plaintext; }
 
 /* ===== Less empty space: tighter "solutions" section with feature cards ===== */
@@ -821,7 +798,6 @@ body.landing .lp-footer .lp-footer__copy { max-width: none; }
 body.is-signed-in .lp-footer__user { display: inline; }
 #footerRegions[hidden] { display: none; }
 .lp-footer__pet { position: absolute; inset-block-end: 0.4rem; pointer-events: none; height: 92px; width: auto; }
-.lp-footer__pet--bunny { inset-inline-start: 1.2rem; animation: lp-bob 5s ease-in-out infinite; }
 .lp-footer__pet--grass { inset-inline-end: 1.2rem; height: 70px; }
 @media (max-width: 1100px) { body.landing .lp-footer .lp-footer__grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px) {
@@ -830,81 +806,19 @@ body.is-signed-in .lp-footer__user { display: inline; }
     .lp-footer__list { grid-template-columns: max-content; }
     .lp-footer__pet { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .lp-footer__pet--bunny { animation: none; } }
 @media (max-width: 700px) {
     #footerRegions { grid-column: 1 / -1; }
     body.landing #footerRegions .lp-footer__list { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
 }
 
-/* ===== Animals on both sides of every section ===== */
+/* ===== Sections of the home page ===== */
 body.landing main { overflow-x: clip; }
-/* each section is its own stack, so z-index -1 puts an animal above the background and behind all content */
+/* each section is its own stack */
 body.landing main > section { position: relative; isolation: isolate; }
-.lp-pal { position: absolute; z-index: -1; pointer-events: none; user-select: none; width: clamp(48px, 5vw, 96px); height: auto; }
-.lp-pal--start { inset-inline-start: 6px; top: 16%; --out: 1; }
-.lp-pal--end { inset-inline-end: 6px; bottom: 9%; --out: -1; }
-html[dir="ltr"] .lp-pal--start { --out: -1; }
-html[dir="ltr"] .lp-pal--end { --out: 1; }
-.lp-pal--rabbit, .lp-pal--bunny2 { width: clamp(40px, 3.8vw, 72px); }
-.lp-pal--giraffe { width: clamp(52px, 5vw, 92px); }
-.lp-hero .lp-pal--start { top: 42%; }
-.lp-hero .lp-pal--end { bottom: 14%; }
-.lp-stats .lp-pal--start, .lp-stats .lp-pal--end { top: auto; bottom: 8px; }
-.lp-reviews .lp-pal--start, .lp-reviews .lp-pal--end { top: 1.5rem; bottom: auto; }
-.lp-reviews .lp-pal--giraffe { top: 0.5rem; width: clamp(42px, 3.6vw, 68px); }
-
-.lp-pal--fly { animation: lp-pal-fly 9s ease-in-out infinite; }
-.lp-pal--hop { animation: lp-pal-hop 3.2s ease-in-out infinite; }
-.lp-pal--sway { animation: lp-pal-sway 4.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.lp-pal--peek { animation: lp-pal-peek 7s ease-in-out infinite; }
-.lp-pal--end.lp-pal--fly { animation-delay: -4s; }
-.lp-pal--end.lp-pal--hop { animation-delay: -1.3s; }
-.lp-pal--end.lp-pal--sway { animation-delay: -2.1s; }
-.lp-pal--end.lp-pal--peek { animation-delay: -3s; }
-@keyframes lp-pal-fly {
-    0%, 100% { transform: translate(0, 0) rotate(0); }
-    25% { transform: translate(calc(var(--out) * -16px), -26px) rotate(9deg); }
-    50% { transform: translate(calc(var(--out) * -4px), -8px) rotate(-6deg); }
-    75% { transform: translate(calc(var(--out) * -20px), 18px) rotate(7deg); }
-}
-@keyframes lp-pal-hop {
-    0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
-    62% { transform: translateY(0) scale(1.08, 0.9); }
-    75% { transform: translateY(-30px) scale(0.96, 1.05); }
-    88% { transform: translateY(0) scale(1.05, 0.94); }
-}
-@keyframes lp-pal-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
-@keyframes lp-pal-peek {
-    0%, 100% { transform: translateX(calc(var(--out) * 62%)) rotate(0); }
-    30%, 70% { transform: translateX(0) rotate(calc(var(--out) * -6deg)); }
-}
-
-/* narrower screens have thinner margins beside the content */
-@media (max-width: 1300px) { .lp-pal { width: 52px; } .lp-pal--rabbit, .lp-pal--bunny2 { width: 40px; } .lp-pal--start, .lp-pal--end { inset-inline-start: 2px; } .lp-pal--end { inset-inline-start: auto; inset-inline-end: 2px; } }
-/* phones: smaller, and one animal in each section, taking turns between the two sides */
-@media (max-width: 900px) {
-    .lp-pal, .lp-pal--rabbit, .lp-pal--bunny2, .lp-reviews .lp-pal--giraffe { width: 36px; }
-    body.landing main > section:nth-of-type(odd) > .lp-pal--end,
-    body.landing main > section:nth-of-type(even) > .lp-pal--start,
-    body.landing main > section > .lp-pal.lp-pal--extra { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .lp-pal { animation: none !important; } }
-.lp-hero .lp-pal--start { top: 15%; }
-body.landing #how .lp-pal--start { top: auto; bottom: 7%; }
-body.landing #how .lp-pal--end { bottom: auto; top: 12%; }
-body.landing .lp-hero .lp-pal--start { top: auto; bottom: 11%; }
-body.landing .lp-hero .lp-pal--end { bottom: auto; top: 22%; }
-
 /* The content starts below the wave (stronger than the footer rule in landing-motion.css) */
 body.landing footer.lp-footer { padding-block: calc(var(--wv-h) + 2.5rem) 0.9rem; }
 
-/* ===== Dark mode: one navy palette; the coloured blocks lose their brown and maroon ===== */
-html[data-theme="dark"] { --bg: #171626; --surface: #222136; --border: #423f60; --text: #f4f1fb; --muted: #c3bfd6; }
-html[data-theme="dark"] .lp-notif { background: #222136; color: #f4f1fb; }
-/* the button on the orange card had white text on white */
-html[data-theme="dark"] body.landing section a.lp-prog__btn { background: #fff; color: #b9481b; -webkit-text-fill-color: #b9481b; }
-html[data-theme="dark"] body.landing .lp-pp__card--hot .lp-plan__price small { color: #fff; }
-/* the faded two-colour heading is hard to read on navy */
+/* the heading is plain white on the orange block */
 
 /* ===== Account menu under the name and photo ===== */
 .lp-account { position: relative; }
@@ -926,8 +840,7 @@ button.lp-user { background: none; font: inherit; cursor: pointer; }
 .lp-menu__icon--out { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E"); }
 .lp-menu__item--danger { color: #dc2626; }
 .lp-menu__item--danger .lp-menu__icon { background: rgba(220, 38, 38, 0.1); }
-html[data-theme="dark"] .lp-menu { background: #222136; color: #f4f1fb; }
-html[data-theme="dark"] .lp-menu__item--danger { color: #ff8b8b; }
+
 @media (max-width: 600px) { .lp-user__caret { display: none; } .lp-menu { width: min(260px, 80vw); } }
 
 /* ===== Polish 1: type, spacing, shadows and bigger calls to action ===== */
@@ -985,8 +898,7 @@ body.landing .lp-empty[hidden] + .empty-cta { display: none; }
     @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
     @keyframes ico-in-light { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(-40deg); } }
     @keyframes ico-in-dark { from { opacity: 0; filter: blur(4px); transform: scale(0.7) rotate(40deg); } }
-    html[data-theme="light"] body #themeBtn::before { animation: ico-in-light 0.25s ease-out; }
-    html[data-theme="dark"] body #themeBtn::before { animation: ico-in-dark 0.25s ease-out; }
+
     html[dir="rtl"] body #langBtn::before { animation: ico-in-light 0.25s ease-out; }
     html[dir="ltr"] body #langBtn::before { animation: ico-in-dark 0.25s ease-out; }
 }
@@ -1023,7 +935,6 @@ body.landing .lp-empty[hidden] + .empty-cta { display: none; }
 @media (max-width: 800px) { .lp-filters { grid-template-columns: 1fr 1fr; } .lp-filters #qInput, .lp-filters #sortSelect { grid-column: 1 / -1; } }
 
 /* swimming across: landing-motion.js moves it from one edge to the other */
-body.landing main > section > img.lp-pal.is-swimming { top: 0; bottom: auto; left: 0; right: auto; animation: none; will-change: transform; }
 
 /* ===== Brand: the name looks the same everywhere ===== */
 body.landing .lp-brand span { color: var(--primary); font-weight: 800; }
@@ -1057,14 +968,12 @@ html[dir="ltr"] .lp-stack { --fly: 1; }
     .lp-stack__card { transition: none; }
     .lp-brandtitle__mark path { animation: none; stroke-dashoffset: 0; }
 }
-body.landing .lp-hero__art .lp-deco--bunny { bottom: 40px; inset-inline-end: 0; }
 body.landing .lp-hero__art .lp-deco--mushroom { z-index: 6; bottom: 70px; }
 @media (max-width: 600px) { .lp-stack { width: 68%; } }
 
 /* the drawings stand clear of the photos instead of covering their edges */
 @media (min-width: 901px) {
     body.landing .lp-hero__art .lp-deco--flower { inset-inline: auto calc(50% - 290px); top: -10px; }
-    body.landing .lp-hero__art .lp-deco--bunny { inset-inline: auto calc(50% - 310px); bottom: 10px; }
     body.landing .lp-hero__art .lp-deco--mushroom { inset-inline: calc(50% - 310px) auto; bottom: 90px; }
 }
 
@@ -1085,7 +994,7 @@ body.landing .lp-edu .lp-stats { padding: 0; }
     body.landing .lp-edu__card img { width: 50px; height: 50px; padding: 7px; }
 }
 
-/* the animals pass behind the cards, so the cards must not be see-through */
+/* decorations pass behind the cards, so the cards must not be see-through */
 body.landing .lp-edu__card { background: linear-gradient(var(--tint), var(--tint)), var(--bg); }
 
 /* sizes follow the screen height, so the section fills a tall screen and still fits a short one */
@@ -1196,7 +1105,7 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
     .lp-why__grid .lp-why__item:nth-child(n+4) { border-top: 0; padding-top: 0.5rem; }
 }
 
-/* ===== Why Hadanti: the numbers are balloons ===== */
+/* ===== Why Ghiras: the numbers are balloons ===== */
 /* the knot, then the string */
 
 @keyframes lp-balloon { from { opacity: 0; translate: 0 260px; scale: 0.6; } 25% { opacity: 1; } }
@@ -1237,7 +1146,6 @@ body.landing .lp-nav__row .lp-btn { white-space: nowrap; }
     body.landing .lp-footer.lp-wake:not(.is-awake) .lp-social__btn { opacity: 0; animation: none; }
 
     body.landing .lp-footer.is-awake .lp-footer__pet--grass { transform-origin: 50% 100%; animation: lp-grow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
-    body.landing .lp-footer.is-awake .lp-footer__pet--bunny { transform-origin: 50% 100%; animation: lp-hop-up 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards, lp-wave 0.8s ease-in-out 1s, lp-bob 5s ease-in-out 1.8s infinite; }
 
     body.landing .lp-footer.is-awake .lp-footer__grid > * { animation: lp-words 0.6s ease backwards; }
     body.landing .lp-footer.is-awake .lp-footer__grid > :nth-child(1) { animation-delay: 0.2s; }
@@ -1261,7 +1169,7 @@ footer.lp-footer .lp-footer__grid.lp-footer__grid { max-width: none; grid-templa
 .lp-footer__grid > .lp-footer__links { grid-column: 2; }
 .lp-footer__grid > .lp-footer__social { grid-column: 3; grid-row: 1 / span 2; }
 .lp-footer .lp-footer__links .lp-footer__list { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.6rem 1.8rem; }
-/* room for the bunny and the grass in the corners */
+/* room for the grass in the corners */
 @media (min-width: 1101px) { footer.lp-footer .lp-footer__grid.lp-footer__grid { padding-inline: 5rem; } }
 @media (max-width: 900px) {
     footer.lp-footer .lp-footer__grid.lp-footer__grid { grid-template-columns: 1fr; }
@@ -1311,7 +1219,6 @@ footer.lp-footer .lp-footer__grid.lp-footer__grid { width: min(1280px, 100%); ma
 @media (min-width: 901px) { footer.lp-footer .lp-footer__grid.lp-footer__grid { grid-template-columns: minmax(170px, 1fr) auto auto auto; } }
 @media (min-width: 1280px) and (max-width: 1339px) { .lp-footer .lp-footer__links .lp-footer__list { flex-wrap: wrap; } }
 /* narrower desktop screens: a smaller bunny stays clear of the text */
-@media (min-width: 901px) and (max-width: 1279px) { footer.lp-footer .lp-footer__pet--bunny { height: 58px; inset-inline-start: 0.6rem; } }
 
 /* ===== Orange is now the fourth block (solutions); "why" sits on the cream background ===== */
 body.landing section.lp-why { background: transparent; border: 0; overflow: hidden; }
@@ -1320,17 +1227,14 @@ body.landing section.lp-why .lp-why__title { color: #ec774b; -webkit-text-fill-c
 body.landing section.lp-why .lp-why__item h3 { color: var(--text); }
 body.landing section.lp-why .lp-why__item p { color: var(--muted); }
 /* white headings on the orange, a white edge so the orange number tile still shows */
-body.landing section.lp-edu h2.lp-edu__big, html[data-theme="dark"] body.landing section.lp-edu h2.lp-edu__big { background: none; color: #fff; -webkit-text-fill-color: #fff; }
+body.landing section.lp-edu h2.lp-edu__big { background: none; color: #fff; -webkit-text-fill-color: #fff; }
 body.landing section.lp-edu .lp-edu__title { color: #fff; -webkit-text-fill-color: #fff; }
 body.landing section.lp-edu .lp-stats__item { border: 2px solid rgba(255, 255, 255, 0.85); }
 body.landing section.lp-edu { padding-block: calc(var(--wv-h) + 1rem); }
 
-/* ===== Dark mode in the brand colors: warm dark pages, deep brand orange blocks ===== */
-html[data-theme="dark"] { --bg: #1c1917; --surface: #28231f; --border: #463c34; --text: #f8f2ec; --muted: #cbbfb4; }
-html[data-theme="dark"] .lp-notif, html[data-theme="dark"] .lp-menu { background: #28231f; color: #f8f2ec; }
-/* the orange blocks are the same in both themes, so the cards on them stay light too */
-html[data-theme="dark"] body.landing .lp-nav,
-html[data-theme="dark"] body.landing .lp-edu { --bg: #fbf9f3; --surface: #ffffff; --text: #343434; --muted: #495052; --border: #ede6d6; }
+/* ===== Orange blocks ===== */
+
+/* cards on the orange blocks stay light */
 
 /* ===== Why: a framed card per reason, carried up by a bunch of balloons ===== */
 body.landing .lp-why__grid { gap: 1rem 1.5rem; }
@@ -1422,7 +1326,7 @@ body.landing .lp-build .lp-fn__step { border: 3px solid #ec774b; border-radius: 
     .lp-cubes .lp-cube { grid-column: auto; grid-row: auto; }
     .lp-gains { grid-template-columns: 1fr; grid-template-areas: "photo" "a" "b" "c" "d"; }
 }
-/* the animals pass behind the cards, never over their words */
+/* decorations pass behind the cards, never over their words */
 .lp-build .lp-gains, .lp-build .lp-fn__steps { position: relative; z-index: 2; }
 
 /* ===== Contact page: quick cards, then the message as a letter ===== */
@@ -1454,9 +1358,8 @@ body.landing .lp-letter__envelope { position: absolute; top: 40%; left: 50%; wid
 @keyframes lp-fly { 0%, 15% { opacity: 0; scale: 1.3; } 25%, 45% { opacity: 1; scale: 1; translate: 0 0; rotate: 0deg; } 80% { opacity: 0; scale: 0.4; translate: 420px -320px; rotate: 18deg; } 100% { opacity: 0; } }
 html[dir="rtl"] .lp-letter__envelope { transform: scaleX(-1); }
 @media (max-width: 700px) { .lp-quick { grid-template-columns: 1fr; } }
-/* the stamp sits in the corner, and the bee flies above the cards */
+/* the stamp sits in the corner */
 body.landing .lp-letter .lp-letter__stamp { position: absolute; top: 1rem; inset-inline-end: 1.4rem; margin: 0; width: 60px; height: 72px; }
-body.landing .lp-ct .lp-deco--bee { top: 0; width: 56px; height: auto; }
 
 /* ===== FAQ page: questions on cards that turn over ===== */
 .lp-ask__topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-block: 1.2rem 2rem; }
@@ -1498,7 +1401,7 @@ body.landing .lp-nurseries .lp-spot__side .lp-price--main strong { color: #ec774
 body.landing .leaflet-container img { max-width: none; max-height: none; }
 body.landing .leaflet-container svg { width: auto; height: auto; }
 body.landing .leaflet-container .leaflet-attribution-flag { width: 12px; height: 8px; }
-html[data-theme="dark"] .lp-find__map .leaflet-tile-pane { filter: brightness(0.72) saturate(0.75) contrast(1.1); }
+
 @media (prefers-reduced-motion: no-preference) {
     body.landing .lp-find__list.lp-pop .lp-spot:not(.lp-spot--loading) { animation: lp-card-pop 0.6s ease backwards; }
     body.landing .lp-find__list.lp-pop .lp-spot:nth-child(2) { animation-delay: 0.12s; }

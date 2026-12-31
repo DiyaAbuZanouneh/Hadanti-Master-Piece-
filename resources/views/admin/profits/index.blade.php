@@ -184,7 +184,7 @@ function exportCsv() {
 
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `dalil-profits-${report.month}.csv`;
+    link.download = `ghiras-profits-${report.month}.csv`;
     link.click();
     URL.revokeObjectURL(link.href);
 }

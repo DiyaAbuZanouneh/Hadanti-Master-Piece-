@@ -127,7 +127,7 @@
         start.observe(walk);
     }
 
-    // Why Hadanti: the numbers are balloons that rise once per page load.
+    // Why Ghiras: the numbers are balloons that rise once per page load.
     var why = document.querySelector('.lp-why__grid');
 
     if (why && 'IntersectionObserver' in window) {
@@ -153,7 +153,7 @@
         hang.observe(rope);
     }
 
-    // Footer: the grass grows and the bunny pops up, once per page load.
+    // Footer: the grass grows, once per page load.
     var footer = document.querySelector('.lp-footer');
 
     if (footer && 'IntersectionObserver' in window) {
@@ -164,83 +164,5 @@
             wake.disconnect();
         }, { threshold: [0, 0.35] });
         wake.observe(footer);
-    }
-
-    // The animals swim across their section: the "start" ones leftwards, the "end" ones rightwards.
-    // Height, speed, waves and waiting time are new on every crossing.
-    function between(min, max) {
-        return min + Math.random() * (max - min);
-    }
-
-    function swim(pal, first) {
-        var section = pal.parentElement;
-        var width = section.clientWidth;
-        var height = section.clientHeight;
-
-        // a hidden section (or an animal hidden on phones) is looked at again later
-        if (!width || !pal.offsetWidth) {
-            setTimeout(function () { swim(pal, first); }, 1000);
-            return;
-        }
-
-        var leftwards = pal.classList.contains('lp-pal--start');
-        var from = leftwards ? width : -pal.offsetWidth;
-        var to = leftwards ? -pal.offsetWidth : width;
-
-        var room = Math.max(height - pal.offsetHeight, 0);
-        var startY = between(0, room);
-        var endY = between(0, room);
-        var amplitude = between(14, 45);
-        var waves = between(1.5, 3.5);
-        var phase = between(0, Math.PI * 2);
-        var frames = [];
-
-        for (var i = 0; i <= 24; i++) {
-            var p = i / 24;
-            var angle = phase + p * waves * Math.PI * 2;
-            var x = from + (to - from) * p;
-            var y = startY + (endY - startY) * p + Math.sin(angle) * amplitude;
-            y = Math.min(Math.max(y, 0), room);
-
-            frames.push({ transform: 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) rotate(' + (Math.cos(angle) * 9).toFixed(1) + 'deg)' });
-        }
-
-        var duration = Math.abs(to - from) / between(40, 80) * 1000;
-        var animation = pal.animate(frames, { duration: duration, delay: first ? 0 : between(0, 4000), fill: 'both' });
-
-        // on page load they are already somewhere on the way
-        if (first) animation.currentTime = between(0.1, 0.8) * duration;
-
-        animation.onfinish = function () {
-            animation.cancel();
-            swim(pal, false);
-        };
-    }
-
-    // One more animal in every section: a copy of one from the next section, so it is a different one
-    function addExtras() {
-        var sections = Array.prototype.slice.call(document.querySelectorAll('main > section'));
-        var copies = sections.map(function (section, i) {
-            var source = sections[(i + 1) % sections.length].querySelector(':scope > .lp-pal');
-            if (!source) return null;
-
-            var copy = source.cloneNode(true);
-            copy.classList.remove('lp-pal--start', 'lp-pal--end');
-            copy.classList.add(i % 2 ? 'lp-pal--start' : 'lp-pal--end', 'lp-pal--extra');
-            return copy;
-        });
-
-        // added after all are copied, so a section never copies a copy
-        copies.forEach(function (copy, i) {
-            if (copy) sections[i].prepend(copy);
-        });
-    }
-
-    if (Element.prototype.animate) {
-        addExtras();
-        document.querySelectorAll('main > section > .lp-pal').forEach(function (pal) {
-            pal.classList.add('is-swimming');
-            swim(pal, true);
-        });
     }
 })();

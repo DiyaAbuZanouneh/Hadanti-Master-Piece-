@@ -31,7 +31,7 @@ class NurseryStatusChanged extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Dalil - ' . self::SUBJECTS[$this->event]);
+        return new Envelope(subject: 'Ghiras - ' . self::SUBJECTS[$this->event]);
     }
 
     public function content(): Content

@@ -6,7 +6,6 @@
     $phone = '+962700000000';
 @endphp
 <footer class="lp-footer">
-    <img class="lp-footer__pet lp-footer__pet--bunny" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
     <img class="lp-footer__pet lp-footer__pet--grass" src="{{ asset('images/play/Untitled-6-copy.png') }}" alt="" aria-hidden="true" loading="lazy">
     <div class="lp-wrap lp-footer__grid">
         <div class="lp-footer__brand">

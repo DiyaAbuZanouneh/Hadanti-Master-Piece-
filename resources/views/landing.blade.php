@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="landing.title">دليل</title>
+    <title data-i18n="landing.title">غراس</title>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
     <link rel="stylesheet" href="{{ asset('css/landing-motion.css') }}">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%AF%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%BA%3C/text%3E%3C/svg%3E">
     @include('site.partials.share')
     <script src="{{ asset('js/admin/theme.js') }}"></script>
 </head>
@@ -17,13 +17,11 @@
 
     <main id="top">
         <section class="lp-hero">
-            <img class="lp-pal lp-pal--start lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap lp-hero__grid">
                 <div class="lp-hero__text">
                     <p class="lp-badge"><span data-i18n="landing.hero.eyebrow"></span></p>
                     <h1 class="lp-title">
-                        <span class="lp-title__small"><span data-i18n="landing.hero.t1a"></span> <img class="lp-title__deco lp-title__deco--bunny" src="{{ asset('images/play/an-01.png') }}" alt="" aria-hidden="true"> <span data-i18n="landing.hero.t1b"></span></span>
+                        <span class="lp-title__small"><span data-i18n="landing.hero.t1a"></span> <span data-i18n="landing.hero.t1b"></span></span>
                         <span class="lp-title__big"><span class="lp-brandtitle__mark"><span data-i18n="landing.hero.t2"></span><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 17C70 7 150 4 294 11"/></svg></span></span>
                         <span class="lp-title__mid"><span data-i18n="landing.hero.t3"></span> <img class="lp-title__deco lp-title__deco--flower" src="{{ asset('images/play/Untitled-7-copy.png') }}" alt="" aria-hidden="true"></span>
                     </h1>
@@ -39,7 +37,6 @@
                         <figure class="lp-stack__card" data-pos="4"><img src="{{ asset('images/kids/sq-02-1024x1024.jpg') }}" alt="" draggable="false"></figure>
                     </div>
                     <div class="lp-stack__dots"></div>
-                    <img class="lp-deco lp-deco--bunny" src="{{ asset('images/play/an-01.png') }}" alt="">
                     <img class="lp-deco lp-deco--flower" src="{{ asset('images/play/Untitled-7-copy.png') }}" alt="">
                     <img class="lp-deco lp-deco--mushroom" src="{{ asset('images/play/Untitled-11-copy.png') }}" alt="">
                 </div>
@@ -47,8 +44,6 @@
         </section>
 
         <section class="lp-section lp-section--alt lp-why" id="features">
-            <img class="lp-pal lp-pal--start lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--hop lp-pal--rabbit" src="{{ asset('images/play/Animal-1-1-505x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap">
                 <h2 class="lp-why__title" data-i18n="landing.features.title"></h2>
                 <div class="lp-why__grid">
@@ -105,8 +100,6 @@
         </section>
 
         <section class="lp-section lp-section--lion" id="how">
-            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--lion" src="{{ asset('images/play/ani-02.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap lp-prog">
                 <div class="lp-prog__head">
                     <p class="lp-prog__eyebrow" data-i18n="landing.how.eyebrow"></p>
@@ -141,8 +134,6 @@
         </section>
 
         <section class="lp-edu">
-            <img class="lp-pal lp-pal--start lp-pal--fly lp-pal--bee" src="{{ asset('images/play/Animal-11.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--sway lp-pal--dog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
             <h2 class="lp-edu__big" data-i18n="landing.edu.big"></h2>
             <div class="lp-wrap lp-edu__grid">
                 <div class="lp-edu__photos">
@@ -207,8 +198,6 @@
         </section>
 
         <section class="lp-reviews" id="reviews" hidden>
-            <img class="lp-pal lp-pal--start lp-pal--sway lp-pal--dog" src="{{ asset('images/play/ani-03.png') }}" alt="" aria-hidden="true" loading="lazy">
-            <img class="lp-pal lp-pal--end lp-pal--peek lp-pal--giraffe" src="{{ asset('images/play/ani-04-525x1024.png') }}" alt="" aria-hidden="true" loading="lazy">
             <div class="lp-wrap">
                 <h2 class="lp-reviews__title" data-i18n="landing.reviews.title"></h2>
             </div>

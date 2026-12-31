@@ -3,7 +3,6 @@
    - thin loading bar at the top for page changes and API requests
    - numbers in stat cards count up when they are filled in
    - ripple on buttons
-   - colors fade when the theme is switched
    Everything is skipped for visitors who prefer reduced motion. */
 (function () {
     'use strict';
@@ -84,7 +83,6 @@
         return {
             placeholder: en ? 'Go to a page…' : 'اذهب إلى صفحة…',
             empty: en ? 'No results' : 'لا توجد نتائج',
-            theme: en ? 'Switch theme' : 'تبديل الثيم',
             lang: en ? 'Switch language' : 'تبديل اللغة',
             hint: en ? 'Esc to close' : 'Esc للإغلاق'
         };
@@ -97,9 +95,7 @@
             var text = a.textContent.trim();
             if (text) list.push({ label: text, href: a.getAttribute('href') });
         });
-        var themeBtn = document.getElementById('themeBtn');
         var langBtn = document.getElementById('langBtn');
-        if (themeBtn) list.push({ label: labels.theme, run: function () { themeBtn.click(); } });
         if (langBtn) list.push({ label: labels.lang, run: function () { langBtn.click(); } });
         return list;
     }
@@ -375,18 +371,8 @@
         });
     }
 
-    /* ---------- Smooth theme switch ---------- */
-    var themeBtn = document.getElementById('themeBtn');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-            var root = document.documentElement;
-            root.classList.add('m-theme-anim');
-            setTimeout(function () { root.classList.remove('m-theme-anim'); }, 500);
-        });
-    }
-
     /* ---------- Topbar icon feedback: replay the swap animation on click ---------- */
-    ['themeBtn', 'langBtn'].forEach(function (id) {
+    ['langBtn'].forEach(function (id) {
         var btn = document.getElementById(id);
         if (!btn) return;
         btn.addEventListener('click', function () {

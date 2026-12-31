@@ -489,14 +489,6 @@ async function loadStats() {
 
 document.addEventListener('langchange', render);
 
-// Redraw with the new colors when the theme changes
-new MutationObserver(() => {
-    if (stats) renderCharts();
-}).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme']
-});
-
 loadStats();
 </script>
 @endpush

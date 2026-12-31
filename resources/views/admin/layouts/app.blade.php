@@ -7,7 +7,7 @@
     <title data-i18n="@yield('title_key')">@yield('title_key')</title>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('css/motion.css') }}">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%AF%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ec774b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Tahoma,Arial' font-size='40' font-weight='700' fill='white'%3E%D8%BA%3C/text%3E%3C/svg%3E">
     <script src="{{ asset('js/admin/theme.js') }}"></script>
     <script>
     // after the first page of a visit, the sidebar and topbar do not play their entrance again
@@ -18,7 +18,7 @@
 <body class="admin">
     <div class="overlay" id="overlay"></div>
     <aside class="sidebar">
-        <a href="/" class="sidebar__brand" aria-label="Dalil">
+        <a href="/" class="sidebar__brand" aria-label="Ghiras">
             <div>
                 <div class="sidebar__name" data-i18n="login.brand"></div>
                 <div class="sidebar__sub" data-i18n="nav.panel"></div>
@@ -77,7 +77,6 @@
                 @endunless
             </div>
             <div class="topbar__user">
-                <button type="button" id="themeBtn" class="btn btn--ghost" aria-label="Theme">🌙</button>
                 <button type="button" id="langBtn" class="btn btn--ghost" data-i18n="lang.switch">EN</button>
                 <a href="/admin/notifications" class="btn btn--ghost notif" aria-label="Notifications">
                     <span class="notif__count" id="notifCount" hidden></span>
