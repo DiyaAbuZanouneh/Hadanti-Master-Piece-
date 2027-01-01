@@ -2402,3 +2402,75 @@ a.lp-notif__more[hidden] { display: none; }
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M6 17C70 7 150 4 294 11' fill='none' stroke='%23ffd45c' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E") bottom center / 100% 0.34em no-repeat;
 }
 body.admin .sidebar .sidebar__name { color: #fff; }
+/* the bell button must not clip its number (motion.css clips every button for the click ripple) */
+body.admin .btn.notif { overflow: visible; }
+body.admin .btn.notif .m-ripple { display: none; }
+/* "99+" is not turned around on Arabic pages */
+.notif__count, .lp-bell__count { direction: ltr; }
+
+/* ===== Admin console: white grouped sidebar that folds to its icons ===== */
+@media screen {
+    body.admin.console .sidebar { background: #fff; color: var(--text); border-inline-end: 1px solid #eadfd3; overflow-y: auto; }
+    body.admin.console .sidebar__brand { border-block-end: 1px solid #eadfd3; }
+    .sidebar__mark, .side-tip { display: none; }
+    body.admin.console .sidebar .sidebar__name { color: #ec774b; }
+    body.admin.console .sidebar__sub { color: var(--muted); }
+    .sidebar__group { display: block; padding: 0.9rem 0.75rem 0.25rem; color: #a08f80; font-size: 0.75rem; font-weight: 800; }
+    body.admin.console .sidebar__link { flex-shrink: 0; color: var(--text); }
+    body.admin.console .sidebar__link:hover { background: #fff0e6; color: #b4532d; }
+    body.admin.console .sidebar__link.is-active { background: #ec774b; color: #fff; font-weight: 700; }
+    body.admin.console .sidebar__link:hover::before { transform: scale(1.15); }
+    body.admin.console .sidebar__link.is-active::after { content: none; }
+    body.admin.console .sidebar__link[href="/admin/areas"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/tickets"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4zM14 5v3M14 11v2M14 16v3'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/cancellation-requests"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a10 10 0 100-20 10 10 0 000 20zM15 9l-6 6M9 9l6 6'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/cancellation-policy"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10zM9 12l2 2 4-4'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/payments"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h20v12H2zM12 15a3 3 0 100-6 3 3 0 000 6zM6 12h.01M18 12h.01'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/payment-methods"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V5a2 2 0 00-2-2H5a2 2 0 000 4h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5M16 14h.01'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/profits"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8M15 7h6v6'/%3E%3C/svg%3E"); }
+    body.admin.console .sidebar__link[href="/admin/logs"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 109-9 9.700 9.700 0 00-6.700 2.700L3 8M3 3v5h5M12 7v5l4 2'/%3E%3C/svg%3E"); }
+
+    body.admin.console .topbar { min-height: 72px; background: #fff; border-block-end: 1px solid #eadfd3; }
+
+    /* the fold button: a panel whose arrow turns to where the sidebar will go */
+    body.admin.console #menuBtn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid #eadfd3; border-radius: 12px; background: #fff; color: #b4532d; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+    body.admin.console #menuBtn::before { content: none; }
+    body.admin.console #menuBtn:hover { background: #fff0e6; border-color: #ec774b; }
+    body.admin.console #menuBtn:active { transform: scale(0.92); }
+    body.admin.console .side-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    html[dir="rtl"] body.admin.console .side-icon { transform: scaleX(-1); }
+    body.admin.console .side-icon__arrow { transform-box: fill-box; transform-origin: center; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+@media screen and (max-width: 1024px) {
+    body.admin.console:not(.menu-open) .side-icon__arrow { transform: rotate(180deg); }
+}
+@media screen and (min-width: 1025px) {
+    html.side-closed body.admin.console .side-icon__arrow { transform: rotate(180deg); }
+
+    /* folding: everything keeps its height, so icons only slide sideways while the names are clipped away */
+    body.admin.console { --fold: 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    body.admin.console .main { transition: margin var(--fold); }
+    body.admin.console .sidebar { overflow-x: hidden; scrollbar-width: none; transition: width var(--fold); }
+    body.admin.console .sidebar__brand { position: relative; overflow: hidden; }
+    body.admin.console .sidebar__title { white-space: nowrap; transition: opacity 0.2s ease 0.12s, visibility 0s; }
+    body.admin.console .sidebar__mark { display: grid; place-items: center; position: absolute; inset: 0; margin: auto; width: 42px; height: 42px; border-radius: 12px; background: #ec774b; color: #fff; font-size: 1.5rem; font-weight: 800; line-height: 1; opacity: 0; visibility: hidden; transform: scale(0.6); transition: opacity 0.2s ease, transform var(--fold), visibility 0s 0.2s; }
+    body.admin.console .sidebar__group { position: relative; flex-shrink: 0; overflow: hidden; white-space: nowrap; transition: color 0.2s ease 0.1s; }
+    body.admin.console .sidebar__group::after { content: ""; position: absolute; inset-inline: 10px; top: 60%; height: 1px; background: #eadfd3; opacity: 0; transition: opacity 0.2s ease; }
+    body.admin.console .sidebar__link { min-height: 44px; overflow: hidden; white-space: nowrap; transition: padding var(--fold), gap var(--fold), background-color 0.2s ease, color 0.2s ease, transform 0.25s ease; }
+    body.admin.console .sidebar__link::before { width: 20px; height: 20px; flex-shrink: 0; }
+
+    /* folded: a narrow rail of icons */
+    html.side-closed body.admin.console .main { margin-inline-start: 76px; }
+    html.side-closed body.admin.console .sidebar { width: 76px; }
+    html.side-closed body.admin.console .sidebar__title { opacity: 0; visibility: hidden; transition: opacity 0.1s ease, visibility 0s 0.1s; }
+    html.side-closed body.admin.console .sidebar__mark { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s ease 0.12s, transform var(--fold) 0.1s, visibility 0s; }
+    html.side-closed body.admin.console .sidebar__group { color: transparent; transition-delay: 0s; }
+    html.side-closed body.admin.console .sidebar__group::after { opacity: 1; transition-delay: 0.15s; }
+    html.side-closed body.admin.console .sidebar__link { gap: 2rem; padding-inline: 15.5px 0; }
+    html.side-closed body.admin.console .sidebar__link:hover { transform: none; }
+    html.side-closed body.admin.console .side-tip:not([hidden]) { display: block; position: fixed; z-index: 200; transform: translateY(-50%); padding: 0.45rem 0.8rem; border-radius: 8px; background: #3b2f28; color: #fff; font-size: 0.85rem; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); animation: side-tip 0.18s ease; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    body.admin.console .main, body.admin.console .sidebar, body.admin.console .sidebar *, body.admin.console .sidebar *::before, body.admin.console .sidebar *::after, body.admin.console .side-icon__arrow { transition: none !important; }
+}
+@keyframes side-tip { from { opacity: 0; } }

@@ -1557,3 +1557,5 @@ body.landing .lp-mail .lp-quick__card { flex: 1; border-width: 1px; border-color
 body.landing .lp-mail__value span { color: inherit; }
 .lp-mail__faq { padding: 0.7rem 1rem; border-radius: 10px; background: #fff0e6; color: #9a4a26; font-size: 0.9rem; text-align: center; text-decoration: none; }
 @media (max-width: 600px) { .lp-mail__hours span + span { padding-inline-start: 0; border: 0; } }
+/* "99+" is not turned around on Arabic pages */
+.notif__count, .lp-bell__count { direction: ltr; }
