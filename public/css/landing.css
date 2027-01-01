@@ -1534,3 +1534,26 @@ body.landing .lp-personcard:hover, body.landing .lp-personcard:focus-visible { b
 .lp-methods__badge { display: inline-block; margin-block-end: 0.75rem; padding: 0.15rem 0.8rem; border-radius: 999px; background: #e4f6e8; color: #1f7a3d; font-size: 0.8rem; font-weight: 700; }
 .lp-methods__card.is-soon { border-style: dashed; }
 .lp-methods__card.is-soon .lp-methods__badge { background: #fff4d6; color: #8a6100; }
+
+/* contact page: a plain centred heading, an airmail letter and three ways to reach us */
+body.landing main:has(.lp-mail) .lp-pagehead { padding-block: 6.5rem 0; background: none; text-align: center; -webkit-mask: none; mask: none; }
+body.landing main:has(.lp-mail) .lp-pagehead::before, body.landing main:has(.lp-mail) .lp-pagehead::after { display: none; }
+body.landing main:has(.lp-mail) .lp-pagehead h1 { color: #ec774b; }
+body.landing main:has(.lp-mail) .lp-pagehead p { color: var(--muted); }
+.lp-mail__hours { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.9rem; width: fit-content; max-width: 100%; margin: 0 auto 1.8rem; padding: 0.45rem 1.2rem; border-radius: 999px; background: #fff0e6; color: #9a4a26; font-size: 0.9rem; }
+.lp-mail__hours span + span { padding-inline-start: 0.9rem; border-inline-start: 1px solid #f0c3a8; }
+body.landing .lp-mail .lp-letter .lp-ct__form { gap: 0.9rem; padding: clamp(1.2rem, 3vw, 2rem); border: 10px solid transparent; border-image: none; border-radius: 22px; background: linear-gradient(var(--surface), var(--surface)) padding-box, repeating-linear-gradient(-45deg, #ec774b 0 14px, var(--surface) 14px 20px, #74cee4 20px 34px, var(--surface) 34px 40px) border-box; }
+.lp-mail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.lp-mail__head h2 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+.lp-mail__head p { margin: 0; }
+.lp-mail__control { position: relative; }
+body.landing .lp-mail__control svg { position: absolute; top: 0.9rem; inset-inline-start: 0.8rem; color: var(--muted); pointer-events: none; }
+body.landing .lp-mail .lp-letter .lp-input { padding: 0.75rem 1rem; padding-inline-start: 2.7rem; border: 1px solid #f0d5c4; border-radius: 10px; background: var(--surface); line-height: 1.6; text-align: start; }
+body.landing .lp-mail .lp-letter .lp-input:focus { border-color: #ec774b; }
+body.landing .lp-mail .lp-mail__send { justify-self: stretch; justify-content: center; display: flex; align-items: center; gap: 0.6rem; width: 100%; }
+body.landing .lp-mail .lp-quick { grid-auto-rows: auto; }
+body.landing .lp-mail .lp-quick__card { flex: 1; border-width: 1px; border-color: #f0d5c4; border-radius: 18px; }
+.lp-mail__value { display: inline-block; margin-block-start: 0.4rem; padding: 0.3rem 0.9rem; border-radius: 999px; background: color-mix(in srgb, var(--tone) 16%, transparent); color: color-mix(in srgb, var(--tone) 55%, #000); font-size: 0.9rem; overflow-wrap: anywhere; }
+body.landing .lp-mail__value span { color: inherit; }
+.lp-mail__faq { padding: 0.7rem 1rem; border-radius: 10px; background: #fff0e6; color: #9a4a26; font-size: 0.9rem; text-align: center; text-decoration: none; }
+@media (max-width: 600px) { .lp-mail__hours span + span { padding-inline-start: 0; border: 0; } }

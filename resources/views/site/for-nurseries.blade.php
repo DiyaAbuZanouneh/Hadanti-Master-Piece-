@@ -11,22 +11,22 @@
         <div class="lp-gains">
             <img class="lp-gains__photo" src="{{ asset('images/kids/sq-02-1024x1024.jpg') }}" alt="" loading="lazy">
             <article class="lp-gain lp-gain--1">
-                <img src="{{ asset('images/play/ico-05.png') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/play/sun.webp') }}" alt="" aria-hidden="true">
                 <h3 data-i18n="site.for.b1"></h3>
                 <p data-i18n="site.for.b1Text"></p>
             </article>
             <article class="lp-gain lp-gain--2">
-                <img src="{{ asset('images/play/ico-06.png') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/play/plant.webp') }}" alt="" aria-hidden="true">
                 <h3 data-i18n="site.for.b2"></h3>
                 <p data-i18n="site.for.b2Text"></p>
             </article>
             <article class="lp-gain lp-gain--3">
-                <img src="{{ asset('images/play/ico-07.png') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/play/watering-can.webp') }}" alt="" aria-hidden="true">
                 <h3 data-i18n="site.for.b3"></h3>
                 <p data-i18n="site.for.b3Text"></p>
             </article>
             <article class="lp-gain lp-gain--4">
-                <img src="{{ asset('images/play/ico-04.png') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/play/butterfly.webp') }}" alt="" aria-hidden="true">
                 <h3 data-i18n="site.for.b4"></h3>
                 <p data-i18n="site.for.b4Text"></p>
             </article>
