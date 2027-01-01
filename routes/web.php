@@ -32,6 +32,7 @@ Route::view('/admin/nurseries', 'admin.nurseries.index');
 Route::view('/admin/users', 'admin.users.index');
 Route::view('/admin/tickets', 'admin.tickets.index');
 Route::view('/admin/age-groups', 'admin.age-groups.index');
+Route::view('/admin/areas', 'admin.areas.index');
 Route::view('/admin/faqs', 'admin.faqs.index');
 Route::view('/admin/contact-messages', 'admin.contact-messages.index');
 Route::view('/admin/bookings', 'admin.bookings.index');

@@ -52,6 +52,8 @@ class PublicSiteTest extends TestCase
 
     public function test_nurseries_can_be_searched_filtered_by_region_and_sorted_by_price(): void
     {
+        config(['ghiras.cities' => []]);
+
         $this->makeNursery(null, ['name' => 'Alpha', 'region' => 'Amman', 'monthly_price' => 200]);
         $this->makeNursery(null, ['name' => 'Beta', 'region' => 'Irbid', 'monthly_price' => 100]);
         $this->makeNursery(null, ['name' => 'Gamma', 'region' => 'Amman', 'monthly_price' => 150]);

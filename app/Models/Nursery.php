@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Nursery extends Model
 {
     protected $fillable = [
-        'owner_id', 'name', 'description', 'phone', 'address', 'region',
+        'owner_id', 'name', 'description', 'phone', 'address', 'region', 'area_id',
         'lat', 'lng', 'logo', 'period_name', 'start_time', 'end_time',
         'daily_price', 'monthly_price', 'status', 'reject_reason',
         'license_file', 'license_number', 'license_expiry',
@@ -39,9 +39,20 @@ class Nursery extends Model
             ->whereHas('owner', fn ($owner) => $owner->where('status', 'active'));
     }
 
+    // Listings show the cities the platform serves, see config/ghiras.php
+    public function scopeInServedCity(Builder $query): void
+    {
+        $query->when(config('ghiras.cities'), fn ($q, $cities) => $q->whereIn('region', $cities));
+    }
+
     public function hasExpiredLicense(): bool
     {
         return (bool) $this->license_expiry?->lt(today());
+    }
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function owner(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Area;
 use App\Models\Notification;
 use App\Models\Nursery;
 use App\Models\User;
@@ -24,6 +25,8 @@ class NurseryController extends Controller
 
         return response()->json([
             'nursery' => $nursery ? $this->present($nursery) : null,
+            // the choices of the area list in the forms
+            'areas'   => Area::orderBy('name')->get(['id', 'name', 'name_en']),
         ]);
     }
 
@@ -138,7 +141,8 @@ class NurseryController extends Controller
 
         $nursery->update($request->validate([
             'name'    => ['required', 'string', 'max:150'],
-            'region'  => ['required', 'string', 'max:100'],
+            'region'  => ['required', 'string', 'max:100', ...$this->cityRule()],
+            'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'address' => ['nullable', 'string', 'max:255'],
             'phone'   => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
         ]));
@@ -312,13 +316,22 @@ class NurseryController extends Controller
         ]);
     }
 
+    // A nursery can only be registered in a city the platform serves
+    private function cityRule(): array
+    {
+        $cities = config('ghiras.cities');
+
+        return $cities ? [Rule::in($cities)] : [];
+    }
+
     private function rules(?Nursery $nursery, bool $filesRequired): array
     {
         $file = ['file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'];
 
         return [
             'name'           => ['required', 'string', 'max:150'],
-            'region'         => ['required', 'string', 'max:100'],
+            'region'         => ['required', 'string', 'max:100', ...$this->cityRule()],
+            'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'address'        => ['nullable', 'string', 'max:255'],
             'phone'          => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'start_time'     => ['required', 'date_format:H:i'],
@@ -338,7 +351,7 @@ class NurseryController extends Controller
     private function fields(array $data): array
     {
         return array_intersect_key($data, array_flip([
-            'name', 'region', 'address', 'phone', 'start_time', 'end_time',
+            'name', 'region', 'area_id', 'address', 'phone', 'start_time', 'end_time',
             'license_number', 'license_expiry', 'cr_number',
         ]));
     }

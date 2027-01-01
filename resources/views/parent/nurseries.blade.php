@@ -15,11 +15,6 @@
         </div>
 
         <div class="form-group">
-            <label for="region" data-i18n="owner.field.region"></label>
-            <input type="text" id="region" class="input" maxlength="100">
-        </div>
-
-        <div class="form-group">
             <label for="from" data-i18n="parent.search.from"></label>
             <input type="time" id="from" class="input">
         </div>
@@ -108,7 +103,6 @@ const tbody = document.getElementById('tbody');
 // input id => query parameter
 const FILTERS = {
     childSelect: 'child_id',
-    region: 'region',
     from: 'from',
     to: 'to',
 };

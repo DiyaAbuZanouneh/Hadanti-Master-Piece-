@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Api\Admin\StatsController as AdminStatsController;
 use App\Http\Controllers\Api\Admin\AgeGroupController as AdminAgeGroupController;
+use App\Http\Controllers\Api\Admin\AreaController as AdminAreaController;
 use App\Http\Controllers\Api\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
@@ -70,6 +71,7 @@ Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middl
 Route::prefix('site')->middleware('throttle:60,1,site')->group(function () {
     Route::get('/nurseries', [SiteNurseryController::class, 'index']);
     Route::get('/nurseries/{nursery}', [SiteNurseryController::class, 'show'])->whereNumber('nursery');
+    Route::get('/nurseries/{nursery}/people', [SiteNurseryController::class, 'people'])->whereNumber('nursery');
     Route::get('/pricing', [SitePricingController::class, 'show']);
     Route::get('/stats', [SiteStatsController::class, 'show']);
     Route::get('/faqs', [SiteFaqController::class, 'index']);
@@ -120,6 +122,11 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::post('/age-groups', [AdminAgeGroupController::class, 'store']);
     Route::put('/age-groups/{ageGroup}', [AdminAgeGroupController::class, 'update']);
     Route::delete('/age-groups/{ageGroup}', [AdminAgeGroupController::class, 'destroy']);
+
+    Route::get('/areas', [AdminAreaController::class, 'index']);
+    Route::post('/areas', [AdminAreaController::class, 'store']);
+    Route::put('/areas/{area}', [AdminAreaController::class, 'update']);
+    Route::delete('/areas/{area}', [AdminAreaController::class, 'destroy']);
     Route::get('/bookings', [AdminBookingController::class, 'index']);
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
     Route::patch('/bookings/{booking}/commission', [AdminBookingController::class, 'updateCommission']);

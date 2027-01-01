@@ -210,6 +210,7 @@ class NurseryController extends Controller
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:150'],
             'region'      => ['required', 'string', 'max:100'],
+            'area_id'     => ['sometimes', 'nullable', 'integer', 'exists:areas,id'],
             'address'     => ['nullable', 'string', 'max:255'],
             'phone'       => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'description' => ['nullable', 'string', 'max:1000'],

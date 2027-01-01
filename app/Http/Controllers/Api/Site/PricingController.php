@@ -13,7 +13,7 @@ class PricingController extends Controller
 {
     public function show(): JsonResponse
     {
-        $nurseries = Nursery::query()->bookable();
+        $nurseries = Nursery::query()->bookable()->inServedCity();
 
         $summary = fn (string $column) => [
             'min' => $this->money((clone $nurseries)->min($column)),

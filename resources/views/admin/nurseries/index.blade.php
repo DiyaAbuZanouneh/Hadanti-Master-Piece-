@@ -87,6 +87,10 @@
                 <input type="text" id="infoRegion" class="input" maxlength="100" required>
             </div>
             <div class="form-group">
+                <label for="infoArea" data-i18n="field.area"></label>
+                <select id="infoArea" class="input"></select>
+            </div>
+            <div class="form-group">
                 <label for="infoAddress" data-i18n="nurseries.address"></label>
                 <input type="text" id="infoAddress" class="input" maxlength="255">
             </div>
@@ -857,6 +861,22 @@ renewalApproveBtn.addEventListener('click', () => reviewRenewal('approve'));
 renewalRejectBtn.addEventListener('click', () => reviewRenewal('reject'));
 suspendBtn.addEventListener('click', () => changeStatus('suspend'));
 activateBtn.addEventListener('click', () => changeStatus('activate'));
+// the list is asked for each time, so a newly added area is there
+async function fillAreaSelect(chosen) {
+    const select = document.getElementById('infoArea');
+    const { ok, data } = await apiFetch('/admin/areas');
+
+    // if the list did not load, the field is left out of the save and the area stays as it is
+    select.disabled = !ok;
+    if (!ok) return;
+
+    select.replaceChildren(
+        new Option(t('field.chooseArea'), ''),
+        ...data.map((a) => new Option(getLang() === 'en' && a.name_en ? a.name_en : a.name, a.id))
+    );
+    select.value = String(chosen ?? '');
+}
+
 infoBtn.addEventListener('click', () => {
     hideModalError();
     infoForm.hidden = !infoForm.hidden;
@@ -867,6 +887,7 @@ infoBtn.addEventListener('click', () => {
         document.getElementById('infoAddress').value = selected.address ?? '';
         document.getElementById('infoPhone').value = selected.phone ?? '';
         document.getElementById('infoDescription').value = selected.description ?? '';
+        fillAreaSelect(selected.area_id);
     }
 });
 
@@ -885,6 +906,7 @@ infoForm.addEventListener('submit', async (e) => {
         body: JSON.stringify({
             name: document.getElementById('infoName').value.trim(),
             region: document.getElementById('infoRegion').value.trim(),
+            area_id: document.getElementById('infoArea').disabled ? undefined : (Number(document.getElementById('infoArea').value) || null),
             address: document.getElementById('infoAddress').value.trim() || null,
             phone: document.getElementById('infoPhone').value.trim() || null,
             description: document.getElementById('infoDescription').value.trim() || null,

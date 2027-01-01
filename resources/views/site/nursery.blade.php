@@ -26,6 +26,11 @@
                 <p id="about"></p>
             </div>
 
+            <div class="lp-profile__block" id="ownerBlock" hidden>
+                <h2 data-i18n="site.nursery.owner"></h2>
+                <div class="lp-profile__cards" id="owner"></div>
+            </div>
+
             <div class="lp-profile__block" id="galleryBlock" hidden>
                 <h2 data-i18n="site.nursery.gallery"></h2>
                 <div class="lp-profile__gallery" id="gallery"></div>
@@ -55,6 +60,11 @@
         </div>
     </div>
 </section>
+
+<dialog class="lp-person" id="person" aria-labelledby="personName">
+    <button type="button" class="lp-person__close" id="personClose" aria-label="Close">✕</button>
+    <div id="personBody"></div>
+</dialog>
 @endsection
 
 @push('scripts')
@@ -66,6 +76,7 @@ const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth
 let nursery = null;
 let more = null; // gallery, teachers and reviews: signed in parents only
 let visitor = !token;
+let people = null; // the owner and the teachers, for every visitor
 
 function amount(value) {
     return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + t('site.currency');
@@ -82,8 +93,59 @@ async function asParent(path) {
     return res.ok ? res.json() : null;
 }
 
+// the photo, or the first letter of the name when there is none
+function avatar(person) {
+    const box = mk('span', 'lp-avatar', person.photo ? '' : person.name.trim().charAt(0));
+    if (person.photo) box.style.backgroundImage = 'url("' + pictureUrl(person.photo) + '")';
+    return box;
+}
+
+function personCard(person, line, details) {
+    const card = mk('button', 'lp-profile__card lp-personcard');
+    card.type = 'button';
+    card.append(avatar(person), mk('strong', '', person.name), mk('small', 'lp-muted', line));
+    card.addEventListener('click', () => openPerson(person, line, details));
+    return card;
+}
+
+function openPerson(person, line, details) {
+    const name = mk('h2', '', person.name);
+    name.id = 'personName';
+    document.getElementById('personBody').replaceChildren(avatar(person), name, mk('p', 'lp-muted', line), ...details);
+    document.getElementById('person').showModal();
+}
+
+// an empty part is left out instead of showing a bare title
+function part(titleKey, text) {
+    if (!text) return [];
+    return [mk('h3', '', t(titleKey)), mk('p', '', text)];
+}
+
+function renderPeople() {
+    if (!people) return;
+
+    const owner = people.owner;
+    const since = owner.since ? fill('site.nursery.since', { year: owner.since }) : '';
+    document.getElementById('ownerBlock').hidden = false;
+    document.getElementById('owner').replaceChildren(personCard(owner, t('site.nursery.ownerRole'), [
+        ...part('site.nursery.about', nursery.description),
+        ...part('site.nursery.runs', [nursery.name, since].filter(Boolean).join(' · ')),
+    ]));
+
+    document.getElementById('teachersBlock').hidden = !people.teachers.length;
+    document.getElementById('teachers').replaceChildren(...people.teachers.map((teacher) => {
+        const years = teacher.years_experience === null ? null : fill('parent.teachers.years', { years: teacher.years_experience });
+        return personCard(teacher, teacher.classroom + ' · ' + teacher.age_group, [
+            ...part('site.nursery.background', [teacher.specialization, teacher.qualification, years].filter(Boolean).join(' · ')),
+            ...part('site.nursery.bio', teacher.bio),
+            ...part('parent.teachers.certificates', teacher.certificates.map((c) => [c.title, c.issuer].filter(Boolean).join(' - ')).join('، ')),
+        ]);
+    }));
+}
+
 function render() {
     if (!nursery) return;
+    renderPeople();
 
     const title = document.querySelector('.lp-pagehead h1');
     const sub = document.querySelector('.lp-pagehead p');
@@ -132,19 +194,6 @@ function render() {
         return link;
     }));
 
-    document.getElementById('teachersBlock').hidden = !more.teachers.length;
-    document.getElementById('teachers').replaceChildren(...more.teachers.map((teacher) => {
-        const card = mk('article', 'lp-profile__card');
-        const years = teacher.years_experience === null ? null : fill('parent.teachers.years', { years: teacher.years_experience });
-        card.append(
-            mk('strong', '', teacher.name),
-            mk('small', 'lp-muted', teacher.classroom + ' · ' + teacher.age_group),
-            mk('p', '', [teacher.specialization, teacher.qualification, years].filter(Boolean).join(' · '))
-        );
-        if (teacher.bio) card.append(mk('p', 'lp-muted', teacher.bio));
-        return card;
-    }));
-
     document.getElementById('reviewsBlock').hidden = false;
     document.getElementById('noReviews').hidden = more.reviews.length > 0;
     document.getElementById('reviews').replaceChildren(...more.reviews.map((review) => {
@@ -183,15 +232,20 @@ async function load() {
     showMap();
     render();
 
+    const answer = await siteFetch('/nurseries/' + id + '/people');
+    if (answer.ok) {
+        people = answer.data;
+        render();
+    }
+
     if (!token) return;
 
     const list = await asParent('/nurseries');
     if (!list) return;
 
-    const [teachers, reviews] = await Promise.all([asParent('/nurseries/' + id + '/teachers'), asParent('/nurseries/' + id + '/reviews')]);
+    const reviews = await asParent('/nurseries/' + id + '/reviews');
     more = {
         gallery: list.nurseries.find((item) => item.id === id)?.gallery ?? [],
-        teachers: teachers?.teachers ?? [],
         reviews: reviews?.data ?? [],
     };
     render();
@@ -204,7 +258,15 @@ function remember() {
 document.getElementById('bookLink').addEventListener('click', remember);
 document.getElementById('loginLink').addEventListener('click', remember);
 
-document.addEventListener('langchange', render);
+const person = document.getElementById('person');
+document.getElementById('personClose').addEventListener('click', () => person.close());
+// a click on the dimmed area around the window closes it
+person.addEventListener('click', (e) => { if (e.target === person) person.close(); });
+
+document.addEventListener('langchange', () => {
+    person.close();
+    render();
+});
 load();
 </script>
 @endpush

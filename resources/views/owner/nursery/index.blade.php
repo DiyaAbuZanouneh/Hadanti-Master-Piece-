@@ -28,7 +28,12 @@
 
         <div class="form-group">
             <label for="infoRegion" data-i18n="owner.field.region"></label>
-            <input type="text" id="infoRegion" class="input" maxlength="100" required>
+            <input type="text" id="infoRegion" class="input" value="عمّان" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="infoArea" data-i18n="field.area"></label>
+            <select id="infoArea" class="input" required></select>
         </div>
 
         <div class="form-group">
@@ -192,7 +197,12 @@
 
         <div class="form-group">
             <label for="region" data-i18n="owner.field.region"></label>
-            <input type="text" id="region" class="input" maxlength="100" required>
+            <input type="text" id="region" class="input" value="عمّان" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="area" data-i18n="field.area"></label>
+            <select id="area" class="input" required></select>
         </div>
 
         <div class="form-group">
@@ -273,6 +283,20 @@ const licenseFile = document.getElementById('licenseFile');
 const crFile = document.getElementById('crFile');
 
 let nursery = null;
+let areas = [];
+
+// both forms pick the area from the admin's list
+function fillAreas() {
+    ['area', 'infoArea'].forEach((id) => {
+        const select = document.getElementById(id);
+        const chosen = select.value || String(nursery?.area_id ?? '');
+        select.replaceChildren(
+            new Option(t('field.chooseArea'), ''),
+            ...areas.map((a) => new Option(getLang() === 'en' && a.name_en ? a.name_en : a.name, a.id))
+        );
+        select.value = chosen;
+    });
+}
 let errorKey = null;
 
 function showPageError(key) {
@@ -306,6 +330,8 @@ function renderStatus() {
     const details = document.getElementById('details');
     details.replaceChildren();
     addDetail(details, 'owner.field.region', nursery.region);
+    const area = areas.find((a) => a.id === nursery.area_id);
+    addDetail(details, 'field.area', area && (getLang() === 'en' && area.name_en ? area.name_en : area.name));
     addDetail(details, 'nurseries.address', nursery.address);
     addDetail(details, 'owner.field.phone', nursery.phone);
     addDetail(details, 'nurseries.hours', `${nursery.start_time.slice(0, 5)} - ${nursery.end_time.slice(0, 5)}`);
@@ -347,7 +373,7 @@ function fillForm() {
     if (!nursery) return;
 
     document.getElementById('name').value = nursery.name ?? '';
-    document.getElementById('region').value = nursery.region ?? '';
+    document.getElementById('region').value = 'عمّان';
     document.getElementById('address').value = nursery.address ?? '';
     document.getElementById('phone').value = nursery.phone ?? '';
     document.getElementById('startTime').value = nursery.start_time.slice(0, 5);
@@ -369,6 +395,8 @@ async function loadNursery() {
     }
 
     nursery = data.nursery;
+    areas = data.areas;
+    fillAreas();
     fillForm();
     render();
     fillSchedule();
@@ -453,6 +481,7 @@ form.addEventListener('submit', async (e) => {
     const body = new FormData();
     body.append('name', document.getElementById('name').value.trim());
     body.append('region', document.getElementById('region').value.trim());
+    body.append('area_id', document.getElementById('area').value);
     body.append('address', document.getElementById('address').value.trim());
     body.append('phone', document.getElementById('phone').value.trim());
     body.append('start_time', start);
@@ -854,6 +883,7 @@ async function removeImage(id) {
 }
 
 document.addEventListener('langchange', () => {
+    fillAreas();
     mediaErrors.forEach((key, box) => {
         box.textContent = t(key);
     });
@@ -869,7 +899,7 @@ function fillInfo() {
     if (!nursery) return;
 
     document.getElementById('infoName').value = nursery.name ?? '';
-    document.getElementById('infoRegion').value = nursery.region ?? '';
+    document.getElementById('infoRegion').value = 'عمّان';
     document.getElementById('infoAddress').value = nursery.address ?? '';
     document.getElementById('infoPhone').value = nursery.phone ?? '';
 }
@@ -888,6 +918,7 @@ infoForm.addEventListener('submit', async (e) => {
         body: JSON.stringify({
             name: document.getElementById('infoName').value.trim(),
             region: document.getElementById('infoRegion').value.trim(),
+            area_id: Number(document.getElementById('infoArea').value),
             address: document.getElementById('infoAddress').value.trim() || null,
             phone: document.getElementById('infoPhone').value.trim() || null,
         }),

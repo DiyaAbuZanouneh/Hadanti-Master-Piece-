@@ -26,6 +26,7 @@
             <option value="ticket" data-i18n="logs.group.ticket"></option>
             <option value="review" data-i18n="logs.group.review"></option>
             <option value="age_group" data-i18n="logs.group.age_group"></option>
+            <option value="area" data-i18n="logs.group.area"></option>
             <option value="faq" data-i18n="logs.group.faq"></option>
             <option value="contact_message" data-i18n="logs.group.contact_message"></option>
             <option value="commission_setting" data-i18n="logs.group.commission_setting"></option>

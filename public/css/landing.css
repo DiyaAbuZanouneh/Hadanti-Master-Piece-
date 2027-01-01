@@ -929,11 +929,11 @@ body.landing .lp-empty[hidden] + .empty-cta { display: none; }
 
 /* nurseries: price range and area chips */
 #regionSelect { display: none; }
-.lp-filters { grid-template-columns: 2fr 1fr 1fr 1fr; margin-block-end: 0.8rem; }
-.lp-regions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-end: 1.5rem; }
+.lp-filters { grid-template-columns: 2fr 1fr; margin-block-end: 0.8rem; }
+.lp-regions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 1.5rem; }
 .lp-region { padding: 0.4rem 0.95rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer; }
 .lp-region[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-@media (max-width: 800px) { .lp-filters { grid-template-columns: 1fr 1fr; } .lp-filters #qInput, .lp-filters #sortSelect { grid-column: 1 / -1; } }
+@media (max-width: 800px) { .lp-filters { grid-template-columns: 1fr 1fr; } .lp-filters #qInput, .lp-filters #areaSelect { grid-column: 1 / -1; } }
 
 /* swimming across: landing-motion.js moves it from one edge to the other */
 
@@ -1400,7 +1400,7 @@ body.landing .lp-nurseries .lp-spot__side .lp-price--main strong { color: #ec774
 .lp-pin.is-active span { background: #ec774b; color: #fff; scale: 1.18; }
 /* the page's picture rules must not touch the map's tiles and marks */
 body.landing .leaflet-container img { max-width: none; max-height: none; }
-body.landing .leaflet-container svg { width: auto; height: auto; }
+body.landing .leaflet-container :not(.leaflet-overlay-pane) > svg { width: auto; height: auto; }
 body.landing .leaflet-container .leaflet-attribution-flag { width: 12px; height: 8px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1491,3 +1491,38 @@ body.landing .lp-brand span, body.landing .lp-nav .lp-brand span, body.landing .
     padding-block-end: 0.22em; white-space: nowrap;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M6 17C70 7 150 4 294 11' fill='none' stroke='%23ffd45c' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E") bottom center / 100% 0.34em no-repeat;
 }
+
+/* nurseries page: the search sits close under the heading and the results close under the search */
+body.landing:not(.login) .lp-section.lp-nurseries { padding-block-start: 1.25rem; }
+body.landing .lp-nurseries .lp-filterbox { margin-block-end: 1.25rem; }
+.lp-find[hidden] { display: none; }
+
+/* nurseries page: one white bar for the name and the area, the age chips under it */
+.lp-findbar { max-width: 760px; margin-inline: auto; margin-block-end: 1.25rem; }
+body.landing .lp-findbar .lp-filters { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 0.9rem; padding: 0.5rem 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+body.landing .lp-findbar .lp-filters:focus-within { border-color: #ec774b; }
+.lp-findbar__field { display: flex; align-items: center; gap: 0.6rem; padding-inline: 0.7rem; min-width: 0; }
+.lp-findbar__field--name { flex: 1 1 16rem; }
+.lp-findbar__field--area { flex: 0 1 15rem; border-inline-start: 1px solid var(--border); }
+.lp-findbar__field svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.lp-findbar__field input, .lp-findbar__field select { width: 100%; min-width: 0; padding: 0.65rem 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; }
+.lp-findbar__field select { cursor: pointer; }
+.lp-findbar .lp-regions { margin: 0; }
+@media (max-width: 600px) {
+    .lp-findbar__field--area { flex: 1 1 100%; border-inline-start: 0; border-block-start: 1px solid var(--border); }
+}
+
+/* nurseries map: the name above the price on each pin, and the visitor in blue */
+.lp-me b { position: absolute; translate: -50% -50%; display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 0.4rem; border: 4px solid #fff; border-radius: 50%; background: #2f6fd6; color: #fff; font-size: 0.8rem; white-space: nowrap; box-shadow: 0 0 0 6px rgba(47, 111, 214, 0.25); }
+.leaflet-tooltip.lp-trip { padding: 0.15rem 0.55rem; border: 2px solid #2f6fd6; border-radius: 999px; color: #1d4d9c; font: 700 0.75rem var(--font); white-space: nowrap; unicode-bidi: plaintext; }
+.leaflet-tooltip.lp-trip::before { display: none; }
+
+/* nursery page: the owner and the teachers, each opening a small profile */
+.lp-avatar { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 0.5rem; border-radius: 50%; background: #fff3ec center / cover no-repeat; color: #ec774b; font-size: 2rem; font-weight: 800; }
+body.landing .lp-personcard { display: block; width: 100%; text-align: center; font: inherit; color: var(--text); cursor: pointer; }
+body.landing .lp-personcard strong, body.landing .lp-personcard small { display: block; }
+body.landing .lp-personcard:hover, body.landing .lp-personcard:focus-visible { border-color: #ec774b; }
+.lp-person { width: min(420px, 92vw); max-height: 85vh; margin: auto; padding: 1.5rem; border: 3px solid #ec774b; border-radius: 26px; background: var(--surface); color: var(--text); text-align: center; }
+.lp-person::backdrop { background: rgba(0, 0, 0, 0.45); }
+.lp-person h3 { margin: 1rem 0 0.25rem; color: #ec774b; font-size: 1rem; }
+.lp-person__close { float: left; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }

@@ -6,4 +6,7 @@ return [
     'instagram' => 'https://www.instagram.com/ghiras_offical',
     'whatsapp' => '962777325714', // country code + number, digits only
     'phone' => '+962777325714',
+
+    // The platform serves these cities only (the usual spellings of Amman); an empty list means everywhere
+    'cities' => ['عمّان', 'عمان', 'Amman'],
 ];

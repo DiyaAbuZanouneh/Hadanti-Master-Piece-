@@ -23,7 +23,7 @@ class NurseryController extends Controller
         $user = $request->user();
         $today = today('Asia/Amman')->toDateString();
 
-        $query = Nursery::query()->bookable($today);
+        $query = Nursery::query()->bookable($today)->inServedCity();
 
         if (! empty($filters['child_id'])) {
             $child = $user->children()->findOrFail($filters['child_id']);
