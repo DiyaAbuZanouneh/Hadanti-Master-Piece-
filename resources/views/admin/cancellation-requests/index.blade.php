@@ -26,7 +26,6 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th data-i18n="tickets.col.id"></th>
                     <th data-i18n="tickets.col.user"></th>
                     <th data-i18n="cancelReq.col.childNursery"></th>
                     <th data-i18n="cancelReq.startDate"></th>
@@ -171,7 +170,6 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(el('span', 'ticket-id', '#' + tk.id)),
             cell(stacked(tk.user?.name ?? '-', tk.user?.email ?? '')),
             cell(stacked(tk.booking?.child?.name ?? '-', tk.booking?.nursery?.name ?? '-')),
             cell(formatDate(tk.booking?.start_date)),
@@ -283,7 +281,7 @@ function renderHero(tk) {
     );
 
     const chips = el('div', 'nd-hero__chips');
-    chips.append(el('span', 'nd-chip', '#' + tk.id), el('span', 'nd-chip', formatDate(tk.created_at)));
+    chips.append(el('span', 'nd-chip', formatDate(tk.created_at)));
 
     const main = el('div', 'nd-hero__main');
     main.append(title, chips);

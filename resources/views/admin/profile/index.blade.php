@@ -49,7 +49,7 @@
             <div class="form-group">
                 <label for="phoneInput" data-i18n="profile.phoneNumber"></label>
                 <div class="pf-field pf-field--phone">
-                    <input id="phoneInput" class="input" type="text" maxlength="20">
+                    <input id="phoneInput" class="input" type="text" maxlength="20" required>
                 </div>
             </div>
 

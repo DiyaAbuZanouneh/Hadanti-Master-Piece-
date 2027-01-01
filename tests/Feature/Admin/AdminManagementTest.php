@@ -259,7 +259,7 @@ class AdminManagementTest extends TestCase
 
     public function test_a_new_admin_is_created_only_with_the_current_admins_password(): void
     {
-        $body = ['name' => 'Second Admin', 'email' => 'admin2@example.test'];
+        $body = ['name' => 'Second Admin', 'email' => 'admin2@example.test', 'phone' => '0790000001'];
 
         $this->postJson('/api/admin/users', $body)->assertStatus(422);
         $this->postJson('/api/admin/users', $body + ['current_password' => 'wrong'])->assertStatus(422);

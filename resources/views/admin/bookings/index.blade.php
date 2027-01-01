@@ -78,7 +78,6 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th data-i18n="bookings.col.id"></th>
                     <th data-i18n="bookings.col.childParent"></th>
                     <th data-i18n="bookings.col.nursery"></th>
                     <th data-i18n="bookings.col.type"></th>
@@ -175,7 +174,6 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(el('span', 'ticket-id', '#' + b.id)),
             cell(stacked(b.child?.name ?? '-', b.parent?.name ?? '-')),
             cell(b.nursery?.name ?? '-'),
             cell(typeBadge(b.type)),
@@ -302,7 +300,6 @@ function renderHero(b) {
 
     const chips = el('div', 'nd-hero__chips');
     chips.append(
-        el('span', 'nd-chip', '#' + b.id),
         typeBadge(b.type),
         el('span', 'nd-chip', b.price)
     );
@@ -381,7 +378,6 @@ function renderDetails() {
         null;
 
     addSection('bookings.section.booking');
-    addDetail('bookings.col.id', b.id);
     addDetail('bookings.col.status', statusBadge(b.status));
     addDetail('bookings.col.type', typeBadge(b.type));
     addDetail('bookings.col.nursery', b.nursery?.name);

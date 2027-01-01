@@ -60,7 +60,6 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th data-i18n="tickets.col.id"></th>
                     <th data-i18n="tickets.col.subject"></th>
                     <th data-i18n="tickets.col.user"></th>
                     <th data-i18n="tickets.col.type"></th>
@@ -203,7 +202,6 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(el('span', 'ticket-id', '#' + tk.id)),
             cell(subject),
             cell(stacked(tk.user?.name ?? '-', tk.user?.role ? t('role.' + tk.user.role) : '')),
             cell(typeBadge(tk.type)),
@@ -301,7 +299,6 @@ function renderHero(tk) {
 
     const chips = el('div', 'nd-hero__chips');
     chips.append(
-        el('span', 'nd-chip', '#' + tk.id),
         typeBadge(tk.type),
         el('span', 'nd-chip', formatDate(tk.created_at))
     );
@@ -327,7 +324,6 @@ function renderDetails() {
     // id, status, type, name, role and category are already in the hero above
     addDetail('tickets.email', tk.user?.email);
     addDetail('tickets.col.nursery', tk.nursery?.name);
-    addDetail('tickets.booking', tk.booking_id);
 
     if (tk.status === 'closed') {
         addDetail('tickets.closedBy', tk.closer?.name);

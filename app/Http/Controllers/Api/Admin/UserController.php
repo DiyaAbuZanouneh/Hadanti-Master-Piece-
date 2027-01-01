@@ -44,7 +44,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')],
-            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'phone' => ['required', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'current_password' => ['required', 'string', 'current_password:sanctum'],
         ]);
 
@@ -97,7 +97,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'phone' => ['sometimes', 'required', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'current_password' => $needsPassword
                 ? ['required', 'string', 'current_password:sanctum']
                 : ['exclude'],

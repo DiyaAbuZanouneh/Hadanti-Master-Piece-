@@ -61,7 +61,6 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th data-i18n="bookings.col.id"></th>
                     <th data-i18n="payments.col.parentNursery"></th>
                     <th data-i18n="bookings.col.price"></th>
                     <th data-i18n="bookings.col.status"></th>
@@ -126,7 +125,6 @@ function renderRows() {
 
         const tr = el('tr');
         tr.append(
-            cell(el('span', 'ticket-id', '#' + b.id)),
             cell(stacked(b.parent?.name ?? '-', b.nursery?.name ?? '-')),
             cell(b.price),
             cell(el('span', 'badge badge--' + b.status, t('status.' + b.status))),

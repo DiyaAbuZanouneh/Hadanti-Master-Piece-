@@ -26,8 +26,8 @@ class ProfileController extends Controller
         $data = $request->validate([
             'name'  => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'phone' => ['sometimes', 'required', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'current_password' => $emailChanged
                 ? ['required', 'string', 'current_password:sanctum']
                 : ['exclude'],

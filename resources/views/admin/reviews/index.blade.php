@@ -247,7 +247,7 @@ function renderHero(r) {
     title.append(el('h3', '', r.parent?.name ?? '-'), el('span', 'n-card__region', r.nursery?.name ?? '-'));
 
     const chips = el('div', 'nd-hero__chips');
-    chips.append(starsNode(r.stars), el('span', 'nd-chip', '#' + r.id), el('span', 'nd-chip', formatDate(r.created_at)));
+    chips.append(starsNode(r.stars), el('span', 'nd-chip', formatDate(r.created_at)));
 
     const main = el('div', 'nd-hero__main');
     main.append(title, chips);

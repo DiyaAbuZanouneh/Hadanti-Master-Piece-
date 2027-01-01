@@ -24,7 +24,7 @@
             </div>
             <div class="form-group">
                 <label for="newPhone" data-i18n="users.col.phone"></label>
-                <input type="tel" id="newPhone" class="input" maxlength="20">
+                <input type="tel" id="newPhone" class="input" maxlength="20" required>
             </div>
             <div class="form-group">
                 <label for="adminPassword" data-i18n="users.yourPassword"></label>
@@ -131,7 +131,7 @@
             </div>
             <div class="form-group">
                 <label for="editPhone" data-i18n="users.col.phone"></label>
-                <input type="tel" id="editPhone" class="input" maxlength="20">
+                <input type="tel" id="editPhone" class="input" maxlength="20" required>
             </div>
 
             <div class="modal__actions">

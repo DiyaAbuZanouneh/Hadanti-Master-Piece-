@@ -103,7 +103,7 @@ function subjectText(log) {
     if (!log.subject_type) return '-';
 
     const type = label('logs.group.' + log.subject_type, log.subject_type);
-    return type + ': ' + (log.subject_label ?? '#' + log.subject_id);
+    return log.subject_label ? type + ': ' + log.subject_label : type;
 }
 
 function detailsBox(details) {
