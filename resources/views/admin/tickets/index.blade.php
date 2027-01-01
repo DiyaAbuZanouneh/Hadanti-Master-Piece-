@@ -3,6 +3,12 @@
 @section('title_key', 'tickets.title')
 
 @section('content')
+@include('admin.partials.stat-cards', ['cards' => [
+    ['total' => 'open_tickets', 'label' => 'openTickets', 'icon' => 'chat', 'tone' => 'red', 'hint' => 'tickets'],
+    ['total' => 'in_progress_tickets', 'label' => 'inProgressTickets', 'icon' => 'refresh', 'tone' => 'amber'],
+    ['total' => 'closed_tickets', 'label' => 'closedTickets', 'icon' => 'clipboard', 'tone' => 'green'],
+]])
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -77,7 +83,7 @@
     </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<div class="modal modal--page" id="modal" hidden>
     <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="tickets.details"></h2>
@@ -242,7 +248,14 @@ async function load(page = 1) {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.status || 'all'] ?? 0; });
     currentPage = data.current_page;
     lastPage = data.last_page;
 

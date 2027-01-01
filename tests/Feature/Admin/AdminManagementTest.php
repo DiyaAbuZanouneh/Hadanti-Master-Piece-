@@ -220,18 +220,6 @@ class AdminManagementTest extends TestCase
         $this->putJson('/api/admin/commission-setting', ['default_rate' => 10, 'payment_timeout_hours' => 9999])->assertStatus(422);
     }
 
-    public function test_the_commission_of_one_booking_changes_only_before_payment(): void
-    {
-        $pending = $this->makeBooking('pending');
-        $paid = $this->makeBooking('paid');
-
-        $this->patchJson("/api/admin/bookings/{$pending->id}/commission", ['commission_rate' => 7.5])->assertOk();
-        $this->assertEquals(7.5, $pending->fresh()->commission_rate);
-
-        $this->patchJson("/api/admin/bookings/{$paid->id}/commission", ['commission_rate' => 7.5])->assertStatus(409);
-        $this->patchJson("/api/admin/bookings/{$pending->id}/commission", ['commission_rate' => 150])->assertStatus(422);
-    }
-
     public function test_a_new_commission_rate_does_not_touch_existing_bookings(): void
     {
         $booking = $this->makeBooking('pending', ['commission_rate' => 10]);

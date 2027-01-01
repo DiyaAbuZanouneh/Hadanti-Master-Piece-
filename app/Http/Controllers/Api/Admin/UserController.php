@@ -19,19 +19,23 @@ class UserController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $users = User::query()
-            ->when($request->role, fn ($q, $role) => $q->where('role', $role))
+        $query = User::query()
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->search, function ($q, $search) {
                 $q->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
                 });
-            })
-            ->latest()
-            ->paginate(10);
+            });
 
-        return response()->json($users);
+        $tabs = $this->tabCounts($query, 'role');
+
+        $users = $query
+            ->when($request->role, fn ($q, $role) => $q->where('role', $role))
+            ->latest()
+            ->paginate(6);
+
+        return response()->json($users->toArray() + ['counts' => $tabs]);
     }
 
     public function store(Request $request): JsonResponse

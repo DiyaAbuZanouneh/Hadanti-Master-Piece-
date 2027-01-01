@@ -32,9 +32,8 @@ class PaymentController extends Controller
             'to'     => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from'), 'after_or_equal:from')],
         ]);
 
-        $payments = Payment::select(['id', 'booking_id', 'amount', 'type', 'status', 'gateway_ref', 'gateway_data', 'created_at'])
+        $query = Payment::select(['id', 'booking_id', 'amount', 'type', 'status', 'gateway_ref', 'gateway_data', 'created_at'])
             ->with('booking:id,parent_id,nursery_id', 'booking.parent:id,name', 'booking.nursery:id,name')
-            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
             ->when($request->from, fn ($q, $from) => $q->whereDate('created_at', '>=', $from))
             ->when($request->to, fn ($q, $to) => $q->whereDate('created_at', '<=', $to))
@@ -46,9 +45,14 @@ class PaymentController extends Controller
                       ->orWhereHas('booking.parent', $match)
                       ->orWhereHas('booking.nursery', $match);
                 });
-            })
+            });
+
+        $tabs = $this->tabCounts($query, 'status');
+
+        $payments = $query
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest()
-            ->paginate(10);
+            ->paginate(6);
 
 
         $sum = fn (string $type, string $status) => round(
@@ -60,6 +64,7 @@ class PaymentController extends Controller
         $refunded = $sum('refund', 'refunded');
 
         return response()->json($payments->toArray() + [
+            'counts' => $tabs,
             'summary' => [
                 'received' => $received,
                 'refunded' => $refunded,

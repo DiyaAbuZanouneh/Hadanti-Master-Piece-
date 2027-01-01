@@ -12,7 +12,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         return response()->json(
-            $request->user()->userNotifications()->latest()->latest('id')->paginate(10)
+            $request->user()->userNotifications()->latest()->latest('id')->paginate(6)
         );
     }
 

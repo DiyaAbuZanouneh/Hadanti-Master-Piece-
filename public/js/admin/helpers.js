@@ -78,3 +78,52 @@ function smartReload(refresh, interval = 30000) {
         if (!document.hidden && Date.now() - last > 5000) tick();
     });
 }
+
+// a form inside a card unfolds and folds back, and what is under it glides along
+function moveForm(form, show) {
+    if (show === (form.dataset.open === '1')) return;
+    form.dataset.open = show ? '1' : '';
+    form.foldMove?.cancel();
+    form.inert = !show;
+    if (show) form.hidden = false;
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        form.hidden = !show;
+        return;
+    }
+
+    const style = getComputedStyle(form);
+    const open = {
+        height: form.offsetHeight + 'px',
+        paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom,
+        marginBottom: style.marginBottom,
+        borderTopWidth: style.borderTopWidth,
+        borderBottomWidth: style.borderBottomWidth,
+        opacity: 1,
+        transform: 'translateY(0)',
+    };
+    const shut = {
+        height: '0px',
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        marginBottom: '0px',
+        borderTopWidth: '0px',
+        borderBottomWidth: '0px',
+        opacity: 0,
+        transform: 'translateY(-10px)',
+    };
+
+    form.style.overflow = 'hidden';
+    const move = form.animate(show ? [shut, open] : [open, shut], {
+        duration: show ? 380 : 280,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards',
+    });
+    form.foldMove = move;
+    move.onfinish = () => {
+        form.hidden = !show;
+        form.style.overflow = '';
+        move.cancel();
+    };
+}

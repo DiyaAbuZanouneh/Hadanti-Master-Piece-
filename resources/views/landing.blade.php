@@ -347,6 +347,7 @@
         })();
     </script>
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
+    <script src="{{ asset('js/form-draft.js') }}"></script>
     <script src="{{ asset('js/notif-menu.js') }}"></script>
     <script src="{{ asset('js/site-nav.js') }}"></script>
     <script src="{{ asset('js/hero-slider.js') }}"></script>

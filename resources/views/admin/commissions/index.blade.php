@@ -3,9 +3,14 @@
 @section('title_key', 'commissions.title')
 
 @section('content')
+@include('admin.partials.stat-cards', ['cards' => [
+    ['total' => 'commission', 'label' => 'commission', 'icon' => 'percent', 'tone' => 'green', 'hint' => 'commission'],
+    ['total' => 'revenue', 'label' => 'revenue', 'icon' => 'card', 'tone' => 'blue'],
+    ['total' => 'earned_bookings', 'label' => 'earnedBookings', 'icon' => 'calendar', 'tone' => 'amber'],
+]])
+
 <div class="card card--section">
     <h2 class="chart__title" data-i18n="commissions.default.title"></h2>
-    <p class="info-note" data-i18n="commissions.default.hint"></p>
 
     <form class="toolbar toolbar--row default-form" id="defaultForm">
         <div class="toolbar__field">
@@ -49,7 +54,6 @@
         </div>
     </div>
 
-    <p class="info-note" data-i18n="commissions.note"></p>
 
     <div class="alert" id="pageError" hidden></div>
 
@@ -63,7 +67,6 @@
                     <th data-i18n="bookings.col.status"></th>
                     <th data-i18n="bookings.commissionRate"></th>
                     <th data-i18n="bookings.commissionAmount"></th>
-                    <th data-i18n="nurseries.col.actions"></th>
                 </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -116,34 +119,10 @@ function renderRows() {
     emptyMsg.hidden = rows.length > 0;
 
     rows.forEach((b) => {
-        const input = el('input', 'input rate-field__input');
-        input.type = 'number';
-        input.min = '0';
-        input.max = '100';
-        input.step = '0.01';
-        input.value = b.commission_rate;
-
-        const locked = !['pending', 'accepted'].includes(b.status);
-        input.disabled = locked;
-
-        const rateField = el('div', 'rate-field');
-        rateField.dir = 'ltr';
-        rateField.append(input, el('span', 'rate-field__unit', '%'));
+        const rate = el('span', 'num', Number(b.commission_rate) + '%');
+        rate.dir = 'ltr';
 
         const amount = el('strong', 'amount amount--in', commissionOf(b.price, b.commission_rate));
-
-        const saveBtn = el('button', 'btn', t('common.save'));
-        saveBtn.type = 'button';
-        saveBtn.disabled = true;
-        saveBtn.addEventListener('click', () => save(b, input, saveBtn));
-
-        input.addEventListener('input', () => {
-            const rate = Number(input.value);
-            const valid = input.value !== '' && rate >= 0 && rate <= 100;
-
-            amount.textContent = valid ? commissionOf(b.price, rate) : '-';
-            saveBtn.disabled = input.value !== '' && rate === Number(b.commission_rate);
-        });
 
         const tr = el('tr');
         tr.append(
@@ -151,9 +130,8 @@ function renderRows() {
             cell(stacked(b.parent?.name ?? '-', b.nursery?.name ?? '-')),
             cell(b.price),
             cell(el('span', 'badge badge--' + b.status, t('status.' + b.status))),
-            cell(rateField),
-            cell(amount),
-            cell(locked ? el('small', 'cell-sub', t('commissions.locked')) : saveBtn)
+            cell(rate),
+            cell(amount)
         );
         tbody.appendChild(tr);
     });
@@ -185,7 +163,14 @@ async function load(page = 1) {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.status || 'all'] ?? 0; });
 
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = data.total ?? rows.length;
@@ -195,47 +180,6 @@ async function load(page = 1) {
     lastPage = data.last_page;
     renderRows();
     renderPager();
-}
-
-async function save(booking, input, button) {
-    const rate = Number(input.value);
-
-    if (input.value === '' || rate < 0 || rate > 100) {
-        showError('commissions.invalid');
-        return;
-    }
-
-    if (!await confirmAction('commissions.confirm')) return;
-
-    hideError();
-    button.disabled = true;
-
-    const {
-        ok,
-        status,
-        data
-    } = await apiFetch(`/admin/bookings/${booking.id}/commission`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-            commission_rate: rate
-        }),
-    });
-
-    if (!ok) {
-        button.disabled = false;
-
-        if (status === 409) {
-            showError('commissions.statusLocked');
-        } else {
-            showError(status === 422 ? 'commissions.invalid' : 'common.error');
-        }
-
-        return;
-    }
-
-    booking.commission_rate = data.booking.commission_rate;
-    flash('flash.commissionSaved');
-    renderRows();
 }
 
 tabs.forEach((tab) => {

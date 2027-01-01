@@ -18,6 +18,69 @@
         </div>
         <div class="stat__value" id="statActive">-</div>
     </div>
+    <div class="stat stat--amber">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-file)"></span>
+            <span class="stat__label" data-i18n="faqs.stats.hidden"></span>
+        </div>
+        <div class="stat__value" id="statHidden">-</div>
+    </div>
+</div>
+
+<div class="modal modal--inline" id="modal" hidden>
+    <form class="modal__box" id="form">
+        <div class="modal__head">
+            <h2 id="modalTitle"></h2>
+            <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <div class="form-group">
+            <label for="categoryInput" data-i18n="faqs.category"></label>
+            <select id="categoryInput" class="input" required>
+                <option value="parents" data-i18n="faqs.cat.parents"></option>
+                <option value="nurseries" data-i18n="faqs.cat.nurseries"></option>
+                <option value="payment" data-i18n="faqs.cat.payment"></option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="orderInput" data-i18n="faqs.order"></label>
+            <input type="number" id="orderInput" class="input" min="0" max="1000" step="1" required>
+        </div>
+
+        <div class="form-group">
+            <label for="questionArInput" data-i18n="faqs.questionAr"></label>
+            <input type="text" id="questionArInput" class="input" maxlength="255" dir="rtl" required>
+        </div>
+
+        <div class="form-group">
+            <label for="questionEnInput" data-i18n="faqs.questionEn"></label>
+            <input type="text" id="questionEnInput" class="input" maxlength="255" dir="ltr" required>
+        </div>
+
+        <div class="form-group">
+            <label for="answerArInput" data-i18n="faqs.answerAr"></label>
+            <textarea id="answerArInput" class="input" rows="3" maxlength="2000" dir="rtl" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="answerEnInput" data-i18n="faqs.answerEn"></label>
+            <textarea id="answerEnInput" class="input" rows="3" maxlength="2000" dir="ltr" required></textarea>
+        </div>
+
+        <div class="form-group form-check">
+            <label>
+                <input type="checkbox" id="activeInput" checked>
+                <span data-i18n="faqs.active"></span>
+            </label>
+        </div>
+
+        <div class="alert" id="modalError" hidden></div>
+
+        <div class="modal__actions">
+            <button type="submit" id="saveBtn" class="btn" data-i18n="common.save"></button>
+        </div>
+    </form>
 </div>
 
 <div class="card">
@@ -39,7 +102,7 @@
 
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
+    <div class="table-wrap table-wrap--paged">
         <table class="table">
             <thead>
                 <tr>
@@ -55,63 +118,14 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="faqs.empty" hidden></p>
+
+    <div class="pagination" id="pager" hidden>
+        <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
 </div>
 
-<div class="modal" id="modal" hidden>
-    <form class="modal__box" id="form">
-        <div class="modal__head">
-            <h2 id="modalTitle"></h2>
-            <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
-        </div>
-
-        <div class="form-group">
-            <label for="categoryInput" data-i18n="faqs.category"></label>
-            <select id="categoryInput" class="input" required>
-                <option value="parents" data-i18n="faqs.cat.parents"></option>
-                <option value="nurseries" data-i18n="faqs.cat.nurseries"></option>
-                <option value="payment" data-i18n="faqs.cat.payment"></option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="questionArInput" data-i18n="faqs.questionAr"></label>
-            <input type="text" id="questionArInput" class="input" maxlength="255" dir="rtl" required>
-        </div>
-
-        <div class="form-group">
-            <label for="answerArInput" data-i18n="faqs.answerAr"></label>
-            <textarea id="answerArInput" class="input" rows="3" maxlength="2000" dir="rtl" required></textarea>
-        </div>
-
-        <div class="form-group">
-            <label for="questionEnInput" data-i18n="faqs.questionEn"></label>
-            <input type="text" id="questionEnInput" class="input" maxlength="255" dir="ltr" required>
-        </div>
-
-        <div class="form-group">
-            <label for="answerEnInput" data-i18n="faqs.answerEn"></label>
-            <textarea id="answerEnInput" class="input" rows="3" maxlength="2000" dir="ltr" required></textarea>
-        </div>
-
-        <div class="form-group">
-            <label for="orderInput" data-i18n="faqs.order"></label>
-            <input type="number" id="orderInput" class="input" min="0" max="1000" step="1" required>
-        </div>
-
-        <div class="form-group form-check">
-            <label>
-                <input type="checkbox" id="activeInput" checked>
-                <span data-i18n="faqs.active"></span>
-            </label>
-        </div>
-
-        <div class="alert" id="modalError" hidden></div>
-
-        <div class="modal__actions">
-            <button type="submit" id="saveBtn" class="btn" data-i18n="common.save"></button>
-        </div>
-    </form>
-</div>
 @endsection
 
 @push('scripts')
@@ -133,7 +147,9 @@ const activeInput = document.getElementById('activeInput');
 const saveBtn = document.getElementById('saveBtn');
 const modalError = document.getElementById('modalError');
 
+const PER_PAGE = 6;
 let rows = [];
+let currentPage = 1;
 let currentFilter = '';
 let editingId = null;
 let pageErrorKey = null;
@@ -171,6 +187,7 @@ function actionButton(textKey, className, handler) {
 function renderStats() {
     document.getElementById('statTotal').textContent = rows.length;
     document.getElementById('statActive').textContent = rows.filter((f) => f.is_active).length;
+    document.getElementById('statHidden').textContent = rows.filter((f) => !f.is_active).length;
 
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = rows.length;
@@ -178,13 +195,25 @@ function renderStats() {
 }
 
 function renderRows() {
+    tabs.forEach((tab) => {
+        const wanted = tab.dataset.filter;
+        tab.dataset.count = rows.filter((f) => !wanted || f.is_active === (wanted === 'active')).length;
+    });
     const visible = rows.filter((f) => !currentFilter || f.is_active === (currentFilter === 'active'));
     const lang = getLang();
 
     tbody.replaceChildren();
     emptyMsg.hidden = visible.length > 0;
 
-    visible.forEach((f) => {
+    // the list arrives whole, so it is cut into pages here
+    const lastPage = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    currentPage = Math.min(currentPage, lastPage);
+    document.getElementById('pager').hidden = lastPage === 1;
+    document.getElementById('pageInfo').textContent = currentPage + ' / ' + lastPage;
+    document.getElementById('prevBtn').disabled = currentPage === 1;
+    document.getElementById('nextBtn').disabled = currentPage === lastPage;
+
+    visible.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE).forEach((f) => {
         const status = f.is_active ? 'active' : 'inactive';
 
         const actions = el('div', 'actions');
@@ -298,6 +327,7 @@ form.addEventListener('submit', async (e) => {
 tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
         currentFilter = tab.dataset.filter;
+        currentPage = 1;
         tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
         renderRows();
     });
@@ -315,6 +345,9 @@ document.addEventListener('langchange', () => {
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
 });
+
+document.getElementById('prevBtn').addEventListener('click', () => { currentPage--; renderRows(); });
+document.getElementById('nextBtn').addEventListener('click', () => { currentPage++; renderRows(); });
 
 load();
 </script>

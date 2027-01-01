@@ -26,6 +26,10 @@ class StatsController extends Controller
                 'revenue'           => round((float) Payment::settled()->sum(DB::raw(Payment::NET_SQL)), 3),
                 'commission'        => round((float) Booking::earned()->sum(DB::raw(Booking::COMMISSION_SQL)), 3),
                 'reviews'           => Review::count(),
+                'hidden_reviews'      => Review::where('is_hidden', true)->count(),
+                'in_progress_tickets' => Ticket::where('status', 'in_progress')->count(),
+                'closed_tickets'      => Ticket::where('status', 'closed')->count(),
+                'earned_bookings'     => Booking::earned()->count(),
                 'average_rating'    => round((float) Review::where('is_hidden', false)->avg('stars'), 1),
             ],
             'users_by_role' => $this->groupCount(

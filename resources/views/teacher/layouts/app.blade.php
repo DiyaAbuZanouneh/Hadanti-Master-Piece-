@@ -68,6 +68,7 @@
     </div>
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
+    <script src="{{ asset('js/form-draft.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
     <script src="{{ asset('js/admin/helpers.js') }}"></script>
     <script src="{{ asset('js/notif-menu.js') }}"></script>

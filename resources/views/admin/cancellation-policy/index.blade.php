@@ -3,6 +3,7 @@
 @section('title_key', 'cancellation.title')
 
 @section('content')
+@include('admin.partials.page-cards', ['cards' => [['refundDays', 'calendar', 'blue'], ['refundPercent', 'percent', 'green'], ['policyUpdated', 'refresh', 'amber']]])
 <div class="policy-grid">
     <div class="card card--section">
         <h2 class="chart__title" data-i18n="cancellation.formTitle"></h2>
@@ -93,7 +94,17 @@ function renderPreview() {
     tiers.replaceChildren(...items);
 }
 
+// the cards show what is saved, not what is being typed
+function showSaved(policy) {
+    setCards({
+        refundDays: policy.full_refund_days,
+        refundPercent: Number(policy.partial_refund_percent) + '%',
+        policyUpdated: policy.updated_at ? new Date(policy.updated_at).toLocaleDateString(getLang()) : '-',
+    });
+}
+
 function fill(policy) {
+    showSaved(policy);
     daysInput.value = policy.full_refund_days;
     percentInput.value = Number(policy.partial_refund_percent);
     descInput.value = policy.description ?? '';

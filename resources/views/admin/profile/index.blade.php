@@ -3,33 +3,42 @@
 @section('title_key', 'profile.title')
 
 @section('content')
-<div class="profile-grid">
+<div class="profile-grid profile-v2">
     <div class="card profile-card">
         <span class="avatar profile-avatar" id="preview">👤</span>
         <h2 class="profile-name" id="summaryName">-</h2>
-        <div class="muted" id="summaryEmail"></div>
         <span class="badge badge--role-admin" data-i18n="role.admin"></span>
+        <div class="muted" id="summaryEmail"></div>
         <small class="cell-sub" id="summarySince"></small>
 
         <div class="profile-security">
-            <strong data-i18n="profile.security"></strong>
-            <small class="cell-sub" data-i18n="profile.securityHint"></small>
-            <a class="btn btn--ghost btn--link" href="/forgot-password?from=admin" data-i18n="profile.changePassword"></a>
+            <strong data-i18n="profile.securityTitle"></strong>
+            <a class="btn btn--ghost btn--link pf-lock" href="/forgot-password?from=admin" data-i18n="profile.changePassword"></a>
         </div>
     </div>
 
-    <div class="card">
-        <h2 class="chart__title" data-i18n="profile.formTitle"></h2>
+    <div class="card pf-card">
+        <div class="pf-head">
+            <span class="pf-head__icon" aria-hidden="true"></span>
+            <div>
+                <h2 data-i18n="profile.editTitle"></h2>
+                <p class="muted" data-i18n="profile.editHint"></p>
+            </div>
+        </div>
 
         <form id="form">
             <div class="form-group">
-                <label for="nameInput" data-i18n="profile.name"></label>
-                <input type="text" id="nameInput" class="input" maxlength="150" required>
+                <label for="nameInput" data-i18n="profile.fullName"></label>
+                <div class="pf-field pf-field--user pf-field--edit">
+                    <input id="nameInput" class="input" type="text" maxlength="150" required>
+                </div>
             </div>
 
             <div class="form-group">
                 <label for="emailInput" data-i18n="profile.email"></label>
-                <input type="email" id="emailInput" class="input" maxlength="190" required>
+                <div class="pf-field pf-field--mail">
+                    <input id="emailInput" class="input" type="email" maxlength="190" required>
+                </div>
             </div>
 
             <div class="form-group" id="currentGroup" hidden>
@@ -38,19 +47,29 @@
             </div>
 
             <div class="form-group">
-                <label for="phoneInput" data-i18n="profile.phone"></label>
-                <input type="text" id="phoneInput" class="input" maxlength="20">
+                <label for="phoneInput" data-i18n="profile.phoneNumber"></label>
+                <div class="pf-field pf-field--phone">
+                    <input id="phoneInput" class="input" type="text" maxlength="20">
+                </div>
             </div>
 
             <div class="form-group">
-                <label for="photoInput" data-i18n="profile.photo"></label>
-                <input type="file" id="photoInput" class="input" accept="image/jpeg,image/png,image/webp">
+                <label for="photoInput" data-i18n="profile.photoTitle"></label>
+                <label class="pf-drop" for="photoInput">
+                    <span class="pf-drop__icon" aria-hidden="true"></span>
+                    <span class="pf-drop__text">
+                        <bdi id="fileName"></bdi>
+                    </span>
+                    <span class="pf-drop__btn" data-i18n="profile.chooseFile"></span>
+                    <input type="file" id="photoInput" class="pf-drop__input" accept="image/jpeg,image/png,image/webp">
+                </label>
             </div>
 
             <div class="alert" id="pageError" hidden></div>
 
             <div class="modal__actions">
-                <button type="submit" id="saveBtn" class="btn" data-i18n="common.save" disabled></button>
+                <button type="submit" id="saveBtn" class="btn pf-save" data-i18n="common.save" disabled></button>
+                <button type="button" id="cancelBtn" class="btn btn--ghost" data-i18n="common.cancel"></button>
             </div>
         </form>
     </div>
@@ -165,6 +184,7 @@ photoInput.addEventListener('change', () => {
     }
 
     setPreview(previewUrl ?? savedPhotoUrl());
+    showFileName();
 });
 
 form.addEventListener('submit', async (e) => {
@@ -203,6 +223,7 @@ form.addEventListener('submit', async (e) => {
     }
 
     photoInput.value = '';
+    showFileName();
     clearPreviewUrl();
     profile = data.user;
     toggleCurrentPassword();
@@ -211,10 +232,33 @@ form.addEventListener('submit', async (e) => {
     flash('profile.saved');
 });
 
+function showFileName() {
+    document.getElementById('fileName').textContent = photoInput.files[0]?.name ?? t('profile.noFile');
+}
+
+// back to what is saved
+document.getElementById('cancelBtn').addEventListener('click', () => {
+    if (!profile) return;
+
+    hideError();
+    clearPreviewUrl();
+    photoInput.value = '';
+    nameInput.value = profile.name;
+    emailInput.value = profile.email;
+    phoneInput.value = profile.phone ?? '';
+    toggleCurrentPassword();
+    setPreview(savedPhotoUrl());
+    showFileName();
+});
+
+showFileName();
+
 document.addEventListener('langchange', () => {
+    showFileName();
     renderSince();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
 });
+
 
 load();
 </script>

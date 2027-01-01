@@ -18,9 +18,8 @@ class ReviewController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $reviews = Review::with('parent:id,name', 'nursery:id,name')
+        $query = Review::with('parent:id,name', 'nursery:id,name')
             ->when($request->filled('stars'), fn ($q) => $q->where('stars', $request->stars))
-            ->when($request->filled('hidden'), fn ($q) => $q->where('is_hidden', $request->hidden === '1'))
             ->when($request->search, function ($q, $search) {
                 $like = "%{$search}%";
                 $match = fn ($related) => $related->where('name', 'like', $like);
@@ -30,11 +29,16 @@ class ReviewController extends Controller
                       ->orWhereHas('parent', $match)
                       ->orWhereHas('nursery', $match);
                 });
-            })
-            ->latest()
-            ->paginate(10);
+            });
 
-        return response()->json($reviews);
+        $tabs = $this->tabCounts($query, 'is_hidden');
+
+        $reviews = $query
+            ->when($request->filled('hidden'), fn ($q) => $q->where('is_hidden', $request->hidden === '1'))
+            ->latest()
+            ->paginate(6);
+
+        return response()->json($reviews->toArray() + ['counts' => $tabs]);
     }
 
     public function updateVisibility(Request $request, Review $review): JsonResponse

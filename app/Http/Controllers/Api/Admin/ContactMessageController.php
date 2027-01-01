@@ -15,13 +15,17 @@ class ContactMessageController extends Controller
             'status' => ['nullable', 'in:new,handled'],
         ]);
 
-        $messages = ContactMessage::with('handler:id,name')
+        $query = ContactMessage::with('handler:id,name');
+
+        $tabs = $this->tabCounts($query, 'status');
+
+        $messages = $query
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest()
             ->latest('id')
-            ->paginate(15);
+            ->paginate(6);
 
-        return response()->json($messages);
+        return response()->json($messages->toArray() + ['counts' => $tabs]);
     }
 
     // Marks the message as handled (or back as new) with an optional note

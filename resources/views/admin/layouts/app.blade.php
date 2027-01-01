@@ -142,6 +142,7 @@
     </div>
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
+    <script src="{{ asset('js/form-draft.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
     <script src="{{ asset('js/admin/helpers.js') }}"></script>
     <script>
@@ -209,6 +210,12 @@
             setUserMenu(false);
             userBtn.focus();
         }
+    });
+
+    // a window opens as part of the page, so the page starts from its top
+    document.querySelectorAll('.content > .modal').forEach((box) => {
+        new MutationObserver(() => { if (!box.hidden) window.scrollTo({ top: 0, behavior: 'smooth' }); })
+            .observe(box, { attributes: true, attributeFilter: ['hidden'] });
     });
 
     requireAdmin();

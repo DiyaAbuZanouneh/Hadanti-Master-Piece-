@@ -27,7 +27,7 @@ class CancellationRequestController extends Controller
 
         $policy = CancellationPolicy::current();
 
-        $tickets = Ticket::with(
+        $query = Ticket::with(
             'user:id,name,email',
             'booking:id,child_id,nursery_id,type,start_date,end_date,days_of_week,price,status',
             'booking.child:id,name',
@@ -35,10 +35,14 @@ class CancellationRequestController extends Controller
             'booking.payments:id,booking_id,amount,type,status'
         )
             ->where('category', 'cancellation')
-            ->whereNotNull('booking_id')
+            ->whereNotNull('booking_id');
+
+        $tabs = $this->tabCounts($query, 'status');
+
+        $tickets = $query
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest()
-            ->paginate(10)
+            ->paginate(6)
             ->through(function (Ticket $ticket) use ($policy) {
                 $ticket->setAttribute(
                     'refund_preview',
@@ -48,7 +52,7 @@ class CancellationRequestController extends Controller
                 return $ticket;
             });
 
-        return response()->json($tickets);
+        return response()->json($tickets->toArray() + ['counts' => $tabs]);
     }
 
     public function approve(Request $request, Ticket $ticket, StripeCheckout $checkout, RefundService $refunds): JsonResponse

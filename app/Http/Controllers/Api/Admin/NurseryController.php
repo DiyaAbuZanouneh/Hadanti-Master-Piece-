@@ -24,16 +24,27 @@ class NurseryController extends Controller
             'renewal' => ['nullable', 'boolean'],
         ]);
 
-        $nurseries = Nursery::with('owner:id,name,email,phone')
+        // the search narrows both the list and the numbers on the tabs
+        $found = fn () => Nursery::query()
+            ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"));
+        $withRenewal = fn ($q) => $q->whereHas('licenseRenewals', fn ($r) => $r->where('status', 'pending'));
+
+        $byStatus = $found()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = ['all' => (int) $byStatus->sum()];
+        foreach (['pending', 'approved', 'rejected', 'suspended'] as $status) {
+            $counts[$status] = (int) ($byStatus[$status] ?? 0);
+        }
+        $counts['renewal'] = $found()->tap($withRenewal)->count();
+
+        $nurseries = $found()->with(['owner:id,name,email,phone', 'images:id,nursery_id,path'])
             ->withCount(['licenseRenewals as pending_renewals_count' => fn ($q) => $q->where('status', 'pending')])
             // Only nurseries with a license renewal waiting for review
-            ->when($request->boolean('renewal'), fn ($q) => $q->whereHas('licenseRenewals', fn ($r) => $r->where('status', 'pending')))
+            ->when($request->boolean('renewal'), $withRenewal)
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
-            ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
             ->latest()
-            ->paginate(10);
+            ->paginate(6);
 
-        return response()->json($nurseries);
+        return response()->json($nurseries->toArray() + ['counts' => $counts]);
     }
 
     public function show(Nursery $nursery): JsonResponse
@@ -43,6 +54,7 @@ class NurseryController extends Controller
         $nursery->load(
             'owner:id,name,email,phone',
             'reviewer:id,name',
+            'area:id,name',
             'images:id,nursery_id,path',
             'classrooms:id,nursery_id,name,age_group_id,capacity',
             'classrooms.ageGroup:id,name',

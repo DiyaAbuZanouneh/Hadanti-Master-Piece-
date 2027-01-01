@@ -35,8 +35,14 @@ class AdminLogController extends Controller
             })
             ->latest()
             ->latest('id')
-            ->paginate(15);
+            ->paginate(6);
 
-        return response()->json($logs);
+        return response()->json($logs->toArray() + [
+            'summary' => [
+                'allLogs'   => AdminLog::count(),
+                'todayLogs' => AdminLog::where('created_at', '>=', now()->startOfDay())->count(),
+                'weekLogs'  => AdminLog::where('created_at', '>=', now()->subDays(7))->count(),
+            ],
+        ]);
     }
 }

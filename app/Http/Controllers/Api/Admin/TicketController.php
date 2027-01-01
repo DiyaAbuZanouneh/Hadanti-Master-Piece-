@@ -24,9 +24,8 @@ class TicketController extends Controller
             'role'   => ['nullable', 'in:parent,owner,teacher'],
         ]);
 
-        $tickets = Ticket::with('user:id,name,email,role', 'nursery:id,name')
+        $query = Ticket::with('user:id,name,email,role', 'nursery:id,name')
             ->when($request->role, fn ($q, $role) => $q->whereHas('user', fn ($user) => $user->where('role', $role)))
-            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
             ->when($request->search, function ($q, $search) {
                 $like = "%{$search}%";
@@ -40,11 +39,16 @@ class TicketController extends Controller
                           });
                       });
                 });
-            })
-            ->latest()
-            ->paginate(10);
+            });
 
-        return response()->json($tickets);
+        $tabs = $this->tabCounts($query, 'status');
+
+        $tickets = $query
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+            ->latest()
+            ->paginate(6);
+
+        return response()->json($tickets->toArray() + ['counts' => $tabs]);
     }
 
     public function show(Ticket $ticket): JsonResponse

@@ -110,6 +110,7 @@
     </footer>
 
     <script src="{{ asset('js/admin/i18n.js') }}"></script>
+    <script src="{{ asset('js/form-draft.js') }}"></script>
     <script src="{{ asset('js/admin/api.js') }}"></script>
     <script src="{{ asset('js/auth-motion.js') }}"></script>
     <script>

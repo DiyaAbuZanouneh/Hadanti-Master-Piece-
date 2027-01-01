@@ -3,6 +3,43 @@
 @section('title_key', 'users.title')
 
 @section('content')
+@include('admin.partials.page-cards', ['cards' => [['allUsers', 'users', 'blue'], ['parents', 'smile', 'green'], ['owners', 'building', 'amber']]])
+<div class="modal modal--inline" id="adminModal" hidden>
+    <div class="modal__box">
+        <div class="modal__head">
+            <h2 data-i18n="users.addAdmin"></h2>
+            <button type="button" id="closeAdminModal" class="btn btn--ghost">✕</button>
+        </div>
+
+        <p class="muted" data-i18n="users.adminHint"></p>
+
+        <form id="adminForm">
+            <div class="form-group">
+                <label for="newName" data-i18n="users.col.name"></label>
+                <input type="text" id="newName" class="input" maxlength="150" required>
+            </div>
+            <div class="form-group">
+                <label for="newEmail" data-i18n="users.col.email"></label>
+                <input type="email" id="newEmail" class="input" maxlength="190" required>
+            </div>
+            <div class="form-group">
+                <label for="newPhone" data-i18n="users.col.phone"></label>
+                <input type="tel" id="newPhone" class="input" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword" data-i18n="users.yourPassword"></label>
+                <input type="password" id="adminPassword" class="input" required autocomplete="current-password">
+            </div>
+
+            <div class="modal__actions">
+                <button type="submit" id="createAdminBtn" class="btn" data-i18n="common.save"></button>
+            </div>
+        </form>
+
+        <div class="alert" id="adminError" hidden></div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -64,7 +101,7 @@
     </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<div class="modal modal--page" id="modal" hidden>
     <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="users.details"></h2>
@@ -107,41 +144,6 @@
     </div>
 </div>
 
-<div class="modal" id="adminModal" hidden>
-    <div class="modal__box">
-        <div class="modal__head">
-            <h2 data-i18n="users.addAdmin"></h2>
-            <button type="button" id="closeAdminModal" class="btn btn--ghost">✕</button>
-        </div>
-
-        <p class="muted" data-i18n="users.adminHint"></p>
-
-        <form id="adminForm">
-            <div class="form-group">
-                <label for="newName" data-i18n="users.col.name"></label>
-                <input type="text" id="newName" class="input" maxlength="150" required>
-            </div>
-            <div class="form-group">
-                <label for="newEmail" data-i18n="users.col.email"></label>
-                <input type="email" id="newEmail" class="input" maxlength="190" required>
-            </div>
-            <div class="form-group">
-                <label for="newPhone" data-i18n="users.col.phone"></label>
-                <input type="tel" id="newPhone" class="input" maxlength="20">
-            </div>
-            <div class="form-group">
-                <label for="adminPassword" data-i18n="users.yourPassword"></label>
-                <input type="password" id="adminPassword" class="input" required autocomplete="current-password">
-            </div>
-
-            <div class="modal__actions">
-                <button type="submit" id="createAdminBtn" class="btn" data-i18n="common.save"></button>
-            </div>
-        </form>
-
-        <div class="alert" id="adminError" hidden></div>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
@@ -286,7 +288,14 @@ function renderPager() {
     nextBtn.disabled = currentPage >= lastPage;
 }
 
+// counts over everyone, whatever the list is filtered to
+async function countUsers() {
+    const { ok, data } = await apiFetch('/admin/stats');
+    if (ok) setCards({ allUsers: data.totals.users, parents: data.users_by_role.parent, owners: data.users_by_role.owner });
+}
+
 async function load(page = 1) {
+    countUsers();
     const query = new URLSearchParams({
         page
     });
@@ -306,8 +315,15 @@ async function load(page = 1) {
         return;
     }
 
+    // the last user of a page may just have left this filter
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     hideError();
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.role || 'all'] ?? 0; });
     currentPage = data.current_page;
     lastPage = data.last_page;
 

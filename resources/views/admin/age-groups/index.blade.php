@@ -31,7 +31,6 @@
     <div class="card__head">
         <h2 class="chart__title">
             <span data-i18n="ageGroups.listTitle"></span>
-            <span class="count-chip" id="totalCount" hidden></span>
         </h2>
     </div>
 
@@ -44,9 +43,38 @@
             <button type="button" id="addBtn" class="btn btn--add list-bar__add" data-i18n="ageGroups.add"></button>
     </div>
 
+    <form class="inline-form" id="form" hidden>
+        <h3 class="inline-form__title" id="formTitle"></h3>
+
+        <div class="form-group inline-form__wide">
+            <label for="nameInput" data-i18n="ageGroups.name"></label>
+            <input type="text" id="nameInput" class="input" maxlength="100" required>
+        </div>
+        <div class="form-group">
+            <label for="minInput" data-i18n="ageGroups.min"></label>
+            <input type="number" id="minInput" class="input" min="0" max="240" step="1" required>
+        </div>
+        <div class="form-group">
+            <label for="maxInput" data-i18n="ageGroups.max"></label>
+            <input type="number" id="maxInput" class="input" min="0" max="240" step="1" required>
+        </div>
+        <div class="form-check">
+            <label>
+                <input type="checkbox" id="activeInput" checked>
+                <span data-i18n="ageGroups.active"></span>
+            </label>
+        </div>
+        <div class="inline-form__actions">
+            <button type="submit" id="saveBtn" class="btn" data-i18n="common.save"></button>
+            <button type="button" id="cancelBtn" class="btn btn--ghost" data-i18n="common.cancel"></button>
+        </div>
+
+        <div class="alert" id="formError" hidden></div>
+    </form>
+
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
+    <div class="table-wrap table-wrap--paged">
         <table class="table">
             <thead>
                 <tr>
@@ -62,45 +90,12 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="ageGroups.empty" hidden></p>
-</div>
 
-<div class="modal" id="modal" hidden>
-    <form class="modal__box" id="form">
-        <div class="modal__head">
-            <h2 id="modalTitle"></h2>
-            <button type="button" id="closeModal" class="btn btn--ghost">✕</button>
-        </div>
-
-        <div class="form-group">
-            <label for="nameInput" data-i18n="ageGroups.name"></label>
-            <input type="text" id="nameInput" class="input" maxlength="100" required>
-        </div>
-
-        <div class="age-fields">
-            <div class="form-group">
-                <label for="minInput" data-i18n="ageGroups.min"></label>
-                <input type="number" id="minInput" class="input" min="0" max="240" step="1" required>
-            </div>
-
-            <div class="form-group">
-                <label for="maxInput" data-i18n="ageGroups.max"></label>
-                <input type="number" id="maxInput" class="input" min="0" max="240" step="1" required>
-            </div>
-        </div>
-
-        <div class="form-group form-check">
-            <label>
-                <input type="checkbox" id="activeInput" checked>
-                <span data-i18n="ageGroups.active"></span>
-            </label>
-        </div>
-
-        <div class="alert" id="modalError" hidden></div>
-
-        <div class="modal__actions">
-            <button type="submit" id="saveBtn" class="btn" data-i18n="common.save"></button>
-        </div>
-    </form>
+    <div class="pagination" id="pager" hidden>
+        <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
 </div>
 @endsection
 
@@ -110,21 +105,25 @@ const tbody = document.getElementById('tbody');
 const emptyMsg = document.getElementById('emptyMsg');
 const tabs = document.querySelectorAll('#tabs .tab');
 const pageError = document.getElementById('pageError');
-const modal = document.getElementById('modal');
 const form = document.getElementById('form');
-const modalTitle = document.getElementById('modalTitle');
+const formTitle = document.getElementById('formTitle');
 const nameInput = document.getElementById('nameInput');
 const minInput = document.getElementById('minInput');
 const maxInput = document.getElementById('maxInput');
 const activeInput = document.getElementById('activeInput');
 const saveBtn = document.getElementById('saveBtn');
-const modalError = document.getElementById('modalError');
+const formError = document.getElementById('formError');
+
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const PER_PAGE = 6;
 
 let rows = [];
+let currentPage = 1;
 let currentFilter = '';
 let editingId = null;
 let pageErrorKey = null;
-let modalErrorKey = null;
+let formErrorKey = null;
 
 function showPageError(key) {
     pageErrorKey = key;
@@ -137,15 +136,15 @@ function hidePageError() {
     pageError.hidden = true;
 }
 
-function showModalError(key) {
-    modalErrorKey = key;
-    modalError.textContent = t(key);
-    modalError.hidden = false;
+function showFormError(key) {
+    formErrorKey = key;
+    formError.textContent = t(key);
+    formError.hidden = false;
 }
 
-function hideModalError() {
-    modalErrorKey = null;
-    modalError.hidden = true;
+function hideFormError() {
+    formErrorKey = null;
+    formError.hidden = true;
 }
 
 function actionButton(textKey, className, handler) {
@@ -184,31 +183,46 @@ function rangeBox(group, scale) {
 function renderStats() {
     document.getElementById('statTotal').textContent = rows.length;
 
-    const totalCount = document.getElementById('totalCount');
-    totalCount.textContent = rows.length;
-    totalCount.hidden = false;
     document.getElementById('statActive').textContent = rows.filter((g) => g.is_active).length;
     document.getElementById('statClassrooms').textContent =
         rows.reduce((sum, g) => sum + g.classrooms_count, 0);
 }
 
+// the groups the chosen filter lets through
+function filtered() {
+    return rows.filter((g) => !currentFilter || g.is_active === (currentFilter === 'active'));
+}
+
 function renderRows() {
-    const visible = rows.filter((g) => !currentFilter || g.is_active === (currentFilter === 'active'));
+    tabs.forEach((tab) => {
+        const wanted = tab.dataset.filter;
+        tab.dataset.count = rows.filter((g) => !wanted || g.is_active === (wanted === 'active')).length;
+    });
+    const visible = filtered();
     const scale = Math.max(1, ...rows.map((g) => g.max_months));
 
     tbody.replaceChildren();
     emptyMsg.hidden = visible.length > 0;
 
-    visible.forEach((g) => {
+    // the list arrives whole, so it is cut into pages here
+    const lastPage = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    currentPage = Math.min(currentPage, lastPage);
+    document.getElementById('pager').hidden = lastPage === 1;
+    document.getElementById('pageInfo').textContent = currentPage + ' / ' + lastPage;
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === lastPage;
+
+    visible.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE).forEach((g) => {
         const status = g.is_active ? 'active' : 'inactive';
 
         const actions = el('div', 'actions');
         actions.append(
-            actionButton('common.edit', 'btn btn--ghost', () => openModal(g)),
+            actionButton('common.edit', 'btn btn--ghost', () => openForm(g)),
             actionButton('common.delete', 'btn btn--danger', () => remove(g))
         );
 
         const tr = el('tr');
+        tr.dataset.id = g.id;
         tr.append(
             cell(nameBox(g)),
             cell(rangeBox(g, scale)),
@@ -218,6 +232,12 @@ function renderRows() {
         );
         tbody.appendChild(tr);
     });
+    markEditing();
+}
+
+// the row whose values are in the form; the table is not rebuilt for this, so its rows do not enter again
+function markEditing() {
+    tbody.querySelectorAll('tr').forEach((tr) => tr.classList.toggle('is-editing', Number(tr.dataset.id) === editingId));
 }
 
 async function load() {
@@ -238,25 +258,29 @@ async function load() {
     renderRows();
 }
 
-function setModalTitle() {
-    modalTitle.textContent = t(editingId ? 'ageGroups.edit' : 'ageGroups.add');
+function setFormTitle() {
+    formTitle.textContent = t(editingId ? 'ageGroups.edit' : 'ageGroups.add');
 }
 
-function openModal(group = null) {
+function openForm(group = null) {
     editingId = group ? group.id : null;
     nameInput.value = group ? group.name : '';
     minInput.value = group ? group.min_months : '';
     maxInput.value = group ? group.max_months : '';
     activeInput.checked = group ? group.is_active : true;
-    hideModalError();
-    setModalTitle();
-    modal.hidden = false;
-    nameInput.focus();
+    hideFormError();
+    setFormTitle();
+    moveForm(form, true);
+    markEditing();
+    // scrolling while the form is still growing would stop short
+    nameInput.focus({ preventScroll: true });
+    form.parentElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-function closeModal() {
-    modal.hidden = true;
+function closeForm() {
+    moveForm(form, false);
     editingId = null;
+    markEditing();
 }
 
 async function remove(group) {
@@ -277,12 +301,13 @@ async function remove(group) {
     }
 
     flash('flash.ageGroupDeleted');
+    if (group.id === editingId) closeForm();
     load();
 }
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    hideModalError();
+    hideFormError();
 
     const payload = {
         name: nameInput.value.trim(),
@@ -292,7 +317,7 @@ form.addEventListener('submit', async (e) => {
     };
 
     if (payload.max_months <= payload.min_months) {
-        showModalError('ageGroups.rangeInvalid');
+        showFormError('ageGroups.rangeInvalid');
         return;
     }
 
@@ -312,36 +337,44 @@ form.addEventListener('submit', async (e) => {
     saveBtn.disabled = false;
 
     if (!ok) {
-        if (status === 422) showModalError(data.errors?.name ? 'ageGroups.nameInvalid' :
+        if (status === 422) showFormError(data.errors?.name ? 'ageGroups.nameInvalid' :
             'ageGroups.invalid');
-        else showModalError('common.error');
+        else showFormError('common.error');
         return;
     }
 
     flash(editingId ? 'flash.ageGroupUpdated' : 'flash.ageGroupAdded');
-    closeModal();
-    load();
+    const savedName = nameInput.value.trim();
+    closeForm();
+    await load();
+
+    // turn to the page that holds what was just saved, if the filter shows it
+    const index = filtered().findIndex((g) => g.name === savedName);
+    if (index >= 0) {
+        currentPage = Math.floor(index / PER_PAGE) + 1;
+        renderRows();
+    }
 });
 
 tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
         currentFilter = tab.dataset.filter;
+        currentPage = 1;
         tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
         renderRows();
     });
 });
 
-document.getElementById('addBtn').addEventListener('click', () => openModal());
-document.getElementById('closeModal').addEventListener('click', closeModal);
-modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
-});
+document.getElementById('addBtn').addEventListener('click', () => openForm());
+document.getElementById('cancelBtn').addEventListener('click', closeForm);
+prevBtn.addEventListener('click', () => { currentPage--; renderRows(); });
+nextBtn.addEventListener('click', () => { currentPage++; renderRows(); });
 
 document.addEventListener('langchange', () => {
     renderRows();
-    if (!modal.hidden) setModalTitle();
+    if (!form.hidden) setFormTitle();
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
-    if (modalErrorKey) modalError.textContent = t(modalErrorKey);
+    if (formErrorKey) formError.textContent = t(formErrorKey);
 });
 
 load();

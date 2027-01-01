@@ -134,7 +134,6 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::delete('/payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'destroy']);
     Route::get('/bookings', [AdminBookingController::class, 'index']);
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
-    Route::patch('/bookings/{booking}/commission', [AdminBookingController::class, 'updateCommission']);
     Route::get('/commission-setting', [AdminCommissionSettingController::class, 'show']);
     Route::put('/commission-setting', [AdminCommissionSettingController::class, 'update']);
     Route::get('/payments', [AdminPaymentController::class, 'index']);

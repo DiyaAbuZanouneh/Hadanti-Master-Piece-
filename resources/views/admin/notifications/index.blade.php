@@ -3,6 +3,7 @@
 @section('title_key', 'notif.title')
 
 @section('content')
+@include('admin.partials.page-cards', ['cards' => [['allNotes', 'mail', 'blue'], ['unreadNotes', 'chat', 'amber'], ['readNotes', 'clipboard', 'green']]])
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -56,6 +57,12 @@ const pageInfo = document.getElementById('pageInfo');
 // the item picked in the list under the bell
 const target = Number(new URLSearchParams(location.search).get('id'));
 let rows = [];
+let total = 0;
+
+async function countNotes() {
+    const { ok, data } = await apiFetch('/admin/notifications/unread-count');
+    if (ok) setCards({ allNotes: total, unreadNotes: data.count, readNotes: Math.max(total - data.count, 0) });
+}
 let currentPage = 1;
 let lastPage = 1;
 
@@ -97,6 +104,7 @@ function noteItem(n) {
 }
 
 function renderRows() {
+    countNotes();
     list.replaceChildren(...rows.map(noteItem));
     emptyMsg.hidden = rows.length > 0;
 }
@@ -123,6 +131,7 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+    total = data.total;
 
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = data.total ?? rows.length;

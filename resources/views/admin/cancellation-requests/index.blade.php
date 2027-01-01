@@ -3,6 +3,7 @@
 @section('title_key', 'cancelReq.title')
 
 @section('content')
+@include('admin.partials.page-cards', ['cards' => [['allRequests', 'file', 'blue'], ['openRequests', 'refresh', 'amber'], ['closedRequests', 'clipboard', 'green']]])
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -13,9 +14,9 @@
 
     <div class="list-bar">
         <div class="tabs" id="tabs">
-            <button type="button" class="tab is-active" data-status="open" data-i18n="status.open"></button>
+            <button type="button" class="tab is-active" data-status="" data-i18n="status.all"></button>
+            <button type="button" class="tab" data-status="open" data-i18n="status.open"></button>
             <button type="button" class="tab" data-status="closed" data-i18n="status.closed"></button>
-            <button type="button" class="tab" data-status="" data-i18n="status.all"></button>
         </div>
     </div>
 
@@ -48,7 +49,7 @@
     </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<div class="modal modal--page" id="modal" hidden>
     <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="cancelReq.details"></h2>
@@ -101,7 +102,7 @@ const rejectBtn = document.getElementById('rejectBtn');
 const modalError = document.getElementById('modalError');
 
 let rows = [];
-let currentStatus = 'open';
+let currentStatus = '';
 let currentPage = 1;
 let lastPage = 1;
 let selected = null;
@@ -209,7 +210,19 @@ async function load(page = 1) {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.status || 'all'] ?? 0; });
+    setCards({
+        allRequests: data.counts.all,
+        openRequests: (data.counts.open ?? 0) + (data.counts.in_progress ?? 0),
+        closedRequests: data.counts.closed ?? 0,
+    });
 
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = data.total ?? rows.length;

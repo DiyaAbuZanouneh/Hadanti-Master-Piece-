@@ -3,6 +3,12 @@
 @section('title_key', 'reviews.title')
 
 @section('content')
+@include('admin.partials.stat-cards', ['cards' => [
+    ['total' => 'reviews', 'label' => 'reviews', 'icon' => 'chat', 'tone' => 'blue'],
+    ['total' => 'average_rating', 'label' => 'rating', 'icon' => 'star', 'tone' => 'amber'],
+    ['total' => 'hidden_reviews', 'label' => 'hiddenReviews', 'icon' => 'file', 'tone' => 'red'],
+]])
+
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -52,7 +58,7 @@
     </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<div class="modal modal--page" id="modal" hidden>
     <div class="modal__box modal__box--wide">
         <div class="modal__head">
             <h2 data-i18n="reviews.details"></h2>
@@ -61,11 +67,16 @@
 
         <div class="nd-hero" id="ndHero" hidden></div>
 
-        <div class="details__section details__section--block" data-i18n="reviews.comment"></div>
-        <p class="ticket-text" id="comment"></p>
-
-        <div class="details__section details__section--block" data-i18n="reviews.reply"></div>
-        <p class="ticket-text" id="reply"></p>
+        <div class="review-texts">
+            <div>
+                <div class="details__section details__section--block" data-i18n="reviews.comment"></div>
+                <p class="ticket-text" id="comment"></p>
+            </div>
+            <div>
+                <div class="details__section details__section--block" data-i18n="reviews.reply"></div>
+                <p class="ticket-text" id="reply"></p>
+            </div>
+        </div>
 
         <div class="alert" id="modalError" hidden></div>
 
@@ -206,7 +217,14 @@ async function load(page = 1) {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.hidden || 'all'] ?? 0; });
     currentPage = data.current_page;
     lastPage = data.last_page;
 

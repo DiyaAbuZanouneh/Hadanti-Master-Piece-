@@ -49,7 +49,7 @@
 
     <div class="alert" id="pageError" hidden></div>
 
-    <div class="table-wrap">
+    <div class="table-wrap table-wrap--paged">
         <table class="table profit-table">
             <thead>
                 <tr>
@@ -66,6 +66,12 @@
     </div>
 
     <p class="muted" id="emptyMsg" data-i18n="profits.empty" hidden></p>
+
+    <div class="pagination" id="pager" hidden>
+        <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
 </div>
 @endsection
 
@@ -73,6 +79,8 @@
 <script>
 const monthInput = document.getElementById('monthInput');
 const tbody = document.getElementById('tbody');
+const PER_PAGE = 6;
+let currentPage = 1;
 const tfoot = document.getElementById('tfoot');
 const emptyMsg = document.getElementById('emptyMsg');
 const pageError = document.getElementById('pageError');
@@ -132,6 +140,23 @@ function renderStats() {
     });
 }
 
+// rows off the current page are only hidden, so a printout still has every nursery
+function showPage() {
+    const lines = [...tbody.children];
+    const lastPage = Math.max(1, Math.ceil(lines.length / PER_PAGE));
+    currentPage = Math.min(currentPage, lastPage);
+    lines.forEach((tr, i) => { tr.hidden = Math.floor(i / PER_PAGE) + 1 !== currentPage; });
+
+    document.getElementById('pager').hidden = lastPage === 1;
+    document.getElementById('pageInfo').textContent = currentPage + ' / ' + lastPage;
+    document.getElementById('prevBtn').disabled = currentPage === 1;
+    document.getElementById('nextBtn').disabled = currentPage === lastPage;
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => { currentPage--; showPage(); });
+document.getElementById('nextBtn').addEventListener('click', () => { currentPage++; showPage(); });
+monthInput.addEventListener('change', () => { currentPage = 1; });
+
 function render() {
     if (!report) return;
 
@@ -144,6 +169,7 @@ function render() {
         tr.lastElementChild.appendChild(shareBar(row.commission, positiveTotal));
         return tr;
     }));
+    showPage();
 
     emptyMsg.hidden = report.rows.length > 0;
     csvBtn.disabled = printBtn.disabled = report.rows.length === 0;

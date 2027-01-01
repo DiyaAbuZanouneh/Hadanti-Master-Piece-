@@ -5,7 +5,7 @@
 @section('content')
 <div class="alert" id="pageError" hidden></div>
 
-<div class="stats-grid stats-grid--kpi">
+<div class="stats-grid stats-grid--kpi stats-grid--four">
     <a class="stat stat--blue" href="/admin/nurseries">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-building)"></span>
@@ -13,22 +13,6 @@
         </div>
         <div class="stat__value" id="statNurseries">-</div>
         <div class="stat__hint" data-i18n="dashboard.hints.nurseries"></div>
-    </a>
-    <a class="stat stat--amber" href="/admin/nurseries">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.pendingNurseries"></span>
-        </div>
-        <div class="stat__value" id="statPending">-</div>
-        <div class="stat__hint" data-i18n="dashboard.hints.pending"></div>
-    </a>
-    <a class="stat stat--red" href="/admin/tickets">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.openTickets"></span>
-        </div>
-        <div class="stat__value" id="statTickets">-</div>
-        <div class="stat__hint" data-i18n="dashboard.hints.tickets"></div>
     </a>
     <a class="stat stat--blue" href="/admin/users">
         <div class="stat__head">
@@ -44,13 +28,6 @@
         </div>
         <div class="stat__value" id="statBookings">-</div>
     </a>
-    <a class="stat stat--blue" href="/admin/reviews">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-chat)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.reviews"></span>
-        </div>
-        <div class="stat__value" id="statReviews">-</div>
-    </a>
     <a class="stat stat--green" href="/admin/payments">
         <div class="stat__head">
             <span class="stat__icon" style="--icon: var(--i-chart)"></span>
@@ -58,41 +35,6 @@
         </div>
         <div class="stat__value" id="statRevenue">-</div>
     </a>
-    <a class="stat stat--green" href="/admin/profits">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-card)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.commission"></span>
-        </div>
-        <div class="stat__value" id="statCommission">-</div>
-        <div class="stat__hint" data-i18n="dashboard.hints.commission"></div>
-    </a>
-    <a class="stat stat--amber" href="/admin/reviews">
-        <div class="stat__head">
-            <span class="stat__icon" style="--icon: var(--i-star)"></span>
-            <span class="stat__label" data-i18n="dashboard.cards.rating"></span>
-        </div>
-        <div class="stat__value" id="statRating">-</div>
-    </a>
-</div>
-
-<div class="card card--section">
-    <h2 class="chart__title" data-i18n="dashboard.licenses.title"></h2>
-
-    <div class="table-wrap" id="licensesTable" hidden>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="bookings.col.nursery"></th>
-                    <th data-i18n="nurseries.col.status"></th>
-                    <th data-i18n="nurseries.licenseExpiry"></th>
-                    <th data-i18n="dashboard.licenses.remaining"></th>
-                </tr>
-            </thead>
-            <tbody id="licensesBody"></tbody>
-        </table>
-    </div>
-
-    <p class="muted" id="licensesEmpty" data-i18n="dashboard.licenses.empty" hidden></p>
 </div>
 
 <h2 class="dash-title" data-i18n="dashboard.sections.finance"></h2>
@@ -117,6 +59,28 @@
     <div class="card">
         <h3 class="chart__title" data-i18n="dashboard.charts.usersPerMonth"></h3>
         <div class="chart-box" id="chartUsersMonthly"></div>
+    </div>
+</div>
+
+<h2 class="dash-title" data-i18n="dashboard.sections.overview"></h2>
+<div class="dash-grid">
+    <div class="card">
+        <h3 class="chart__title" data-i18n="dashboard.charts.nurseriesByStatus"></h3>
+        <div class="chart-box chart-box--donut" id="chartNurseriesStatus"></div>
+        <ul class="legend legend--center" id="legendNurseriesStatus"></ul>
+    </div>
+    <div class="card">
+        <h3 class="chart__title" data-i18n="dashboard.charts.ticketsByStatus"></h3>
+        <div class="chart-box chart-box--donut" id="chartTicketsStatus"></div>
+        <ul class="legend legend--center" id="legendTicketsStatus"></ul>
+    </div>
+    <div class="card">
+        <h3 class="chart__title" data-i18n="dashboard.charts.usersByRole"></h3>
+        <div class="chart-box" id="chartUsersRole"></div>
+    </div>
+    <div class="card">
+        <h3 class="chart__title" data-i18n="dashboard.charts.reviewsByStars"></h3>
+        <div class="chart-box" id="chartReviewsStars"></div>
     </div>
 </div>
 @endsection
@@ -344,15 +308,11 @@ function renderColumns(id, labels, values, color, horizontal = false) {
     });
 }
 
-function renderBookingTypes() {
-    const entries = Object.entries(stats.bookings_by_type);
-    const labels = entries.map(([key]) => t('bookings.type.' + key));
-    const values = entries.map(([, value]) => value);
-    const colors = [BLUE, AMBER];
+function renderDonut(id, legendId, labels, values, colors) {
     const total = values.reduce((sum, value) => sum + value, 0);
-    const legend = document.getElementById('legendBookingsType');
+    const legend = document.getElementById(legendId);
 
-    const drawn = drawChart('chartBookingsType', values, {
+    const drawn = drawChart(id, values, {
         type: 'doughnut',
         data: {
             labels,
@@ -387,17 +347,23 @@ function renderBookingTypes() {
         return;
     }
 
-    document.getElementById('chartBookingsType').appendChild(el('div', 'chart-total', total));
+    document.getElementById(id).appendChild(el('div', 'chart-total', total));
 
-    legend.replaceChildren(...entries.map((entry, i) => {
+    legend.replaceChildren(...labels.map((label, i) => {
         const dot = el('span', 'legend__dot');
         dot.style.background = colors[i];
 
         const li = el('li');
-        li.append(dot, el('span', '', labels[i] + ': ' + values[i]));
+        li.append(dot, el('span', '', label + ': ' + values[i]));
 
         return li;
     }));
+}
+
+// a doughnut from counts keyed by status or type; the prefix names each key
+function renderCounts(id, legendId, counts, prefix, colors) {
+    const entries = Object.entries(counts);
+    renderDonut(id, legendId, entries.map(([key]) => t(prefix + key)), entries.map(([, value]) => value), colors);
 }
 
 function renderCharts() {
@@ -406,7 +372,21 @@ function renderCharts() {
     }
 
     renderRevenue();
-    renderBookingTypes();
+    renderCounts('chartBookingsType', 'legendBookingsType', stats.bookings_by_type, 'bookings.type.', [BLUE, AMBER]);
+    renderCounts('chartNurseriesStatus', 'legendNurseriesStatus', stats.nurseries_by_status, 'status.', [AMBER, BLUE, RED, '#9aa8b8']);
+    renderCounts('chartTicketsStatus', 'legendTicketsStatus', stats.tickets_by_status, 'status.', [AMBER, '#4a84b5', BLUE]);
+
+    const roles = Object.entries(stats.users_by_role);
+    renderColumns('chartUsersRole',
+        roles.map(([key]) => t('role.' + key)),
+        roles.map(([, value]) => value),
+        cssVar('--primary'));
+
+    const stars = Object.entries(stats.reviews_by_stars);
+    renderColumns('chartReviewsStars',
+        stars.map(([key]) => '★ ' + key),
+        stars.map(([, value]) => value),
+        AMBER);
 
     const statuses = Object.entries(stats.bookings_by_status);
     renderColumns('chartBookingsStatus',
@@ -420,55 +400,15 @@ function renderCharts() {
         BLUE);
 }
 
-function renderLicenses() {
-    const items = stats.expiring_licenses;
-
-    document.getElementById('licensesTable').hidden = items.length === 0;
-    document.getElementById('licensesEmpty').hidden = items.length > 0;
-
-    const rows = items.map((item) => {
-        const [year, month, day] = item.license_expiry.split('-').map(Number);
-        const date = new Date(year, month - 1, day).toLocaleDateString(getLang());
-
-        let text = item.days_left + ' ' + t('dashboard.licenses.days');
-        if (item.days_left === 0) text = t('dashboard.licenses.today');
-        if (item.days_left < 0) text = t('dashboard.licenses.expired') + ' (' + Math.abs(item.days_left) + ')';
-
-        const remaining = el('td');
-        // red when expired or within a week, amber within a month, green after that
-        let urgency = 'approved';
-        if (item.days_left <= 7) urgency = 'rejected';
-        else if (item.days_left <= 30) urgency = 'pending';
-
-        remaining.appendChild(el('span', 'badge badge--' + urgency, text));
-
-        const status = el('td');
-        status.appendChild(el('span', 'badge badge--' + item.status, t('status.' + item.status)));
-
-        const tr = el('tr');
-        tr.append(el('td', '', item.name), status, el('td', '', date), remaining);
-
-        return tr;
-    });
-
-    document.getElementById('licensesBody').replaceChildren(...rows);
-}
-
 function render() {
     if (!stats) return;
 
     document.getElementById('statUsers').textContent = stats.totals.users;
     document.getElementById('statNurseries').textContent = stats.totals.nurseries;
-    document.getElementById('statPending').textContent = stats.totals.pending_nurseries;
-    document.getElementById('statTickets').textContent = stats.totals.open_tickets;
     document.getElementById('statBookings').textContent = stats.totals.bookings;
     document.getElementById('statRevenue').textContent = formatMoney(stats.totals.revenue);
-    document.getElementById('statCommission').textContent = formatMoney(stats.totals.commission);
-    document.getElementById('statReviews').textContent = stats.totals.reviews;
-    document.getElementById('statRating').textContent = stats.totals.average_rating.toFixed(1) + ' / 5';
 
     renderCharts();
-    renderLicenses();
 }
 
 async function loadStats() {

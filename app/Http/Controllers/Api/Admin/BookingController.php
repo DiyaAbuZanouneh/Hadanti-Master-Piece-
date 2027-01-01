@@ -18,8 +18,7 @@ class BookingController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $bookings = Booking::with('parent:id,name', 'child:id,name', 'nursery:id,name')
-            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+        $query = Booking::with('parent:id,name', 'child:id,name', 'nursery:id,name')
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
             ->when($request->search, function ($q, $search) {
                 $match = fn ($related) => $related->where('name', 'like', "%{$search}%");
@@ -29,14 +28,20 @@ class BookingController extends Controller
                       ->orWhereHas('parent', $match)
                       ->orWhereHas('nursery', $match);
                 });
-            })
+            });
+
+        $tabs = $this->tabCounts($query, 'status');
+
+        $bookings = $query
+            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest()
-            ->paginate(10);
+            ->paginate(6);
 
 
         $counts = Booking::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return response()->json($bookings->toArray() + [
+            'counts' => $tabs,
             'summary' => [
                 'total'     => (int) $counts->sum(),
                 'pending'   => (int) ($counts['pending'] ?? 0),
@@ -58,26 +63,5 @@ class BookingController extends Controller
         );
 
         return response()->json($booking);
-    }
-
-    public function updateCommission(Request $request, Booking $booking): JsonResponse
-    {
-
-        if (! in_array($booking->status, ['pending', 'accepted'], true)) {
-            return response()->json([
-                'message' => 'The commission can only be changed for pending or accepted bookings',
-            ], 409);
-        }
-
-        $data = $request->validate([
-            'commission_rate' => ['required', 'numeric', 'decimal:0,2', 'between:0,100'],
-        ]);
-
-        $booking->update(['commission_rate' => $data['commission_rate']]);
-
-        return response()->json([
-            'message' => 'Commission rate updated',
-            'booking' => $booking,
-        ]);
     }
 }

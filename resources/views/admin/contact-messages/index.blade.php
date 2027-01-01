@@ -18,6 +18,13 @@
         </div>
         <div class="stat__value" id="statNew">-</div>
     </div>
+    <div class="stat stat--green">
+        <div class="stat__head">
+            <span class="stat__icon" style="--icon: var(--i-clipboard)"></span>
+            <span class="stat__label" data-i18n="contactMessages.stats.handled"></span>
+        </div>
+        <div class="stat__value" id="statHandled">-</div>
+    </div>
 </div>
 
 <div class="card">
@@ -62,7 +69,7 @@
     </div>
 </div>
 
-<div class="modal" id="modal" hidden>
+<div class="modal modal--page" id="modal" hidden>
     <form class="modal__box" id="form">
         <div class="modal__head">
             <h2 id="modalTitle"></h2>
@@ -174,22 +181,26 @@ async function load() {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && page > data.last_page) {
+        page = data.last_page;
+        load();
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.filter || 'all'] ?? 0; });
     lastPage = data.last_page;
 
-    document.getElementById('statTotal').textContent = data.total;
+    // the counts cover every message, whichever tab is open
+    document.getElementById('statTotal').textContent = data.counts.all;
+    document.getElementById('statNew').textContent = data.counts.new ?? 0;
+    document.getElementById('statHandled').textContent = data.counts.handled ?? 0;
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = data.total;
     totalCount.hidden = false;
 
     renderRows();
-    loadNewCount();
-}
-
-// The "new" card counts all new messages, whatever tab is open
-async function loadNewCount() {
-    const { ok, data } = await apiFetch('/admin/contact-messages?status=new&page=1');
-    if (ok) document.getElementById('statNew').textContent = data.total;
 }
 
 function setModal() {

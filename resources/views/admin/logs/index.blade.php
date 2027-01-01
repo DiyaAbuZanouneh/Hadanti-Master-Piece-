@@ -3,6 +3,7 @@
 @section('title_key', 'logs.title')
 
 @section('content')
+@include('admin.partials.page-cards', ['cards' => [['allLogs', 'clipboard', 'blue'], ['todayLogs', 'calendar', 'green'], ['weekLogs', 'chart', 'amber']]])
 <div class="card">
     <div class="card__head">
         <h2 class="chart__title">
@@ -183,6 +184,7 @@ async function load(page = 1) {
     }
 
     rows = data.data;
+    setCards(data.summary);
 
     const totalCount = document.getElementById('totalCount');
     totalCount.textContent = data.total ?? rows.length;

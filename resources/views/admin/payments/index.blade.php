@@ -274,7 +274,14 @@ async function load(page = 1) {
         return;
     }
 
+    // the last row of a page may just have left this tab
+    if (!data.data.length && data.current_page > data.last_page) {
+        load(data.last_page);
+        return;
+    }
+
     rows = data.data;
+    tabs.forEach((tab) => { tab.dataset.count = data.counts[tab.dataset.status || 'all'] ?? 0; });
     summary = data.summary;
 
     const totalCount = document.getElementById('totalCount');

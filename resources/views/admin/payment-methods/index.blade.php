@@ -3,36 +3,8 @@
 @section('title_key', 'paymentMethods.title')
 
 @section('content')
-<div class="card">
-    <div class="card__head">
-        <h2 class="chart__title" data-i18n="paymentMethods.listTitle"></h2>
-    </div>
-
-    <div class="list-bar">
-        <button type="button" id="addBtn" class="btn btn--add list-bar__add" data-i18n="paymentMethods.add"></button>
-    </div>
-
-    <div class="alert" id="pageError" hidden></div>
-
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th data-i18n="paymentMethods.name"></th>
-                    <th data-i18n="paymentMethods.nameEn"></th>
-                    <th data-i18n="paymentMethods.status"></th>
-                    <th data-i18n="paymentMethods.order"></th>
-                    <th data-i18n="nurseries.col.actions"></th>
-                </tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
-    </div>
-
-    <p class="muted" id="emptyMsg" data-i18n="paymentMethods.empty" hidden></p>
-</div>
-
-<div class="modal" id="modal" hidden>
+@include('admin.partials.page-cards', ['cards' => [['methods', 'card', 'blue'], ['availableMethods', 'clipboard', 'green'], ['soonMethods', 'refresh', 'amber']]])
+<div class="modal modal--inline" id="modal" hidden>
     <form class="modal__box" id="form">
         <div class="modal__head">
             <h2 id="modalTitle"></h2>
@@ -79,6 +51,42 @@
         </div>
     </form>
 </div>
+
+<div class="card">
+    <div class="card__head">
+        <h2 class="chart__title" data-i18n="paymentMethods.listTitle"></h2>
+    </div>
+
+    <div class="list-bar">
+        <button type="button" id="addBtn" class="btn btn--add list-bar__add" data-i18n="paymentMethods.add"></button>
+    </div>
+
+    <div class="alert" id="pageError" hidden></div>
+
+    <div class="table-wrap table-wrap--paged">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th data-i18n="paymentMethods.name"></th>
+                    <th data-i18n="paymentMethods.nameEn"></th>
+                    <th data-i18n="paymentMethods.status"></th>
+                    <th data-i18n="paymentMethods.order"></th>
+                    <th data-i18n="nurseries.col.actions"></th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <p class="muted" id="emptyMsg" data-i18n="paymentMethods.empty" hidden></p>
+
+    <div class="pagination" id="pager" hidden>
+        <button type="button" id="prevBtn" class="btn btn--ghost" data-i18n="common.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" id="nextBtn" class="btn btn--ghost" data-i18n="common.next"></button>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -98,7 +106,9 @@ const orderInput = document.getElementById('orderInput');
 const saveBtn = document.getElementById('saveBtn');
 const modalError = document.getElementById('modalError');
 
+const PER_PAGE = 6;
 let rows = [];
+let currentPage = 1;
 let editingId = null;
 let pageErrorKey = null;
 let modalErrorKey = null;
@@ -123,10 +133,20 @@ function actionButton(textKey, className, handler) {
 }
 
 function renderRows() {
+    const available = rows.filter((method) => method.is_available).length;
+    setCards({ methods: rows.length, availableMethods: available, soonMethods: rows.length - available });
     tbody.replaceChildren();
     emptyMsg.hidden = rows.length > 0;
 
-    rows.forEach((method) => {
+    // the list arrives whole, so it is cut into pages here
+    const lastPage = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+    currentPage = Math.min(currentPage, lastPage);
+    document.getElementById('pager').hidden = lastPage === 1;
+    document.getElementById('pageInfo').textContent = currentPage + ' / ' + lastPage;
+    document.getElementById('prevBtn').disabled = currentPage === 1;
+    document.getElementById('nextBtn').disabled = currentPage === lastPage;
+
+    rows.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE).forEach((method) => {
         const actions = el('div', 'actions');
         actions.append(
             actionButton('common.edit', 'btn btn--ghost', () => openModal(method)),
@@ -231,6 +251,9 @@ document.addEventListener('langchange', () => {
     if (pageErrorKey) pageError.textContent = t(pageErrorKey);
     if (modalErrorKey) modalError.textContent = t(modalErrorKey);
 });
+
+document.getElementById('prevBtn').addEventListener('click', () => { currentPage--; renderRows(); });
+document.getElementById('nextBtn').addEventListener('click', () => { currentPage++; renderRows(); });
 
 load();
 </script>
