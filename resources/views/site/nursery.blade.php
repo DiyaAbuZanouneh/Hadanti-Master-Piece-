@@ -78,7 +78,7 @@ function price(key, value) {
 }
 
 async function asParent(path) {
-    const res = await fetch('/api/parent' + path, { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } });
+    const res = await fetch('/api/parent' + path, { headers: { Accept: 'application/json', 'Accept-Language': localStorage.getItem('lang') === 'en' ? 'en' : 'ar', Authorization: 'Bearer ' + token } });
     return res.ok ? res.json() : null;
 }
 

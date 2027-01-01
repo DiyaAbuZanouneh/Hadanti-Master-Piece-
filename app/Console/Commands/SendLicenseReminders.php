@@ -43,7 +43,7 @@ class SendLicenseReminders extends Command
                 }
 
                 try {
-                    Mail::to($nursery->owner->email)->send(new LicenseExpiryReminder($nursery, $days));
+                    Mail::to($nursery->owner)->send(new LicenseExpiryReminder($nursery, $days));
                 } catch (Throwable $e) {
                     Cache::forget($key);
                     report($e);
@@ -79,7 +79,7 @@ class SendLicenseReminders extends Command
             $date = $nursery->license_expiry->toDateString();
             $this->notify($nursery, $adminIds, 'license_expired', 'License expired', "{$nursery->name} - {$date}");
 
-            rescue(fn () => Mail::to($nursery->owner->email)->send(new NurseryStatusChanged($nursery, 'suspended')));
+            rescue(fn () => Mail::to($nursery->owner)->send(new NurseryStatusChanged($nursery, 'suspended')));
         }
 
         return $expired->count();

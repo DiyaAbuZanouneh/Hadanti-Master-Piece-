@@ -57,7 +57,7 @@
         function api(url, method) {
             return fetch(url, {
                 method: method || 'GET',
-                headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+                headers: { Accept: 'application/json', 'Accept-Language': localStorage.getItem('lang') === 'en' ? 'en' : 'ar', Authorization: 'Bearer ' + token },
             }).then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); });
         }
 

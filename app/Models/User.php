@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Nursery;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -10,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     use HasApiTokens;
     use HasFactory;
@@ -19,7 +20,7 @@ class User extends Authenticatable
     protected $fillable = [
     'name', 'email', 'email_verified_at', 'phone', 'password_hash', 'role', 'status',
     'must_change_password', 'work_region', 'work_address',
-    'work_lat', 'work_lng', 'photo', 'cover',
+    'work_lat', 'work_lng', 'photo', 'cover', 'locale',
     ];
 
     protected $hidden = [
@@ -36,6 +37,12 @@ class User extends Authenticatable
             'work_lat'             => 'decimal:7',
             'work_lng'             => 'decimal:7',
         ];
+    }
+
+    // Mail::to($user) writes the email in this language
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: 'ar';
     }
 
     public function nursery(): HasOne

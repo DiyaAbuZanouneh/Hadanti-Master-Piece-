@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\Ticket;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -27,9 +28,9 @@ class TicketReplied extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $subject = $this->decision ? 'قرار طلب الإلغاء' : 'تحديث على تذكرتك';
+        $key = $this->decision ? 'emails.ticket.decision_subject' : 'emails.ticket.update_subject';
 
-        return new Envelope(subject: "Ghiras - {$subject} #{$this->ticket->id}");
+        return new Envelope(from: new Address(config('mail.from.address'), __('emails.brand')), subject: __($key, ['id' => $this->ticket->id]));
     }
 
     public function content(): Content

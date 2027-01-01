@@ -1,27 +1,24 @@
-@extends('emails.layout')
+@extends('emails.layout', ['greetingName' => $ticket->user->name])
+
+@section('heading', __($decision ? 'emails.ticket.decision_heading' : 'emails.ticket.update_heading'))
 
 @section('content')
-    <p>مرحباً {{ $ticket->user->name }}،</p>
-
     @if ($decision === 'approved')
-    <p>تمت الموافقة على طلب الإلغاء رقم {{ $ticket->id }}.</p>
+    <p>{{ __('emails.ticket.approved', ['id' => $ticket->id]) }}</p>
     @if ($refund > 0)
-    <p>تم تسجيل استرداد بقيمة <strong>{{ number_format($refund, 3) }}</strong> دينار.</p>
+    <p><strong>{{ __('emails.ticket.refund', ['amount' => number_format($refund, 3)]) }}</strong></p>
     @else
-    <p>لا يوجد مبلغ مسترد لهذا الطلب.</p>
+    <p>{{ __('emails.ticket.no_refund') }}</p>
     @endif
     @elseif ($decision === 'rejected')
-    <p>نأسف، تم رفض طلب الإلغاء رقم {{ $ticket->id }}.</p>
+    <p>{{ __('emails.ticket.rejected', ['id' => $ticket->id]) }}</p>
     @else
-    <p>
-        تم تحديث تذكرتك رقم {{ $ticket->id }}، وحالتها:
-        <strong>{{ ['open' => 'مفتوحة', 'in_progress' => 'قيد المعالجة', 'closed' => 'مغلقة'][$ticket->status] }}</strong>
-    </p>
+    <p>{{ __('emails.ticket.updated', ['id' => $ticket->id, 'status' => __('emails.ticket.status.' . $ticket->status)]) }}</p>
     @endif
 
-    <p style="white-space: pre-line">نص التذكرة: {{ \Illuminate\Support\Str::limit($ticket->description, 200) }}</p>
+    <div style="margin: 20px 0; padding: 14px 16px; background: #fbf9f3; border-radius: 12px; white-space: pre-line">{{ __('emails.ticket.text') }} {{ \Illuminate\Support\Str::limit($ticket->description, 200) }}</div>
 
     @if ($ticket->admin_note)
-    <p style="white-space: pre-line">رد الإدارة: {{ $ticket->admin_note }}</p>
+    <div style="margin: 20px 0; padding: 14px 16px; background: #fff3ec; border-radius: 12px; white-space: pre-line">{{ __('emails.ticket.reply') }} {{ $ticket->admin_note }}</div>
     @endif
 @endsection

@@ -278,6 +278,6 @@ class NurseryController extends Controller
 
     private function notifyOwner(Nursery $nursery, string $event): void
     {
-        rescue(fn () => Mail::to($nursery->owner->email)->send(new NurseryStatusChanged($nursery, $event)));
+        rescue(fn () => Mail::to($nursery->owner)->send(new NurseryStatusChanged($nursery, $event)));
     }
 }

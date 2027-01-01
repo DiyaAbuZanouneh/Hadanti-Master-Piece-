@@ -86,7 +86,7 @@ class TicketController extends Controller
         $closed = $ticket->wasChanged('status') && $ticket->status === 'closed';
 
         if ($replied || $closed) {
-            rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket)));
+            rescue(fn () => Mail::to($ticket->user)->send(new TicketReplied($ticket)));
 
             // The sender also sees it under the bell
             $link = ['parent' => '/parent/tickets', 'owner' => '/owner/support', 'teacher' => '/teacher/support'][$ticket->user->role] ?? null;

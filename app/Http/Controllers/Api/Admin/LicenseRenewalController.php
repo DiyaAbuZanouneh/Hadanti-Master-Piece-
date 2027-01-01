@@ -83,7 +83,7 @@ class LicenseRenewalController extends Controller
         $this->notifyOwner($nursery, 'license_renewal_approved', 'License renewal approved', $renewal->license_expiry->toDateString());
 
         if ($result['reactivated']) {
-            rescue(fn () => Mail::to($nursery->owner->email)->send(new NurseryStatusChanged($nursery, 'activated')));
+            rescue(fn () => Mail::to($nursery->owner)->send(new NurseryStatusChanged($nursery, 'activated')));
         }
 
         return response()->json([

@@ -25,7 +25,7 @@
     var token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
 
     if (token) {
-        fetch('/api/me', { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } })
+        fetch('/api/me', { headers: { Accept: 'application/json', 'Accept-Language': localStorage.getItem('lang') === 'en' ? 'en' : 'ar', Authorization: 'Bearer ' + token } })
             .then(function (res) {
                 // the token ran out or was revoked: forget it
                 if (res.status === 401) {
@@ -92,7 +92,7 @@
                 location.reload();
             };
 
-            fetch('/api/logout', { method: 'POST', headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } })
+            fetch('/api/logout', { method: 'POST', headers: { Accept: 'application/json', 'Accept-Language': localStorage.getItem('lang') === 'en' ? 'en' : 'ar', Authorization: 'Bearer ' + token } })
                 .then(leave, leave);
         });
     }

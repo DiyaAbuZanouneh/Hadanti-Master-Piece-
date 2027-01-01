@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RememberLocale;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class AuthController extends Controller
             'phone'         => $data['phone'] ?? null,
             'password_hash' => $data['password'],
             'role'          => $data['role'],
+            'locale'        => RememberLocale::fromRequest($request) ?? 'ar',
         ]);
 
         // No token yet: the email must be verified first

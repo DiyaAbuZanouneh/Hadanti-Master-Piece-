@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RememberLocale;
 use App\Mail\PasswordResetOtp;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -37,7 +38,10 @@ class PasswordResetController extends Controller
             );
             Cache::forget($this->attemptsKey($user));
 
-            rescue(fn () => Mail::to($user->email)->send(new PasswordResetOtp($code, self::EXPIRES_MINUTES)));
+            rescue(fn () => Mail::to($user)
+                // in the language of the page that asked for the code
+                ->locale(RememberLocale::fromRequest($request) ?? $user->preferredLocale())
+                ->send(new PasswordResetOtp($code, self::EXPIRES_MINUTES, $user->name)));
         }
 
         // Same answer either way, so registered emails cannot be discovered

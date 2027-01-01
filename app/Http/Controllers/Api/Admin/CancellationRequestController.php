@@ -137,7 +137,7 @@ class CancellationRequestController extends Controller
     {
         $ticket->refresh();
 
-        rescue(fn () => Mail::to($ticket->user->email)->send(new TicketReplied($ticket, $decision, $refund)));
+        rescue(fn () => Mail::to($ticket->user)->send(new TicketReplied($ticket, $decision, $refund)));
     }
 
     private function notifyParent(Booking $booking, string $type, string $title, ?string $detail = null): void

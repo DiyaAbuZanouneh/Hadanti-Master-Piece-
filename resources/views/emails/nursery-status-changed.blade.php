@@ -1,16 +1,12 @@
-@extends('emails.layout')
+@extends('emails.layout', ['greetingName' => $nursery->owner->name])
+
+@section('heading', __("emails.nursery.$event.heading"))
 
 @section('content')
-    <p>مرحباً {{ $nursery->owner->name }}،</p>
+    {{-- the name is escaped here, because the sentence is printed unescaped to keep it bold --}}
+    <p>{!! __("emails.nursery.$event.body", ['name' => '<strong>' . e($nursery->name) . '</strong>']) !!}</p>
 
-    @if ($event === 'approved')
-    <p>تم قبول حضانة <strong>{{ $nursery->name }}</strong> على منصة Ghiras.</p>
-    @elseif ($event === 'rejected')
-    <p>نأسف، تم رفض طلب حضانة <strong>{{ $nursery->name }}</strong>.</p>
-    <p style="white-space: pre-line">السبب: {{ $nursery->reject_reason }}</p>
-    @elseif ($event === 'suspended')
-    <p>تم إيقاف حضانة <strong>{{ $nursery->name }}</strong> مؤقتاً. للاستفسار تواصل مع إدارة المنصة.</p>
-    @else
-    <p>تمت إعادة تفعيل حضانة <strong>{{ $nursery->name }}</strong>.</p>
+    @if ($event === 'rejected')
+    <div style="margin: 20px 0; padding: 14px 16px; background: #fff3ec; border-radius: 12px; white-space: pre-line">{{ __('emails.nursery.reason') }} {{ $nursery->reject_reason }}</div>
     @endif
 @endsection
