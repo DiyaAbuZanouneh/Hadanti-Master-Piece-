@@ -170,7 +170,10 @@ class PublicSiteTest extends TestCase
             ->assertJsonPath('monthly.avg', 200)
             ->assertJsonPath('policy.full_refund_days', 5)
             ->assertJsonPath('policy.partial_refund_percent', 40)
-            ->assertJsonCount(2, 'cheapest');
+            ->assertJsonCount(2, 'cheapest')
+            ->assertJsonCount(3, 'payment_methods')
+            ->assertJsonPath('payment_methods.0.is_available', true)
+            ->assertJsonPath('payment_methods.2.is_available', false);
     }
 
     public function test_pricing_works_when_there_are_no_nurseries_yet(): void

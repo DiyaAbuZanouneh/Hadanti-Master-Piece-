@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Api\Admin\StatsController as AdminStatsController;
 use App\Http\Controllers\Api\Admin\AgeGroupController as AdminAgeGroupController;
 use App\Http\Controllers\Api\Admin\AreaController as AdminAreaController;
+use App\Http\Controllers\Api\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Api\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
@@ -127,6 +128,10 @@ Route::middleware(['auth:sanctum', 'role:admin', LogAdminAction::class])->prefix
     Route::post('/areas', [AdminAreaController::class, 'store']);
     Route::put('/areas/{area}', [AdminAreaController::class, 'update']);
     Route::delete('/areas/{area}', [AdminAreaController::class, 'destroy']);
+    Route::get('/payment-methods', [AdminPaymentMethodController::class, 'index']);
+    Route::post('/payment-methods', [AdminPaymentMethodController::class, 'store']);
+    Route::put('/payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'update']);
+    Route::delete('/payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'destroy']);
     Route::get('/bookings', [AdminBookingController::class, 'index']);
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show']);
     Route::patch('/bookings/{booking}/commission', [AdminBookingController::class, 'updateCommission']);

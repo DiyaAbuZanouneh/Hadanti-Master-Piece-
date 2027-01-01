@@ -1526,3 +1526,11 @@ body.landing .lp-personcard:hover, body.landing .lp-personcard:focus-visible { b
 .lp-person::backdrop { background: rgba(0, 0, 0, 0.45); }
 .lp-person h3 { margin: 1rem 0 0.25rem; color: #ec774b; font-size: 1rem; }
 .lp-person__close { float: left; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+
+/* pricing page: the ways to pay */
+.lp-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-block-end: 2.5rem; }
+.lp-methods__card { padding: 1.5rem; border: 2px solid #ec774b; border-radius: 22px; background: var(--surface); text-align: center; }
+.lp-methods__card h3 { margin: 0 0 0.5rem; }
+.lp-methods__badge { display: inline-block; margin-block-end: 0.75rem; padding: 0.15rem 0.8rem; border-radius: 999px; background: #e4f6e8; color: #1f7a3d; font-size: 0.8rem; font-weight: 700; }
+.lp-methods__card.is-soon { border-style: dashed; }
+.lp-methods__card.is-soon .lp-methods__badge { background: #fff4d6; color: #8a6100; }

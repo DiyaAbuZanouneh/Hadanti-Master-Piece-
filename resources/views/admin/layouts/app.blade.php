@@ -42,6 +42,9 @@
                 data-i18n="nav.bookings">الحجوزات</a>
             <a href="/admin/payments" class="sidebar__link {{ request()->is('admin/payments*') ? 'is-active' : '' }}"
                 data-i18n="nav.payments">المدفوعات</a>
+            <a href="/admin/payment-methods"
+                class="sidebar__link {{ request()->is('admin/payment-methods*') ? 'is-active' : '' }}"
+                data-i18n="nav.paymentMethods">طرق الدفع</a>
             <a href="/admin/reviews" class="sidebar__link {{ request()->is('admin/reviews*') ? 'is-active' : '' }}"
                 data-i18n="nav.reviews">التقييمات</a>
             <a href="/admin/commissions"

@@ -10,13 +10,16 @@
         <p class="lp-alert" id="pageError" hidden></p>
 
         <div id="content" hidden>
-            <h2 class="lp-pp__title" data-i18n="site.pricing.policyTitle"></h2>
-            <ol class="lp-timeline" id="policyList"></ol>
-            <p class="lp-muted lp-timeline__text" id="policyText"></p>
+            <h2 class="lp-pp__title" data-i18n="site.pricing.methodsTitle"></h2>
+            <div class="lp-methods" id="methods"></div>
 
             <h2 class="lp-pp__title" data-i18n="site.pricing.howTitle"></h2>
             <ol class="lp-pay" id="paySteps"></ol>
             <p class="lp-note" data-i18n="site.pricing.note"></p>
+
+            <h2 class="lp-pp__title" data-i18n="site.pricing.policyTitle"></h2>
+            <ol class="lp-timeline" id="policyList"></ol>
+            <p class="lp-muted lp-timeline__text" id="policyText"></p>
 
             <div class="lp-endband">
                 <p data-i18n="site.pricing.endTitle"></p>
@@ -31,10 +34,24 @@
 <script>
 let pricing = null;
 
+function renderMethods() {
+    const en = getLang() === 'en';
+    document.getElementById('methods').replaceChildren(...pricing.payment_methods.map((method) => {
+        const card = mk('article', 'lp-methods__card' + (method.is_available ? '' : ' is-soon'));
+        card.append(
+            mk('span', 'lp-methods__badge', t(method.is_available ? 'site.pricing.available' : 'site.pricing.soon')),
+            mk('h3', '', en ? method.name_en : method.name),
+            mk('p', 'lp-muted', (en ? method.description_en : method.description) || '')
+        );
+        return card;
+    }));
+}
+
 function render() {
     if (!pricing) return;
 
     document.getElementById('content').hidden = false;
+    renderMethods();
 
     const policy = pricing.policy;
     const stops = [

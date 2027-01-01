@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class AdminLogController extends Controller
 {
     private const GROUPS = [
-        'nursery', 'user', 'booking', 'ticket', 'review', 'age_group', 'area',
+        'nursery', 'user', 'booking', 'ticket', 'review', 'age_group', 'area', 'payment_method',
         'commission_setting', 'cancellation_policy', 'cancellation_request', 'profile',
         'faq', 'contact_message',
     ];
