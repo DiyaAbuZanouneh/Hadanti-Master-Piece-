@@ -1,9 +1,9 @@
 @php
     // Change these four lines to your real accounts and numbers
-    $facebook = 'https://facebook.com/';
-    $instagram = 'https://instagram.com/';
-    $whatsapp = '962700000000';   // country code + number, digits only
-    $phone = '+962700000000';
+    $facebook = 'https://www.facebook.com/share/1H7kJ3MW5b/';
+    $instagram = 'https://www.instagram.com/ghiras_offical';
+    $whatsapp = '962777325714';   // country code + number, digits only
+    $phone = '+962777325714';
 @endphp
 <footer class="lp-footer">
     <img class="lp-footer__pet lp-footer__pet--grass" src="{{ asset('images/play/Untitled-6-copy.png') }}" alt="" aria-hidden="true" loading="lazy">
